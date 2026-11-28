@@ -1,0 +1,67 @@
+# Truck & Coach Hub Diamond (prototype Tauri / Rust) : construit l'installeur Windows
+# UNIQUEMENT sur la branche diamond et le garde comme artefact de construction téléchargeable
+# (onglet Actions → ce run → « Artifacts »). Ne publie AUCUNE Release, ne touche ni à main ni à beta.
+name: Diamond (prototype)
+
+on:
+  push:
+    branches: [diamond]
+    paths: ['diamond/**', 'app/**', '.github/workflows/diamond.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diamond
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/diamond'
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: diamond
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rust stable
+        run: rustup update stable --no-self-update && rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            diamond/target
+          key: diamond-${{ runner.os }}-${{ hashFiles('diamond/Cargo.lock') }}
+      - name: Tests des fonctionnalités
+        run: cargo test --workspace --exclude truck-coach-hub-diamond
+      - name: Outils de construction
+        run: npm ci
+      - name: Construction de l'installeur Windows
+        run: npm run build -- --bundles nsis
+      - name: Mesure au démarrage (mémoire de tous les processus après 15 s)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $exe = "target/release/truck-coach-hub-diamond.exe"
+          $t0 = Get-Date
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 15
+          $all = Get-CimInstance Win32_Process
+          $ids = @($p.Id); $n = 0
+          while ($n -ne $ids.Count) { $n = $ids.Count; $ids = @($ids + ($all | Where-Object { $ids -contains $_.ParentProcessId } | ForEach-Object { $_.ProcessId }) | Select-Object -Unique) }
+          $mo = [math]::Round((($all | Where-Object { $ids -contains $_.ProcessId } | Measure-Object -Property WorkingSetSize -Sum).Sum) / 1MB)
+          "Processus : $($ids.Count) · mémoire (working set) : $mo Mo" | Tee-Object -FilePath mesure-windows.txt
+          Stop-Process -Id $ids -Force -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: truck-coach-hub-diamond-windows
+          path: |
+            diamond/target/release/bundle/nsis/*.exe
+            diamond/mesure-windows.txt
+          if-no-files-found: error
+          retention-days: 30

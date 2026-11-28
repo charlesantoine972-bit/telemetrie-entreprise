@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "principale",
+  "description": "Fenêtre principale : seulement les 3 commandes portées dans Diamond. Aucune permission du système (fichiers, commandes, shell, réseau).",
+  "windows": ["principale"],
+  "permissions": ["allow-parametres-lire", "allow-telemetrie-instantane", "allow-version-etat"]
+}

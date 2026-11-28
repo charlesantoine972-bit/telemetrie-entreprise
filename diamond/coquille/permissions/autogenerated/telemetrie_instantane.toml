@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-telemetrie-instantane"
+description = "Enables the telemetrie_instantane command without any pre-configured scope."
+commands.allow = ["telemetrie_instantane"]
+
+[[permission]]
+identifier = "deny-telemetrie-instantane"
+description = "Denies the telemetrie_instantane command without any pre-configured scope."
+commands.deny = ["telemetrie_instantane"]

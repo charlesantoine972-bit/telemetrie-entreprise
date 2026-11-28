@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-version-etat"
+description = "Enables the version_etat command without any pre-configured scope."
+commands.allow = ["version_etat"]
+
+[[permission]]
+identifier = "deny-version-etat"
+description = "Denies the version_etat command without any pre-configured scope."
+commands.deny = ["version_etat"]

@@ -1,0 +1,28 @@
+# Espace de travail Diamond : tout se compile d'un bloc avec `cargo build` (ou `npm run build`).
+# Une fonctionnalité = un dossier = une petite bibliothèque Rust sans Tauri, réutilisable plus tard
+# par la version classique (Electron) via napi-rs. La coquille Tauri ne fait que les brancher.
+[workspace]
+resolver = "2"
+members = [
+  "coquille",
+  "fonctionnalites/telemetrie",
+  "fonctionnalites/parametres",
+  "fonctionnalites/hud",
+  "fonctionnalites/mises-a-jour",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "UNLICENSED"
+publish = false
+
+[workspace.dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
