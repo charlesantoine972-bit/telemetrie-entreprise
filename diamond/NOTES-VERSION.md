@@ -14,7 +14,7 @@ Prototype de test, pas encore installable comme une vraie version (pas de Releas
 
 **Améliorations**
 
-- Appli beaucoup plus petite : environ 4,5 Mo au lieu de plus de 270 Mo.
+- Appli beaucoup plus petite : un installateur d'environ 2 Mo, un programme d'environ 4,5 Mo au lieu de plus de 270 Mo.
 
 **Ce qui manque encore par rapport à la version classique**
 
@@ -24,4 +24,4 @@ Prototype de test, pas encore installable comme une vraie version (pas de Releas
 **Gains mesurés**
 
 - Taille : environ 60 fois plus petite.
-- Mémoire et démarrage : pas de gain net mesuré sur l'ordinateur de test (Linux, sans carte graphique). La mesure sur Windows, celle qui compte, sera donnée dans la note Diamond 0.2.
+- Mémoire : environ 360 Mo sous Windows une fois ouverte. La comparaison avec la version normale sur Windows sera donnée dans la note Diamond 0.2 ; sur l'ordinateur de test (Linux, sans carte graphique), pas de gain net en mémoire ni au démarrage.

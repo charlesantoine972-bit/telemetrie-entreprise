@@ -9,7 +9,8 @@ Date : 28 novembre 2026. Branche `diamond`, créée depuis `beta` (commit `65eed
 - ✅ **La télémétrie vit en Rust** : avec le simulateur (`tools/simulateur.js`), la page Télémétrie s'ouvre toute seule, affiche « Euro Truck Simulator 2 · connecté », la vitesse, la limitation, le carburant (`captures/etape1-telemetrie.png`). L'aperçu du HUD utilise les mêmes données.
 - ✅ **3 fonctions du pont branchées sur Rust** : `getSettings`, `snapshot`, `updateStatus`. Les **75 autres** répondent « Pas encore disponible dans Diamond. » sans planter.
 - ✅ **12 tests Rust**, tous réussis (`cargo test --workspace`).
-- ⚠ **Gain mémoire / démarrage : pas démontré sous Linux** (voir les mesures : le moteur web de Linux n'est pas celui de Windows). La vraie mesure est faite **sous Windows** par le workflow (fichier `mesure-windows.txt` dans l'artefact).
+- ⚠ **Gain mémoire / démarrage : pas démontré sous Linux** (voir les mesures : le moteur web de Linux n'est pas celui de Windows).
+- ✅ **Sous Windows** (workflow, run n° 1) : Diamond démarre et occupe **363 Mo** (7 processus, WebView2 compris) 15 s après le lancement ; **installateur ≈ 2 Mo**. La même mesure de la version Electron sous Windows reste à faire pour comparer.
 - ✅ **Gain de taille très net** : programme Diamond **4,5 Mo**, contre **274 Mo** pour le moteur Electron seul.
 
 ## Ce qui marche
@@ -49,7 +50,7 @@ Mêmes conditions : Linux, écran virtuel Xvfb 1440×900, aucun GPU (rendu logic
 
 Détail Diamond : programme 165 Mo RSS, processus web 385 Mo, processus réseau 47 Mo.
 
-**Comment lire ces chiffres.** Sous Linux, Tauri utilise **WebKitGTK**, qui, sans carte graphique, émule l'accélération 3D en logiciel : c'est ce qui coûte cher (le même Diamond sans cette émulation tombe à 401 Mo). Sous **Windows**, Tauri utilise **WebView2** (le moteur d'Edge, déjà installé et partagé avec le système), donc ni le démarrage ni la mémoire ne se comparent à ces chiffres Linux. Conclusion honnête : **sous Linux, Diamond n'est pas plus rapide à démarrer et pas clairement plus léger** ; le gain certain aujourd'hui est la **taille** (≈ 60 fois plus petit). Le chiffre qui compte pour les joueurs (Windows) est mesuré par le workflow : voir `mesure-windows.txt` dans l'artefact, à reporter dans la note Diamond 0.2.
+**Comment lire ces chiffres.** Sous Linux, Tauri utilise **WebKitGTK**, qui, sans carte graphique, émule l'accélération 3D en logiciel : c'est ce qui coûte cher (le même Diamond sans cette émulation tombe à 401 Mo). Sous **Windows**, Tauri utilise **WebView2** (le moteur d'Edge, déjà installé et partagé avec le système), donc ni le démarrage ni la mémoire ne se comparent à ces chiffres Linux. Conclusion honnête : **sous Linux, Diamond n'est pas plus rapide à démarrer et pas clairement plus léger** ; le gain certain aujourd'hui est la **taille** (≈ 60 fois plus petit). Le chiffre qui compte pour les joueurs (Windows) est mesuré par le workflow : **363 Mo de mémoire (working set, 7 processus dont WebView2) au premier run** (fichier `mesure-windows.txt` de l'artefact). Il manque encore le même chiffre pour la version Electron sous Windows, mesuré de la même façon, pour conclure.
 
 ## Nombre de lignes
 
@@ -109,4 +110,4 @@ Ce n'est pas encore une comparaison « à fonctions égales » : Diamond n'en fa
 
 ## Recommandation pour l'étape 2
 
-**Diamond 0.2 = Paramètres complets**, et rien d'autre : `setSettings` avec les mêmes vérifications que la version classique (S9) et l'écriture atomique (G12), `setGame`, `setGameKey`, `copyGameSettings`, `onSettingsChanged`, couleur d'accent de Windows. C'est la fonctionnalité la plus simple qui rend Diamond **utilisable au quotidien** (thème, unités, limites de vitesse enregistrés), et toutes les suivantes en dépendent. En même temps, et sans effort de code : **récupérer `mesure-windows.txt`** dans l'artefact du workflow et reporter le vrai chiffre Windows dans la note Diamond 0.2. Si ce chiffre ne montre pas de gain sous Windows non plus, il faudra en parler avant d'aller plus loin.
+**Diamond 0.2 = Paramètres complets**, et rien d'autre : `setSettings` avec les mêmes vérifications que la version classique (S9) et l'écriture atomique (G12), `setGame`, `setGameKey`, `copyGameSettings`, `onSettingsChanged`, couleur d'accent de Windows. C'est la fonctionnalité la plus simple qui rend Diamond **utilisable au quotidien** (thème, unités, limites de vitesse enregistrés), et toutes les suivantes en dépendent. En même temps, petit ajout au workflow : **mesurer aussi la version Electron (bêta) sous Windows** de la même façon (même script, même durée), pour comparer avec les 363 Mo de Diamond et reporter le résultat dans la note Diamond 0.2. Si Diamond ne montre pas de gain net sous Windows, il faudra en parler avant d'aller plus loin.
