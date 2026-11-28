@@ -57,4 +57,6 @@ npx tauri dev               # lancer en mode développement
 npm run build -- --bundles nsis   # installateur Windows (sous Windows)
 ```
 
-Le workflow `.github/workflows/diamond.yml` construit l'installeur Windows à chaque push sur la branche `diamond` et le garde comme **artefact** (onglet Actions). Il ne publie **aucune Release**.
+Le workflow `.github/workflows/diamond.yml` construit l'installeur Windows à chaque push sur la branche `diamond` et le garde comme **artefact** (onglet Actions).
+
+**Release (téléchargement direct)** : seulement sur décision de Charles, en poussant une étiquette `vX.Y.Z-diamond.N` (ex. `v0.1.0-diamond.1`) sur un commit de `diamond`. Le workflow publie alors une **pré-version** « Truck & Coach Hub Diamond X.Y (prototype) » avec l'installateur, jamais marquée « dernière version ». Le mot `diamond` dans l'étiquette est indispensable : c'est lui qui empêche la bêta (canal `beta`) de prendre Diamond pour une mise à jour ; l'officielle ne lit que la « dernière version », jamais les pré-versions.

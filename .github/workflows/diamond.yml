@@ -1,11 +1,15 @@
 # Truck & Coach Hub Diamond (prototype Tauri / Rust) : construit l'installeur Windows
-# UNIQUEMENT sur la branche diamond et le garde comme artefact de construction téléchargeable
-# (onglet Actions → ce run → « Artifacts »). Ne publie AUCUNE Release, ne touche ni à main ni à beta.
+# sur la branche diamond et le garde comme artefact (onglet Actions → ce run → « Artifacts »).
+# Release : SEULEMENT quand on pousse une étiquette « vX.Y.Z-diamond.N » (décision de Charles).
+# Elle est publiée en pré-version, jamais « latest ». Le mot « diamond » dans l'étiquette est un
+# canal à part : la bêta (canal beta) et l'officielle (latest) ne la prennent jamais pour une mise à jour.
+# Ne touche ni à main ni à beta.
 name: Diamond (prototype)
 
 on:
   push:
     branches: [diamond]
+    tags: ['v*-diamond.*']
     paths: ['diamond/**', 'app/**', '.github/workflows/diamond.yml']
   workflow_dispatch:
 
@@ -13,13 +17,15 @@ permissions:
   contents: read
 
 concurrency:
-  group: diamond
+  group: diamond-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   windows:
-    if: github.ref == 'refs/heads/diamond'
+    if: github.ref == 'refs/heads/diamond' || (startsWith(github.ref, 'refs/tags/v') && contains(github.ref, '-diamond.'))
     runs-on: windows-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: diamond
@@ -65,3 +71,15 @@ jobs:
             diamond/mesure-windows.txt
           if-no-files-found: error
           retention-days: 30
+      - name: Release Diamond (pré-version, seulement pour une étiquette vX.Y.Z-diamond.N)
+        if: startsWith(github.ref, 'refs/tags/v') && contains(github.ref, '-diamond.')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $exe = Get-ChildItem target/release/bundle/nsis/*.exe | Select-Object -First 1
+          $nom = "Truck-and-Coach-Hub-Diamond-Setup-$($tag.TrimStart('v')).exe"
+          Copy-Item $exe.FullName $nom
+          $titre = "Truck & Coach Hub Diamond " + ($tag -replace '^v(\d+)\.(\d+)\..*$', '$1.$2') + " (prototype)"
+          gh release create $tag $nom --repo "${{ github.repository }}" --title $titre --notes-file NOTES-VERSION.md --prerelease --latest=false
