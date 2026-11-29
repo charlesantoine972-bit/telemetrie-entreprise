@@ -3,6 +3,7 @@
 **Diamond** est la future version de Truck & Coach Hub, construite **en parallèle** de la version classique (Electron), fonctionnalité par fonctionnalité, en **Tauri 2 / Rust**. Elle vit uniquement sur la branche `diamond`, dans ce dossier.
 
 - **Numéro actuel : Diamond 0.5** (carte de secours, Marketplace dans le menu, reprise de l'historique). Diamond 0.4 : mise à jour automatique depuis GitHub Releases, comme la bêta. Diamond 0.3 : une seule carte, celle du jeu, et page Carte allégée. Diamond 0.2 : toutes les fonctionnalités regroupées, sauf l'édition de sauvegarde et la mise à jour automatique. Diamond 0.1 : prototype.
+- **Tableau de bord jusqu'à la 1.0** (refonte, audits, fonctionnalités, avancement par lot) : `TABLEAU-DE-BORD.md`.
 - **Inventaire complet** (chaque fonctionnalité, son équivalent Rust / Tauri, son état) : `INVENTAIRE.md`.
 - **Numérotation** : propre à Diamond, jamais celle de la version classique. Une étape hebdomadaire = un numéro : Diamond 0.1, 0.2, 0.3… Numéro technique dans `Cargo.toml`, `package.json` et `coquille/tauri.conf.json` (`0.5.0` → affiché « Diamond 0.5 »).
 - **Notes de version** : `NOTES-VERSION.md` (jamais dans `app/data/notes-version.js`).

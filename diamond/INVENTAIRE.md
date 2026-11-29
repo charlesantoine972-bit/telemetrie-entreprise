@@ -55,7 +55,7 @@ Crates et plugins cités : vérifiés sur crates.io le 29 novembre 2026 (version
 | **Mises à jour automatiques** | `electron-updater` | `fonctionnalites/mises-a-jour` (`ureq` + `sha2`) : Releases `-diamond.N` + `diamond-latest.json`, empreinte SHA-256, installateur NSIS `/S /UPDATE /R` | ✅ | même principe et même protection que la bêta (S7) ; signature à ajouter plus tard | 🔶 Diamond 0.4, à essayer au passage 0.4 → 0.5 |
 | **Installateur** | `electron-builder` NSIS | bundler Tauri NSIS (par utilisateur, à côté de l'officielle et de la bêta) | ✅ | | ✅ construit par `diamond.yml` |
 | Signature du programme (certificat) | — | — | 🟡 | certificat payant à acheter | ⏳ |
-| Version affichée, canal | `main.js` | `fonctionnalites/mises-a-jour` | ✅ | | ✅ « Diamond 0.2 » |
+| Version affichée, canal | `main.js` | `fonctionnalites/mises-a-jour` | ✅ | | ✅ « Diamond 0.5 » (1.0 en préparation) |
 
 ## 2. Les 78 fonctions de `window.tel`
 

@@ -1,0 +1,98 @@
+# Tableau de bord — Diamond 1.0
+
+Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 novembre 2026 (test « QA », puis interface / direction artistique / accessibilité), plus les fonctionnalités décidées avec Charles. Rapport complet : le doc « Diamond — audit et feuille de route ».
+
+**Règles**
+
+- Branche `diamond` seulement. Rien sur `main` ni `beta`, pas de PR.
+- Un lot = un commit poussé, avec `cargo test --workspace` et `npm test` verts. Chaque point fait est coché ici, avec le commit.
+- Diamond 1.0 n'est publiée que quand tous les points « 1.0 » sont cochés et que chaque page a été ouverte et essayée.
+- Corrections faites dans `app/` (interface partagée) : à reporter ensuite dans la version classique (bêta), elles la concernent aussi.
+- Repères : **Q** = test (QA), **U** = interface (front-end), **D** = direction artistique, **A** = accessibilité, **N** = navigation et textes, **F** = fonctionnalité, **T** = technique Diamond.
+
+## Avancement
+
+| Lot | Contenu | État |
+|---|---|---|
+| 1 | Tableau de bord, notes regroupées | fait |
+| 2 | Corrections du test (Q) + navigation (N1) | à faire |
+| 3 | Accessibilité (A) | à faire |
+| 4 | Paramètres réunis, composants communs, accroches Diamond (U, N, T) | à faire |
+| 5 | Édition de sauvegarde avec blocages (F1) | à faire |
+| 6 | Modes de jeu + Mode réaliste (F2 à F4) | à faire |
+| 7 | Dépenses « rentabilité » + débrief de fin de mission (F5, F6) | à faire |
+| 8 | Direction artistique unifiée + launcher (D) | à faire |
+| 9 | Contrôle final de toutes les pages, Diamond 1.0 | à faire |
+
+## Test (QA)
+
+- [ ] **Q1** · Gênant — Entreprise → Retour peut ouvrir Paramètres, en boucle (`app/commun/navigation.js`, `lastEnJeu` mis à `reglages`).
+- [ ] **Q2** · Gênant — Paramètres : le lien « Paramètres généraux » disparaît après Settings → Données → Mises à jour → Retour, jusqu'au redémarrage.
+- [ ] **Q3** · Gênant — Écran de choix du jeu : toujours « Pas de profil trouvé », jamais « Jeu en cours » (`choix-du-jeu.js` lit `st[g]` au lieu de `st.data[g]`).
+- [ ] **Q4** · Gênant — « vDiamond 0.5 » dans Mises à jour (et « vDiamond 0.6 disponible »).
+- [ ] **Q5** · Gênant — Les notes de Diamond n'apparaissent nulle part dans l'appli (Nouveautés, Support, News → L'appli).
+- [ ] **Q6** · Gênant — « Appliquer à la sauvegarde » confirme puis répond « Pas encore disponible » (→ F1).
+- [ ] **Q7** · Gênant — Boutons `onclick` des outils sans effet dans Diamond (`outils.js` : « +10 000 », « Tout au maximum », préréglages de masse).
+- [ ] **Q8** · Mineur — La fenêtre de confirmation (`ask()`) laisse cliquer la barre globale et le launcher (`utilitaires.js`).
+- [ ] **Q9** · Mineur — Carte du jeu vide sans message quand WebGL manque ; texte « Paramètres → Jeu » à remplacer par « Paramètres → Jeu & plugin ».
+- [ ] **Q10** · Mineur — « Choisir le dossier du jeu » : aucun message si la fenêtre ne s'ouvre pas ou est annulée.
+- [ ] **Q11** · Mineur — Pseudo invisible sur l'écran de choix du jeu en thème clair (`#profileChip`, `all:unset`).
+- [ ] **Q12** · Mineur — « Programme bêta » renvoie vers la dernière pré-version, qui peut être une Release Diamond.
+- [ ] **Q13** · Mineur — Paramètres → « Appli » ouvre Notifications au lieu de Général.
+- [ ] **Q14** · Mineur — Carburant d'un même trajet affiché avec trois valeurs (à vérifier avec un seul simulateur).
+- [x] **Q15** · Mineur — `INVENTAIRE.md` dit encore « Diamond 0.2 ». (lot 1)
+
+## Interface (front-end)
+
+- [ ] **U1** · Haute — Titres de page collés au bloc suivant (`.tch-typo h1{margin:0}`) : en-tête de page commun `.page-tete` avec un espace en token.
+- [ ] **U2** · Haute — Règle « tokens uniquement » étendue à `fonctionnalites/` (269 `style=""` dans `index.html`, 19 arrondis, 21 `font-size:13px`) : migration page par page + test.
+- [ ] **U3** · Moyenne — Écrans Diamond (`carte-diamond.js`, `marketplace-diamond.js`) : remplacer les déplacements de nœuds et les recherches de textes par des points d'accroche (`data-edition="diamond"`, événements `tch:*`).
+- [ ] **U4** · Moyenne — Un seul composant « chiffre clé » (`.kpi`) au lieu de cinq (`.stat`, `.fr-stats`, `.ent-stats`, `.atbody .stat`, `statBox()`).
+- [ ] **U5** · Moyenne — Un seul composant « état vide » (icône, titre, phrase, action), un seul message par espace.
+- [ ] **U6** · Basse — `demarrage.js` : `openOptCat` enveloppé 3 fois ; gabarits de 700 caractères dans `outils.js`.
+- [ ] **U7** · Basse — Launcher : reprendre `tokens.css` et `typographie.css` de l'appli (police, accent, focus, case à cocher).
+
+## Navigation et textes
+
+- [ ] **N1** · Haute — Paramètres : une seule entrée « Paramètres », deux groupes (Appli, Jeu ETS2 / ATS), même nom partout (fini Options / Settings / Paramètres ETS2).
+- [ ] **N2** · Moyenne — Libellés de la barre globale en français : Jeux, Actus, Marketplace, Carte, Paramètres, Aide.
+- [ ] **N3** · Moyenne — Glossaire (`REFERENTIEL-UI.md`) : un seul libellé par donnée (« Distance restante (GPS) », « Temps restant », « car »).
+- [ ] **N4** · Moyenne — Marketplace : « Bientôt » visible alors que « Pages en préparation » est désactivé ; description de cette option à mettre à jour ; « Changer d'espace » parle encore de « Carrière ».
+- [ ] **N5** · Décision de Charles — Télémétrie reste dans Entreprise, renommée « Suivi de flotte ».
+
+## Direction artistique
+
+- [ ] **D1** · Haute — Une seule direction : « tableau de bord de cabine ». Hub sobre, ambiance dans les blocs de données ; retirer rayures et halo de l'Accueil.
+- [ ] **D2** · Haute — Orange réservé aux actions (boutons, liens, onglet actif) ; fil d'Ariane et petits titres en `--muted`.
+- [ ] **D3** · Moyenne — Majuscules : seulement « HUB ».
+- [ ] **D4** · Moyenne — Chiffres : même rendu partout (zéro pointé de Mona Sans en `tabular-nums` à neutraliser).
+- [ ] **D5** · Moyenne — Accueil : jeu connecté → bandeau réduit à une ligne, mission en premier.
+- [ ] **D6** · Moyenne — Repères métier : lettre de voiture pour la mission, plaque en tête de Flotte, progression en bornes, pictogrammes ADR.
+- [ ] **D7** · Basse — Calendrier plus compact, « Record » à partir de 3 jours ; chiffres de la Feuille de route sur une ligne de 4.
+- [ ] **D8** · Basse — Icône Market au trait comme les autres.
+
+## Accessibilité (WCAG 2.2 AA)
+
+- [ ] **A1** · Haute — Contrastes réels : texte indicatif (2,12:1), km chargés de l'Accueil (4,15:1), cartes d'outils désactivées (~3,4:1), bordures du launcher ; étendre `tools/contrastes.mjs` à ces cas.
+- [ ] **A2** · Haute — Fenêtre de confirmation complète (= Q8).
+- [ ] **A3** · Moyenne — Modes vision : forme en plus de la couleur (✓ réel, drapeau course, hachures à vide, ⚠ alertes), palette rouge-vert recalculée (ΔE ≥ 40).
+- [ ] **A4** · Moyenne — Libellés anglais dans une page `lang="fr"` (= N2).
+- [ ] **A5** · Moyenne — Ouverture automatique de la Télémétrie annoncée dans `#srLive`.
+- [ ] **A6** · Basse — Infobulles qui restent affichées, anneau de focus des interrupteurs, cible HUD du menu à 24 px, espaces insécables avant « » ».
+
+## Fonctionnalités Diamond 1.0
+
+- [ ] **F1** — Édition de sauvegarde (`atelier.apply`, 22 outils), S10 et S17 corrigés, écriture atomique, comparée au JS sur de vraies sauvegardes ; outils bloqués par le Mode réaliste.
+- [ ] **F2** — Panneau « Modes de jeu » (menu « En jeu ») : cartes de réglage, étiquettes « Règles » / « Affichage », état écrit, liste « Bloque » / « Ajoute », confirmation.
+- [ ] **F3** — Mode réaliste : bloque Réparer, Carburant, Argent, XP, Compétences dans Truck & Coach Tools (grisés, cadenas, raison, lien vers le réglage).
+- [ ] **F4** — Mode réaliste, premières règles : chronotachygraphe (conduite / pause / journée, alertes, infractions) et usure de la batterie (modèle de l'appli, remise à neuf à la réparation).
+- [ ] **F5** — Dépenses « rentabilité » : bénéfice par mission, coût au km, consommation, amendes par type et par pays.
+- [ ] **F6** — Débrief de fin de mission : note de conduite, bénéfice, trajet.
+
+## Technique Diamond
+
+- [ ] **T1** — Test de parcours automatique (clics dans les pages) dans `npm test`.
+- [ ] **T2** — Message clair quand la carte du jeu ne peut pas s'afficher (= Q9), vérifié sous Windows.
+- [ ] **T3** — Côtes de la carte vérifiées sur un vrai jeu (captures de Charles).
+- [ ] **T4** — `http.rs` en double (steam, accès) → une seule crate.
+- [ ] **T5** — Mises à jour signées (`tauri-plugin-updater`) quand Charles aura une clé de signature.

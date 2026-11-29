@@ -1,102 +1,48 @@
 # Notes de version — Truck & Coach Hub Diamond
 
-Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dans celles de la version classique. Rubriques, dans cet ordre : Nouveautés, Améliorations, Changements, Corrections. Une note par étape.
+Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dans celles de la version classique. Rubriques, dans cet ordre : Nouveautés, Améliorations, Changements, Corrections.
 
-## Diamond 0.5 — 29 novembre 2026 · La carte revient, la Marketplace aussi
+## Diamond 1.0 — en préparation
 
-**Nouveautés**
+La première vraie version de Diamond. Elle regroupera les corrections des audits du 29 novembre, l'accessibilité, des Paramètres simplifiés, la modification des sauvegardes, le panneau « Modes de jeu » avec le Mode réaliste (chronotachygraphe, usure de la batterie), les Dépenses « rentabilité » et le débrief de fin de mission. Suivi détaillé : `TABLEAU-DE-BORD.md`.
 
-- La Marketplace est dans la barre de l'accueil (« Market ») et dans le menu de la page principale, sous Entreprise. Elle n'est plus dans le menu ☰.
-- Au premier lancement, Diamond reprend l'historique de tes trajets de la version bêta (sinon de la version normale) : Feuille de route, Dépenses, Calendrier et Rapports ne partent plus de zéro. Le fichier d'origine n'est jamais modifié.
+## Diamond 0.1 à 0.5 — 28 et 29 novembre 2026 · Préversions
 
-**Corrections**
-
-- Carte du jeu : les côtes suivent enfin les routes. Elles sont tracées à partir du jeu lui-même (routes, villes, zones) et non plus des vraies côtes déformées : plus de route dans la mer ni de terre qui dépasse (Angleterre, Espagne, Scandinavie…). Les vraies mers et les lacs restent de l'eau. La carte se reprépare toute seule une fois après la mise à jour (quelques minutes).
-- Carte : si la carte du jeu ne peut pas démarrer, l'ancienne carte revient en secours, avec les villes, au lieu d'un écran vide. La raison s'affiche en rouge sur la carte pour qu'on puisse la réparer.
-
-## Diamond 0.4 — 29 novembre 2026 · Mise à jour automatique
+Cinq préversions de test, publiées en deux jours, qui forment ensemble la base de Diamond. Elles s'installent à côté de la version normale et de la bêta, avec leurs propres données.
 
 **Nouveautés**
 
-- Diamond se met à jour tout seul, comme la bêta : il regarde les nouvelles versions de Diamond sur GitHub au démarrage puis toutes les 30 minutes. Quand il en trouve une, le bouton « Mettre à jour » la télécharge, puis « Installer et fermer » l'installe sans fenêtre et rouvre Diamond.
-- Diamond ne prend jamais une version officielle ou bêta pour une mise à jour, et l'officielle et la bêta ne prennent jamais Diamond.
-
-**Corrections**
-
-- Carte sous Windows : les fichiers de la carte sont désormais donnés à Node sous la forme habituelle « C:\… », ce qui pouvait l'empêcher de démarrer.
-
-**À savoir**
-
-- Cette version-ci s'installe encore à la main (Diamond 0.3 ne savait pas se mettre à jour). Les suivantes arriveront toutes seules.
-
-## Diamond 0.3 — 29 novembre 2026 · Une seule carte, toujours à jour
-
-**Changements**
-
-- Il n'y a plus qu'une carte : celle tirée des fichiers de ton jeu. Elle suit ta version du jeu et tes DLC, et se met à jour toute seule. L'ancienne carte (images d'ETS2 1.49 / ATS 1.48, téléchargées sur Internet) n'est plus affichée.
-- La page Carte est allégée : la carte prend toute la place, la destination, les km et le temps restants sont dans un petit encart, et l'avancement de la préparation de la carte s'affiche en bas.
-- « Fichiers du jeu et DLC » passe dans Paramètres → Jeu & plugin.
-
-**À savoir**
-
-- La première fois, la carte du jeu se prépare en quelques minutes (Diamond doit trouver ton jeu : sinon, Paramètres → Jeu & plugin → « Choisir le dossier du jeu… »). En attendant, la carte montre les villes approximatives.
-
-## Diamond 0.2 — 29 novembre 2026 · Presque tout est là
-
-Prototype de test. Pas de Release : l'installateur se télécharge depuis l'onglet Actions de GitHub.
-
-**Nouveautés**
-
-- La télémétrie est complète : mission en cours, kilomètres chargés et à vide, historique de tes trajets, Feuille de route avec le calendrier, les rapports et les dépenses.
-- Le HUD s'affiche par-dessus le jeu, comme dans la version normale.
-- Tes réglages s'enregistrent : thème, unités, limites de vitesse, réglages séparés pour ETS2 et ATS.
-- L'Atelier arrive : liste des profils, bilan d'une sauvegarde, vérification des sauvegardes abîmées, copies de secours, restauration, duplication, console, convoi, caméras.
-- L'espace Entreprise lit ta sauvegarde : Vue d'ensemble, Flotte, Garages, Finances.
-- Le plugin s'installe dans le jeu, et le bouton « Lancer » démarre le jeu par Steam.
-- News Steam, profil Steam, Discord, TruckersMP et compte (aperçu) sont disponibles.
-- La carte est disponible, l'ancienne comme la nouvelle, avec la préparation de la carte du jeu. L'analyse des mods aussi.
+- Une appli à part, en Rust (Tauri) : l'écran d'accueil habituel, avec le choix entre ETS2 et ATS.
+- Télémétrie complète : mission en cours, kilomètres chargés et à vide, historique des trajets, Feuille de route avec calendrier, rapports et dépenses.
+- HUD par-dessus le jeu, comme dans la version normale.
+- Réglages enregistrés, séparés pour ETS2 et ATS.
+- Truck & Coach Tools : liste des profils, bilan et vérification des sauvegardes, copies de secours, restauration, duplication, console, convoi, caméras.
+- Espace Entreprise lu depuis ta sauvegarde : Vue d'ensemble, Flotte, Garages, Finances.
+- Plugin du jeu installé tout seul, bouton « Lancer » par Steam.
+- News Steam, profil Steam, Discord, TruckersMP et compte (aperçu).
+- Carte tirée des fichiers de ton jeu, avec ses DLC ; l'ancienne carte revient en secours si elle ne peut pas démarrer, avec la raison affichée.
+- Analyse des mods.
+- Mise à jour automatique depuis GitHub, comme la bêta : Diamond ne prend jamais une version officielle ou bêta, et l'inverse non plus.
+- Marketplace dans la barre de l'accueil et dans le menu principal.
+- Au premier lancement, l'historique de tes trajets est repris de la bêta (sinon de la version normale), sans toucher au fichier d'origine.
+- Launcher à part (`Truck-and-Coach-Hub-Launcher.exe`) : les trois versions installées et leur benchmark.
 
 **Améliorations**
 
-- Le bilan d'une sauvegarde s'affiche beaucoup plus vite (environ 7 fois).
-- Plus de programme extérieur pour lire les sauvegardes.
-- Tes fichiers (réglages, historique, clé Steam) ne peuvent plus être abîmés par une coupure de courant.
+- Bilan d'une sauvegarde environ 7 fois plus rapide, sans programme extérieur.
+- Fichiers (réglages, historique, clé Steam) protégés contre les coupures de courant.
+- Sur le PC de Charles (benchmark, 3 essais) : fenêtre prête en 0,19 s au lieu de 0,65 s, 364 Mo de mémoire au lieu de 419 Mo, 113 Mo sur le disque au lieu de 272 Mo.
 
 **Changements**
 
 - La clé Steam Web API est à ressaisir une fois dans Diamond.
-- L'installateur passe à environ 27 Mo : il contient Node, le petit programme qui fait tourner la carte et l'analyse des mods.
+- L'installateur fait environ 27 Mo : il contient Node, qui fait tourner la carte et l'analyse des mods.
 
-**Ce qui manque encore par rapport à la version classique**
+**Corrections**
 
-- La modification d'une sauvegarde (argent, XP, outils du camion…), prévue dans Diamond 0.3.
-- La mise à jour automatique, prévue dans Diamond 0.4.
+- Côtes de la carte tracées à partir du jeu lui-même : plus de route dans la mer ni de terre qui dépasse.
 
-**Mesures sous Windows**
+**Ce qui manque encore**
 
-- Mémoire : pareille que la version normale (367 Mo contre 353 Mo à l'ouverture).
-- Taille : environ 14 fois plus petite (27 Mo d'installateur contre 378 Mo installés).
-
-## Diamond 0.1 — 28 novembre 2026 · Premier prototype
-
-Prototype de test, pas encore installable comme une vraie version (pas de Release).
-
-**Nouveautés**
-
-- Première version de Truck & Coach Hub Diamond : une appli à part, qui s'installe à côté de la version normale et de la bêta, avec ses propres données.
-- Tu retrouves l'écran d'accueil habituel, avec le choix entre ETS2 et ATS.
-- La télémétrie marche : quand le jeu tourne, l'appli le détecte, ouvre la page Télémétrie et affiche ta vitesse, la limitation et ton carburant en direct.
-
-**Améliorations**
-
-- Appli beaucoup plus petite : un installateur d'environ 2 Mo, un programme d'environ 4,5 Mo au lieu de plus de 270 Mo.
-
-**Ce qui manque encore par rapport à la version classique**
-
-- La mission en cours, les kilomètres comptés et l'historique de tes trajets.
-- L'enregistrement des réglages, le HUD par-dessus le jeu, la carte, les mods, l'atelier, les news, le compte et les mises à jour automatiques. Ces pages affichent « Pas encore disponible dans Diamond ».
-
-**Gains mesurés**
-
-- Taille : environ 60 fois plus petite.
-- Mémoire : environ 360 Mo sous Windows une fois ouverte. La comparaison avec la version normale sur Windows sera donnée dans la note Diamond 0.2 ; sur l'ordinateur de test (Linux, sans carte graphique), pas de gain net en mémoire ni au démarrage.
+- La modification d'une sauvegarde (argent, XP, outils du camion…).
+- Plusieurs défauts relevés par les audits du 29 novembre : voir `TABLEAU-DE-BORD.md`.
