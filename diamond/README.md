@@ -2,8 +2,9 @@
 
 **Diamond** est la future version de Truck & Coach Hub, construite **en parallèle** de la version classique (Electron), fonctionnalité par fonctionnalité, en **Tauri 2 / Rust**. Elle vit uniquement sur la branche `diamond`, dans ce dossier.
 
-- **Numéro actuel : Diamond 0.1** (étape 1 : architecture + prototype qui démarre).
-- **Numérotation** : propre à Diamond, jamais celle de la version classique. Une étape hebdomadaire = un numéro : Diamond 0.1, 0.2, 0.3… Numéro technique dans `Cargo.toml` et `coquille/tauri.conf.json` (`0.1.0` → affiché « Diamond 0.1 »).
+- **Numéro actuel : Diamond 0.2** (étape 2 : toutes les fonctionnalités regroupées dans Diamond, sauf l'édition de sauvegarde et la mise à jour automatique). Étape 1 : Diamond 0.1.
+- **Inventaire complet** (chaque fonctionnalité, son équivalent Rust / Tauri, son état) : `INVENTAIRE.md`.
+- **Numérotation** : propre à Diamond, jamais celle de la version classique. Une étape hebdomadaire = un numéro : Diamond 0.1, 0.2, 0.3… Numéro technique dans `Cargo.toml`, `package.json` et `coquille/tauri.conf.json` (`0.2.0` → affiché « Diamond 0.2 »).
 - **Notes de version** : `NOTES-VERSION.md` (jamais dans `app/data/notes-version.js`).
 - **Compte rendu et feuille de route** : `RAPPORT.md`.
 - **Identité séparée** : nom « Truck & Coach Hub Diamond », identifiant `fr.telemetrie.entreprise.diamond`, dossier de données à part (Windows : `%APPDATA%\fr.telemetrie.entreprise.diamond`). Diamond ne lit ni n'écrit les données de la version officielle ou de la bêta.
@@ -14,27 +15,31 @@
 diamond/
 ├── Cargo.toml              espace de travail Rust : tout se compile d'un bloc
 ├── package.json            outil de construction Tauri (npm run build / npm test)
-├── coquille/               l'appli Tauri elle-même, volontairement FINE
-│   ├── src/main.rs         branche les fonctionnalités, ouvre la fenêtre (≈ 60 lignes)
+├── INVENTAIRE.md           toutes les fonctionnalités classiques → Diamond
+├── coquille/               l'appli Tauri elle-même, volontairement FINE (≈ 1 000 lignes, aucun fichier > 300)
+│   ├── src/main.rs         démarrage, fenêtres, plugins officiels, liste des commandes
+│   ├── src/noyau.rs        état partagé (une instance de chaque fonctionnalité)
+│   ├── src/boucles.rs      travaux d'arrière-plan (HUD, jeu détecté, accent, Discord)
+│   ├── src/hud.rs          fenêtre du HUD par-dessus le jeu
+│   ├── src/commandes/      une commande de 2-3 lignes par fonction du contrat
 │   ├── src/pont.js         recrée window.tel (le contrat) au-dessus des commandes Rust
-│   ├── capabilities/       permissions accordées à chaque fenêtre (le strict minimum)
-│   ├── tauri.conf.json     nom, identifiant, CSP stricte, installateur
-│   └── icons/
-├── fonctionnalites/        UNE fonctionnalité = UN dossier
-│   ├── telemetrie/         réception du plugin du jeu (UDP) → snapshot()
-│   ├── parametres/         lecture des réglages → getSettings()
-│   ├── hud/                données du bandeau par-dessus le jeu (fenêtre à l'étape suivante)
-│   └── mises-a-jour/       numéro de version → updateStatus()
-└── gpl/                    réservé au code GPL-3 (carte, analyse des mods)
+│   ├── capabilities/       principale.json (ses commandes) · hud.json (AUCUNE commande)
+│   ├── tauri.conf.json     nom, identifiant, CSP stricte, installateur, ressources
+│   └── tauri.windows.conf.json   Node fourni à côté du programme (carte et mods)
+├── fonctionnalites/        UNE fonctionnalité = UN dossier = une bibliothèque Rust sans Tauri
+│   ├── telemetrie/  parametres/  hud/  jeu/  mises-a-jour/
+│   ├── atelier/  steam/  discord/  acces/
+│   ├── carte/              hôte de la carte (le code GPL reste en Node, à part)
+│   └── mods/               hôte de l'analyse des mods (idem)
+└── gpl/relais.cjs          petit relais Node vers le serveur de carte GPL
 ```
-
 Chaque dossier de `fonctionnalites/` contient :
 
 - **sa logique** : `src/lib.rs`, une petite bibliothèque Rust **sans Tauri** ;
 - **ses tests** : en bas du même fichier (`cargo test`) ;
 - **sa partie d'écran** : pour l'instant, l'interface existante (`app/fonctionnalites/<nom>/`) est chargée telle quelle ; elle rejoindra le dossier de la fonctionnalité quand celle-ci sera réécrite pour Diamond (dossier `ecran/`).
 
-Fonctionnalités à venir (une par étape, voir l'ordre dans `RAPPORT.md`) : accueil et choix du jeu, plugin du jeu, news, compte et accès, notes de version, feuille de route, entreprise, atelier (profils, sauvegardes, outils, éditeur), installateur et mises à jour, marketplace, mods (GPL), carte (GPL).
+Reste à faire (voir `RAPPORT.md`) : édition de sauvegarde (`atelier.apply`), mise à jour automatique signée, essais sous Windows avec le vrai jeu.
 
 ## Les règles
 
@@ -59,4 +64,4 @@ npm run build -- --bundles nsis   # installateur Windows (sous Windows)
 
 Le workflow `.github/workflows/diamond.yml` construit l'installeur Windows à chaque push sur la branche `diamond` et le garde comme **artefact** (onglet Actions).
 
-**Release (téléchargement direct)** : seulement sur décision de Charles. Onglet Actions → « Diamond (prototype) » → « Run workflow » → branche `diamond`, cocher « Publier », garder ou changer l'étiquette `vX.Y.Z-diamond.N` (ex. `v0.1.0-diamond.1`). Pousser une étiquette de ce format marche aussi. Le workflow publie alors une **pré-version** « Truck & Coach Hub Diamond X.Y (prototype) » avec l'installateur, jamais marquée « dernière version ». Le mot `diamond` dans l'étiquette est indispensable : c'est lui qui empêche la bêta (canal `beta`) de prendre Diamond pour une mise à jour ; l'officielle ne lit que la « dernière version », jamais les pré-versions.
+**Release (téléchargement direct)** : seulement sur décision de Charles. Onglet Actions → « Diamond (prototype) » → « Run workflow » → branche `diamond`, cocher « Publier », garder ou changer l'étiquette `vX.Y.Z-diamond.N` (ex. `v0.2.0-diamond.1`). Pousser une étiquette de ce format marche aussi. Le workflow publie alors une **pré-version** « Truck & Coach Hub Diamond X.Y (prototype) » avec l'installateur, jamais marquée « dernière version ». Le mot `diamond` dans l'étiquette est indispensable : c'est lui qui empêche la bêta (canal `beta`) de prendre Diamond pour une mise à jour ; l'officielle ne lit que la « dernière version », jamais les pré-versions.

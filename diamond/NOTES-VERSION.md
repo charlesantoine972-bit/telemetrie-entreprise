@@ -2,6 +2,42 @@
 
 Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dans celles de la version classique. Rubriques, dans cet ordre : Nouveautés, Améliorations, Changements, Corrections. Une note par étape.
 
+## Diamond 0.2 — 29 novembre 2026 · Presque tout est là
+
+Prototype de test. Pas de Release : l'installateur se télécharge depuis l'onglet Actions de GitHub.
+
+**Nouveautés**
+
+- La télémétrie est complète : mission en cours, kilomètres chargés et à vide, historique de tes trajets, Feuille de route avec le calendrier, les rapports et les dépenses.
+- Le HUD s'affiche par-dessus le jeu, comme dans la version normale.
+- Tes réglages s'enregistrent : thème, unités, limites de vitesse, réglages séparés pour ETS2 et ATS.
+- L'Atelier arrive : liste des profils, bilan d'une sauvegarde, vérification des sauvegardes abîmées, copies de secours, restauration, duplication, console, convoi, caméras.
+- L'espace Entreprise lit ta sauvegarde : Vue d'ensemble, Flotte, Garages, Finances.
+- Le plugin s'installe dans le jeu, et le bouton « Lancer » démarre le jeu par Steam.
+- News Steam, profil Steam, Discord, TruckersMP et compte (aperçu) sont disponibles.
+- La carte est disponible, l'ancienne comme la nouvelle, avec la préparation de la carte du jeu. L'analyse des mods aussi.
+
+**Améliorations**
+
+- Le bilan d'une sauvegarde s'affiche beaucoup plus vite (environ 7 fois).
+- Plus de programme extérieur pour lire les sauvegardes.
+- Tes fichiers (réglages, historique, clé Steam) ne peuvent plus être abîmés par une coupure de courant.
+
+**Changements**
+
+- La clé Steam Web API est à ressaisir une fois dans Diamond.
+- L'installateur passe à environ 27 Mo : il contient Node, le petit programme qui fait tourner la carte et l'analyse des mods.
+
+**Ce qui manque encore par rapport à la version classique**
+
+- La modification d'une sauvegarde (argent, XP, outils du camion…), prévue dans Diamond 0.3.
+- La mise à jour automatique, prévue dans Diamond 0.4.
+
+**Mesures sous Windows**
+
+- Mémoire : pareille que la version normale (367 Mo contre 353 Mo à l'ouverture).
+- Taille : environ 14 fois plus petite (27 Mo d'installateur contre 378 Mo installés).
+
 ## Diamond 0.1 — 28 novembre 2026 · Premier prototype
 
 Prototype de test, pas encore installable comme une vraie version (pas de Release).

@@ -1,4 +1,84 @@
-# Rapport — Diamond, étape 1 (Diamond 0.1)
+# Rapport — Diamond, étape 2 (Diamond 0.2)
+
+Date : 29 novembre 2026. Branche `diamond` (bêta 6 fusionnée). Rien sur `main` ni `beta`, aucune PR, aucune Release. Inventaire détaillé de chaque fonctionnalité : `INVENTAIRE.md`.
+
+## Toutes les fonctionnalités peuvent-elles passer en Rust / Tauri ?
+
+**Oui, toutes peuvent tourner dans Diamond, mais pas toutes en Rust.** Trois morceaux sous licence GPL restent en Node, dans des programmes séparés que Diamond lance et pilote. Aujourd'hui, **76 des 78 fonctions** de `window.tel` marchent dans Diamond, dont 68 entièrement en Rust (les 8 autres pilotent un programme Node). Les 2 dernières n'ont rien de bloquant, il leur faut seulement du temps.
+
+**Ce qui reste en Node, en programme séparé (sidecar), et pourquoi :**
+
+| Programme | Pourquoi il reste en Node |
+|---|---|
+| Nouvelle carte TCH Map (`tch-map/server.js` + page MapLibre) | Code GPL-3 (issu de TruckSim Maps) : il ne doit pas entrer dans le cœur. La page est du JS de navigateur de toute façon. Diamond le lance par un petit relais (`gpl/relais.cjs`). |
+| Préparation de la carte du jeu (`tch-map/extraction/extraire.cjs`) | GPL-3 et ≈ 50 000 lignes de JS compilé : le réécrire n'apporterait rien, il tourne déjà à part. |
+| Analyse des mods (`tch-mods/analyse.js`) | GPL-3, et il réutilise le lecteur d'archives de `tch-map/lecteur`. |
+
+Ces trois programmes utilisent un Node fourni avec Diamond sous Windows (`node.exe`, MIT). Le reste ne demande plus aucun programme externe. Le déchiffrement des sauvegardes (`decrypt_truck.exe`) est maintenant une bibliothèque Rust liée directement.
+
+**Ce qui n'est pas encore porté (Rust, pas bloquant) :**
+
+| Fonctionnalité | Raison |
+|---|---|
+| `atelier.apply`, l'édition de sauvegarde (22 outils Truck Tools) | Environ 900 lignes à porter avec le plus grand soin, car c'est elle qui réécrit les sauvegardes. Il faut corriger S10 et S17 en même temps. Estimation : 3 jours. |
+| Mise à jour automatique (`checkUpdate` / `downloadUpdate` / `installUpdate`) | Le plugin officiel `tauri-plugin-updater` exige une **clé de signature** que Charles doit créer et ranger dans les secrets GitHub. En attendant, Diamond est en « mode test », comme la version classique en développement. |
+
+**Effort restant, en étapes hebdomadaires :**
+
+| Étape | Numéro | Contenu |
+|---|---|---|
+| 3 | Diamond 0.3 | Édition de sauvegarde (`atelier.apply`, S10, S17, comparaison avec le JS sur de vraies sauvegardes). Réécrire les 6 `onclick="…"` de `app/fonctionnalites/outils/outils.js`, bloqués par la CSP. |
+| 4 | Diamond 0.4 | Mise à jour signée et canal `diamond-latest.json` (après création de la clé par Charles). Essais complets sous Windows avec le vrai jeu (plugin, HUD transparent, Steam, Discord, TruckersMP, carte WebGL, préparation réelle de la carte), avec les corrections qui en sortiront. |
+| 5 | Diamond 0.5 | Finitions : reprise facultative des données de la version classique (`donnees.json` est déjà au même format), arrêt garanti des programmes Node (« Job Object » Windows), Node téléchargé seulement à la première ouverture de la carte ou des mods (installateur ≈ 3 Mo au lieu de 27 Mo), signature du programme (certificat). |
+
+Soit **2 semaines pour la parité complète** (0.3 et 0.4), plus 1 semaine de finitions.
+
+## ⚠ À discuter avant d'aller plus loin : la mémoire sous Windows
+
+La recommandation de l'étape 1 disait : « si Diamond ne montre pas de gain net sous Windows, il faudra en parler ». **Résultat : pas de gain de mémoire sous Windows.**
+
+Mesures faites par le même workflow (run n° 9), sur la même machine Windows de GitHub, avec des données vierges, 15 s après le lancement, en comptant tous les processus :
+
+| | Electron 45.5 (version classique, bêta 6) | Diamond 0.2 (WebView2) |
+|---|---|---|
+| Mémoire (working set, tous processus) | **353 Mo** (4 processus) | 367 Mo (7 processus) |
+| Taille sur le disque | 378 Mo (dossier installé) | programme **12,8 Mo** · installateur **27,4 Mo** (dont Node ≈ 25 Mo compressé) |
+
+Linux (Xvfb, sans carte graphique, médiane de 3 lancements) : Diamond 0.2 occupe 632 Mo RSS / 462 Mo PSS ; c'était 595 / 432 pour Diamond 0.1 et 705 / 345 pour Electron, mesuré à l'étape 1.
+
+**Lecture honnête.** WebView2, c'est le moteur Chromium d'Edge : à l'écran d'accueil, il consomme autant qu'Electron. Le petit écart vient de la télémétrie, de Discord et des fils d'arrière-plan, qui démarrent tout de suite. Les vrais gains de Diamond sont ailleurs :
+
+- **Taille** : environ 14 fois plus petit avec Node, environ 100 fois sans.
+- **Sécurité** : chaque fenêtre n'a que ses commandes, et le HUD n'en a **aucune** (S3). La CSP est stricte. Il n'y a plus de commande Windows (`reg`, `tasklist`), plus de programme de déchiffrement externe, et l'écriture est atomique partout (G5, G12, G18, S9, S11, S17, S20, S22).
+- **Vitesse du cœur** : le bilan d'une sauvegarde de 12 Mo prend 0,12 s au lieu de 0,9 à 4 s.
+- **Tests** : 210 tests Rust, lancés aussi sous Windows à chaque push.
+
+Si le but premier était de consommer moins de mémoire, Diamond ne l'atteint pas. Charles doit décider si les autres gains justifient de continuer.
+
+## Ce qui a été porté à l'étape 2
+
+| Lot | Contenu | Où |
+|---|---|---|
+| a | Paramètres complets, jeu actif, accent Windows, liens, plugin du jeu, lancement, inventaire du jeu, journal / Feuille de route | `fonctionnalites/parametres`, `jeu` |
+| b | Télémétrie complète (sortie identique au JS au bit près sur 5 003 paquets du simulateur), HUD par-dessus le jeu dans sa propre fenêtre sans aucune commande | `telemetrie`, `hud`, `coquille/src/hud.rs` |
+| c | Profils, sauvegardes en lecture (DecryptTruck en bibliothèque), Atelier (10 lectures + 9 opérations), espace Entreprise | `atelier` |
+| d | News et profil Steam (clé chiffrée par DPAPI), Discord Rich Presence, TruckersMP, compte / rangs / clés (aperçu local) | `steam`, `discord`, `acces` |
+| e | Marketplace (rien à porter, page seule), analyse des mods (Node séparé) | `mods` |
+| f | Ancienne carte (protocole `tchmap://`, tuiles téléchargées et gardées), TCH Map et préparation de la carte du jeu (Node séparé) | `carte`, `gpl/relais.cjs` |
+
+Les bibliothèques Rust ne dépendent pas de Tauri. Elles font environ 11 200 lignes, tests compris, et la coquille environ 1 075. Aucun fichier ne dépasse ~320 lignes. **Tests** : 210 réussis sous Linux et sous Windows (le workflow les lance avec `--no-fail-fast`). Le premier passage sous Windows a trouvé 2 vrais défauts, corrigés : l'écriture sur le disque d'une copie de fichier, et des fichiers d'essai convertis en CRLF.
+
+**Essais sous Linux (Xvfb + simulateur)** : accueil, Télémétrie avec mission, Paramètres, HUD par-dessus le jeu, Feuille de route, ancienne carte (tuiles téléchargées puis gardées), serveur TCH Map (lancé, puis arrêté à la fermeture). Captures dans `captures/etape-2/`. La nouvelle carte reste blanche sous Xvfb, faute de WebGL ; le même serveur s'affiche correctement dans Chromium.
+
+**Pas encore essayé faute de jeu, de Windows interactif ou d'Internet ici** : installation du plugin dans le vrai jeu, transparence du HUD sous Windows, Steam, TruckersMP, Discord réel, préparation réelle de la carte, page Atelier sur de vraies sauvegardes Windows (déjà comparée au JS sur 3 vraies sauvegardes sous Linux).
+
+## Où télécharger l'exe
+
+Workflow « Diamond (prototype) », run n° 9 (commit `5544a71`), artefact `truck-coach-hub-diamond-windows` : installateur NSIS de 27,4 Mo, gardé 30 jours. Pas de Release : pour en publier une, il faut lancer « Run workflow » avec « Publier » coché et l'étiquette `v0.2.0-diamond.1`.
+
+---
+
+# Annexe : rapport de l'étape 1 (Diamond 0.1)
 
 Date : 28 novembre 2026. Branche `diamond`, créée depuis `beta` (commit `65eed51`, « 0.12.0.5 bêta 5 »). Rien n'a été touché hors de `diamond/` et de `.github/workflows/diamond.yml`.
 
@@ -121,3 +201,6 @@ Une ligne par lot terminé (tests `cargo test --workspace` et `npm test` verts a
 - [x] Lot b (29 nov.) : télémétrie complète (missions camion / car / car_job, km, session, historique `donnees.json` protégé G5 + G12, journal bêta 6, diagnostic), sortie identique au JS sur 5 003 paquets du simulateur ; HUD par-dessus le jeu dans sa propre fenêtre, qui n'a accès à AUCUNE commande (S3 corrigé).
 - [x] Lot c (29 nov.) : Atelier (10 lectures + 9 opérations sur les profils, déchiffrement par la bibliothèque DecryptTruck : plus de programme externe), espace Entreprise (lit `atelier.summary`). `atelier.apply` (édition de sauvegarde) reste à faire.
 - [x] Lot d (29 nov.) : news Steam, profil Steam (clé chiffrée DPAPI, S20 et S22 corrigés), Discord Rich Presence (protocole écrit en Rust, limites de temps), TruckersMP (VTC) et aperçu local des accès. 57 commandes branchées dans la coquille, 209 tests.
+- [x] Lot e (29 nov.) : Marketplace (rien à porter), analyse des mods par `tch-mods/analyse.js` dans un processus Node séparé (hôte Rust `fonctionnalites/mods`).
+- [x] Lot f (29 nov.) : ancienne carte (`tchmap://`, téléchargement + cache vérifiés), TCH Map et préparation de la carte du jeu en programmes Node séparés (relais `gpl/relais.cjs`), lancement automatique 20 s après le démarrage.
+- [x] Fin (29 nov.) : Node fourni sous Windows, mesures Electron / Diamond sous Windows dans le workflow, 2 défauts Windows corrigés, inventaire (`INVENTAIRE.md`), Diamond 0.2. **Prochain lot : Diamond 0.3 (édition de sauvegarde).**
