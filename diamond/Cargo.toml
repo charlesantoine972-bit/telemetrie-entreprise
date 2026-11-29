@@ -9,6 +9,11 @@ members = [
   "fonctionnalites/parametres",
   "fonctionnalites/hud",
   "fonctionnalites/mises-a-jour",
+  "fonctionnalites/atelier",
+  "fonctionnalites/steam",
+  "fonctionnalites/discord",
+  "fonctionnalites/acces",
+  "fonctionnalites/jeu",
 ]
 
 [workspace.package]
@@ -25,4 +30,4 @@ opt-level = "s"
 lto = true
 codegen-units = 1
 strip = true
-panic = "abort"
+panic = "unwind" # DecryptTruck peut paniquer sur une sauvegarde abîmée : rattrapé par catch_unwind (tch-atelier)

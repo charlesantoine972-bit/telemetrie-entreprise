@@ -1,0 +1,16 @@
+[package]
+name = "tch-atelier"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "unicode-case"] }
+# Heure locale pour le nom des copies (AAAA-MM-JJ_HH-MM-SS), comme la version classique.
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+# Déchiffrement des sauvegardes (DecryptTruck, licence MIT, © 2024 Fernando Garrido) : même commit que la CI classique.
+decrypt_truck = { git = "https://github.com/CoffeSiberian/DecryptTruck", rev = "4b6a167d7b35a5234bb3dde17ac1532740860791" }
+# Liste des programmes en cours (jeu ouvert ?), sans lancer de commande.
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }

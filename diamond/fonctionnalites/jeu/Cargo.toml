@@ -1,0 +1,16 @@
+[package]
+name = "tch-jeu"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+# mêmes réglages que tch-atelier, pour ne compiler regex qu'une fois
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "unicode-case"] }
+sha2 = "0.11"
+
+[target.'cfg(windows)'.dependencies]
+# lecture directe du registre (HKCU\Software\Valve\Steam), jamais la commande `reg`
+winreg = "0.56"

@@ -1,0 +1,211 @@
+SiiNunit
+{
+economy : _nameless.100 {
+ bank: _nameless.200
+ player: _nameless.300
+ companies: 3
+ companies[0]: company.volatile.tradeaux.paris
+ companies[1]: company.volatile.posped.berlin
+ companies[2]: company.volatile.lkwlog.lyon
+ garages: 3
+ garages[0]: garage.paris
+ garages[1]: garage.berlin
+ garages[2]: garage.lyon
+ experience_points: 1000
+ visited_cities: 1
+ visited_cities[0]: paris
+ visited_cities_count: 1
+ visited_cities_count[0]: 3
+ unlocked_dealers: 1
+ unlocked_dealers[0]: paris
+ unlocked_recruitments: 0
+ game_time: 14400
+}
+bank : _nameless.200 {
+ money_account: 5000
+ overdraft: false
+ loans: 0
+}
+player : _nameless.300 {
+ hq_city: paris
+ trailers: 1
+ trailers[0]: _nameless.700
+ trucks: 3
+ trucks[0]: _nameless.400
+ trucks[1]: _nameless.500
+ trucks[2]: _nameless.600
+ truck_profit_logs: 3
+ truck_profit_logs[0]: _nameless.440
+ truck_profit_logs[1]: _nameless.540
+ truck_profit_logs[2]: _nameless.640
+ drivers: 2
+ drivers[0]: driver.player
+ drivers[1]: driver.bob
+ buses: 1
+ buses[0]: _nameless.960
+ assigned_vehicles: _nameless.900
+}
+player_vehicles : _nameless.900 {
+ vehicle: _nameless.400
+ trailer: _nameless.800
+ stored_vehicle_placement: (0, 0, 0) (1; 0, 0, 0)
+ stored_trailer_placements: 1
+ stored_trailer_placements[0]: (0, 0, 0) (1; 0, 0, 0)
+ stored_trailer_attached: false
+}
+vehicle : _nameless.400 {
+ accessories: 4
+ accessories[0]: _nameless.410
+ accessories[1]: _nameless.420
+ accessories[2]: _nameless.430
+ accessories[3]: _nameless.450
+ engine_wear: &3e800000
+ transmission_wear: 0.2
+ cabin_wear: 0
+ chassis_wear: 0.1
+ wheels_wear: 2
+ wheels_wear[0]: 0.5
+ wheels_wear[1]: 0.5
+ license_plate: "AB 123 CD|france"
+ fuel_relative: 0.3
+ odometer: 120000
+ integrity_odometer: 120000
+ trip_distance_km: 300
+}
+vehicle_accessory : _nameless.410 {
+ data_path: "/def/vehicle/truck/scania.s_2016/data.sii"
+}
+
+vehicle_addon_accessory : _nameless.420 {
+ data_path: "/def/vehicle/truck/scania.s_2016/accessory/badge/scania_v8.sii"
+}
+
+vehicle_accessory : _nameless.430 {
+ data_path: "/def/vehicle/truck/scania.s_2016/engine/dc13_500.sii"
+}
+vehicle_accessory : _nameless.450 {
+ data_path: "/def/vehicle/truck/scania.s_2016/transmission/grs905.sii"
+}
+profit_log : _nameless.440 {
+ acc_distance_free: 800
+ acc_distance_on_job: 119200
+}
+profit_log : _nameless.540 {
+ acc_distance_free: 0
+ acc_distance_on_job: 5000
+}
+profit_log : _nameless.640 {
+ acc_distance_free: 0
+ acc_distance_on_job: 0
+}
+vehicle : _nameless.600 {
+ accessories: 3
+ accessories[0]: _nameless.610
+ accessories[1]: _nameless.630
+ accessories[2]: _nameless.650
+ engine_wear: 0
+ license_plate: "SC 2|france"
+ fuel_relative: 1
+ odometer: 10
+}
+vehicle_accessory : _nameless.610 {
+ data_path: "/def/vehicle/truck/scania.s_2016/data.sii"
+}
+vehicle_accessory : _nameless.630 {
+ data_path: "/def/vehicle/truck/scania.s_2016/engine/dc16_770.sii"
+}
+vehicle_accessory : _nameless.650 {
+ data_path: "/def/vehicle/truck/scania.s_2016/transmission/grso926r.sii"
+}
+vehicle : _nameless.500 {
+ accessories: 1
+ accessories[0]: _nameless.510
+ engine_wear: 0.9
+ license_plate: "XY 999 ZZ|germany"
+ fuel_relative: 0.1
+ odometer: 5000
+}
+vehicle_accessory : _nameless.510 {
+ data_path: "/def/vehicle/truck/volvo.fh16_2012/data.sii"
+}
+trailer : _nameless.700 {
+ trailer_definition: _nameless.750
+ cargo_mass: 0
+ cargo_damage: 0
+ slave_trailer: null
+ trailer_body_wear: 0.4
+ chassis_wear: 0
+ license_plate: "TR 1|france"
+}
+trailer : _nameless.800 {
+ trailer_definition: _nameless.850
+ cargo_mass: 20000
+ cargo_damage: 0.3
+ slave_trailer: _nameless.810
+ trailer_body_wear: 0.2
+ chassis_wear: 0.2
+ license_plate: "JOB 1|france"
+}
+trailer : _nameless.810 {
+ trailer_definition: _nameless.850
+ cargo_mass: 15000
+ cargo_damage: 0
+ slave_trailer: null
+ trailer_body_wear: 0.1
+ chassis_wear: 0
+ license_plate: "JOB 2|france"
+}
+trailer_def : _nameless.750 {
+ body_mass: 5000
+ chassis_mass: 2000
+ country_validity: 0
+ source_name: null
+}
+trailer_def : _nameless.850 {
+ body_mass: 6000
+ chassis_mass: 2500
+ country_validity: 2
+ country_validity[0]: france
+ country_validity[1]: germany
+ source_name: "company.lyon"
+}
+vehicle : _nameless.960 {
+ accessories: 1
+ accessories[0]: _nameless.961
+ engine_wear: 0.6
+ chassis_wear: 0.3
+ license_plate: "BUS 7|hungary"
+ fuel_relative: 0.2
+ odometer: 50000
+ integrity_odometer: 50000
+}
+vehicle_accessory : _nameless.961 {
+ data_path: "/def/vehicle/bus/iveco.crossway/data.sii"
+}
+garage : garage.paris {
+ vehicles: 1
+ vehicles[0]: _nameless.400
+ drivers: 1
+ drivers[0]: driver.player
+ trailers: 0
+ status: 6
+}
+garage : garage.berlin {
+ vehicles: 3
+ vehicles[0]: _nameless.500
+ vehicles[1]: null
+ vehicles[2]: null
+ drivers: 3
+ drivers[0]: driver.bob
+ drivers[1]: null
+ drivers[2]: null
+ trailers: 0
+ status: 2
+}
+garage : garage.lyon {
+ vehicles: 0
+ drivers: 0
+ trailers: 0
+ status: 0
+}
+}

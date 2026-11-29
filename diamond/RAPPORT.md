@@ -111,3 +111,9 @@ Ce n'est pas encore une comparaison « à fonctions égales » : Diamond n'en fa
 ## Recommandation pour l'étape 2
 
 **Diamond 0.2 = Paramètres complets**, et rien d'autre : `setSettings` avec les mêmes vérifications que la version classique (S9) et l'écriture atomique (G12), `setGame`, `setGameKey`, `copyGameSettings`, `onSettingsChanged`, couleur d'accent de Windows. C'est la fonctionnalité la plus simple qui rend Diamond **utilisable au quotidien** (thème, unités, limites de vitesse enregistrés), et toutes les suivantes en dépendent. En même temps, petit ajout au workflow : **mesurer aussi la version Electron (bêta) sous Windows** de la même façon (même script, même durée), pour comparer avec les 363 Mo de Diamond et reporter le résultat dans la note Diamond 0.2. Si Diamond ne montre pas de gain net sous Windows, il faudra en parler avant d'aller plus loin.
+
+## Étape 2 : avancement
+
+Une ligne par lot terminé (tests `cargo test --workspace` et `npm test` verts avant chaque commit). Au démarrage d'une nouvelle session : reprendre au premier lot non coché.
+
+- [x] Préparation (29 nov.) : branche `claude/beta-6` fusionnée dans `diamond` (l'interface chargée par Diamond est celle de la bêta 6) ; logique Rust des lots a à d écrite dans `fonctionnalites/` (paramètres, jeu, télémétrie, atelier, steam, discord, accès) : 172 tests.

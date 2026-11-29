@@ -6,4 +6,12 @@ license.workspace = true
 publish.workspace = true
 
 [dependencies]
-serde_json.workspace = true
+# preserve_order : les objets JSON gardent l'ordre des clés reçu du plugin, comme en JavaScript
+# (coach.js prend le PREMIER attribut qui correspond à un motif, dans l'ordre du jeu).
+# float_roundtrip : les décimaux reçus sont lus au bit près, comme JSON.parse.
+serde_json = { workspace = true, features = ["preserve_order", "float_roundtrip"] }
+# SO_REUSEADDR sur le port du plugin, comme `dgram.createSocket({ reuseAddr: true })`.
+socket2 = "0.6"
+# Date locale du jour (clé « AAAA-MM-JJ » de l'historique), comme `new Date()` en JavaScript.
+# Déjà présent dans l'arbre de Tauri (même version) : rien de plus à compiler pour la coquille.
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

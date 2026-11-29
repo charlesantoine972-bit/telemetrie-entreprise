@@ -1,160 +1,199 @@
-//! Télémétrie : réception des messages du plugin du jeu (UDP local, 127.0.0.1:47311, JSON),
-//! comme `src/telemetry.js` de la version classique. Étape 1 : état en direct seulement
-//! (pas encore de comptage des kilomètres, d'historique ni de missions suivies).
-use serde_json::{json, Value};
-use std::net::UdpSocket;
-use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+//! Télémétrie : réception des messages du plugin du jeu (UDP local, 127.0.0.1:47311, JSON) et comptage
+//! des kilomètres, portage de `src/telemetry.js` et `src/coach.js` de la version classique.
+//! Sans Tauri : l'appelant passe les réglages (forme de getSettings()) et lit les évènements dans une file.
+mod coach;
+mod etat;
+mod historique;
+mod js;
+mod mission;
+mod motifs;
+mod suivi;
+mod vues;
+#[cfg(test)]
+mod tests_etat;
+
+pub use etat::{Etat, Evenement};
+pub use mission::{mission_car_job, mission_jeu};
+
+use serde_json::Value;
+use socket2::{Domain, Protocol, Socket, Type};
+use std::net::{SocketAddr, UdpSocket};
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, Weak};
+use std::thread::JoinHandle;
+use std::time::{Duration, Instant};
 
 pub const PORT: u16 = 47311;
-const CONNECTE: Duration = Duration::from_secs(3);
-const FRAIS: Duration = Duration::from_millis(700);
+const ATTENTE: Duration = Duration::from_millis(200); // cadence des minuteries quand le jeu n'envoie rien
 
-/// État en mémoire, mis à jour à chaque message du plugin.
-pub struct Etat {
-    live: Option<Value>,
-    dernier: Option<Instant>,
-    erreur_socket: Option<String>,
-    debut_ms: u64,
+struct Interne {
+    etat: Mutex<Etat>,
+    arret: AtomicBool,
+    fil: Mutex<Option<JoinHandle<()>>>,
 }
 
-impl Default for Etat {
-    fn default() -> Self {
-        let debut_ms = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
-        Etat { live: None, dernier: None, erreur_socket: None, debut_ms }
-    }
-}
-
-impl Etat {
-    /// Traite un message brut. Un message illisible est ignoré, comme dans la version classique.
-    pub fn recevoir(&mut self, octets: &[u8], maintenant: Instant) {
-        let Ok(mut msg) = serde_json::from_slice::<Value>(octets) else { return };
-        self.dernier = Some(maintenant);
-        match msg.get("type").and_then(Value::as_str) {
-            Some("state") => {
-                // Une livraison camion prime sur un ancien service de car resté rempli.
-                if !msg["job"].is_null() && !msg["busJob"].is_null() { msg["busJob"] = Value::Null; }
-                self.live = Some(msg);
-            }
-            Some("shutdown") => self.live = None,
-            _ => {}
-        }
-    }
-
-    pub fn connecte(&self, maintenant: Instant) -> bool {
-        self.dernier.is_some_and(|t| maintenant.duration_since(t) < CONNECTE)
-    }
-
-    /// Données assez récentes pour afficher le HUD (le jeu n'envoie plus rien quand il est réduit).
-    pub fn frais(&self, maintenant: Instant) -> bool {
-        self.dernier.is_some_and(|t| maintenant.duration_since(t) < FRAIS)
-    }
-
-    /// Même forme que `snapshot()` du contrat ; les parties pas encore portées sont vides.
-    pub fn snapshot(&self, reglages: &Value, maintenant: Instant) -> Value {
-        let connecte = self.connecte(maintenant);
-        let live = if connecte { self.live.clone() } else { None };
-        let enregistre = reglages["vehicleType"].as_str().unwrap_or("camion");
-        let vehicule = match &live {
-            Some(l) if !l["busJob"].is_null() => "car",
-            Some(_) if enregistre == "car" => "car",
-            Some(_) => "camion",
-            None => enregistre,
-        };
-        let limite = if vehicule == "car" { &reglages["limitCar"] } else { &reglages["limitTruck"] };
-        let zero = json!({ "loaded": 0, "empty": 0 });
-        json!({
-            "connected": connecte, "socketError": self.erreur_socket, "live": live,
-            "job": null, "mission": null, "clockSeconds": null, "coach": null, "gforce": null,
-            "thresholds": { "limit": limite, "pct": reglages["racePct"] }, "vehicleType": vehicule,
-            "session": { "loaded": 0, "empty": 0, "start": self.debut_ms },
-            "totals": zero, "today": zero, "jobs": [], "lastEvent": null
-        })
+impl Drop for Interne {
+    // Filet de sécurité : sauvegarde finale si l'appelant n'a pas appelé `arreter()`.
+    fn drop(&mut self) {
+        if let Ok(e) = self.etat.get_mut() { e.arreter(Instant::now()); }
     }
 }
 
 /// Réception en arrière-plan : un fil d'exécution écoute le port du plugin.
-#[derive(Clone, Default)]
-pub struct Telemetrie { etat: Arc<Mutex<Etat>> }
+#[derive(Clone)]
+pub struct Telemetrie { interne: Arc<Interne> }
+
+impl Default for Telemetrie {
+    /// Sans écoute ni persistance (tests, aperçus).
+    fn default() -> Self { Telemetrie::avec_etat(Etat::nouveau(None)) }
+}
+
+/// Port ouvert avec SO_REUSEADDR, comme `dgram.createSocket({ type: 'udp4', reuseAddr: true })` :
+/// Diamond et la version classique peuvent écouter en même temps.
+fn ouvrir(port: u16) -> std::io::Result<UdpSocket> {
+    let s = Socket::new(Domain::IPV4, Type::DGRAM, Some(Protocol::UDP))?;
+    s.set_reuse_address(true)?;
+    s.bind(&SocketAddr::from(([127, 0, 0, 1], port)).into())?;
+    let u: UdpSocket = s.into();
+    u.set_read_timeout(Some(ATTENTE))?;
+    Ok(u)
+}
+
+fn ecouter(sock: UdpSocket, faible: Weak<Interne>) {
+    let mut tampon = vec![0u8; 65_536];
+    loop {
+        let lu = sock.recv(&mut tampon);
+        let Some(i) = faible.upgrade() else { break };
+        if i.arret.load(Ordering::SeqCst) { break; }
+        let t = Instant::now();
+        let mut pause = false;
+        if let Ok(mut e) = i.etat.lock() {
+            match lu {
+                Ok(n) => e.recevoir(&tampon[..n], t),
+                Err(err) => match err.kind() {
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut | std::io::ErrorKind::Interrupted => {}
+                    // Windows signale parfois un « port injoignable » sur UDP : ignoré, comme le fait Node (libuv).
+                    std::io::ErrorKind::ConnectionReset => {}
+                    _ => { e.erreur_socket = Some(err.to_string()); pause = true; }
+                },
+            }
+            e.tic(t);
+        }
+        drop(i);
+        if pause { std::thread::sleep(ATTENTE); }
+    }
+}
 
 impl Telemetrie {
-    pub fn demarrer() -> Self {
-        Self::demarrer_sur(PORT)
+    fn avec_etat(etat: Etat) -> Self {
+        Telemetrie { interne: Arc::new(Interne { etat: Mutex::new(etat), arret: AtomicBool::new(false), fil: Mutex::new(None) }) }
     }
 
-    pub fn demarrer_sur(port: u16) -> Self {
-        let t = Telemetrie::default();
-        match UdpSocket::bind(("127.0.0.1", port)) {
-            Err(e) => t.etat.lock().unwrap().erreur_socket = Some(e.to_string()),
+    /// Écoute le port du plugin, sans historique sur disque.
+    pub fn demarrer() -> Self { Self::demarrer_sur(PORT) }
+
+    pub fn demarrer_sur(port: u16) -> Self { Self::lancer(None, port) }
+
+    /// Écoute le port du plugin ; l'historique est lu et écrit dans `dossier/donnees.json`.
+    pub fn demarrer_avec(dossier: PathBuf) -> Self { Self::lancer(Some(dossier), PORT) }
+
+    /// Comme `demarrer_avec`, sur un autre port (tests, simulateur).
+    pub fn demarrer_avec_sur(dossier: Option<PathBuf>, port: u16) -> Self { Self::lancer(dossier, port) }
+
+    fn lancer(dossier: Option<PathBuf>, port: u16) -> Self {
+        let t = Telemetrie::avec_etat(Etat::nouveau(dossier));
+        match ouvrir(port) {
+            Err(e) => t.avec(|etat| etat.erreur_socket = Some(e.to_string())),
             Ok(sock) => {
-                let etat = t.etat.clone();
-                std::thread::spawn(move || {
-                    let mut tampon = vec![0u8; 65_536];
-                    while let Ok(n) = sock.recv(&mut tampon) {
-                        if let Ok(mut e) = etat.lock() { e.recevoir(&tampon[..n], Instant::now()); }
-                    }
-                });
+                let faible = Arc::downgrade(&t.interne);
+                let fil = std::thread::Builder::new().name("tch-telemetrie".into()).spawn(move || ecouter(sock, faible));
+                match fil {
+                    Ok(f) => { if let Ok(mut place) = t.interne.fil.lock() { *place = Some(f); } }
+                    Err(e) => t.avec(|etat| etat.erreur_socket = Some(e.to_string())),
+                }
             }
         }
         t
     }
 
-    pub fn snapshot(&self, reglages: &Value) -> Value {
-        self.etat.lock().map(|e| e.snapshot(reglages, Instant::now())).unwrap_or(Value::Null)
+    fn avec<R: Default>(&self, f: impl FnOnce(&mut Etat) -> R) -> R {
+        self.interne.etat.lock().map(|mut e| f(&mut e)).unwrap_or_default()
     }
 
-    pub fn frais(&self) -> bool {
-        self.etat.lock().is_ok_and(|e| e.frais(Instant::now()))
+    /// Réglages utilisés entre deux appels (limites de vitesse, cars connus…) par le fil de réception.
+    /// `snapshot` et `capacites` les mettent aussi à jour.
+    pub fn definir_reglages(&self, reglages: &Value) { self.avec(|e| e.reglages = reglages.clone()); }
+
+    /// `snapshot()` du contrat.
+    pub fn snapshot(&self, reglages: &Value) -> Value {
+        self.avec(|e| { e.reglages = reglages.clone(); e.snapshot(Instant::now()) })
+    }
+
+    /// `journal()` du contrat : `{days, jobs (300 max, sans tracé GPS)}`.
+    pub fn journal(&self) -> Value { self.avec(|e| e.journal()) }
+
+    /// `map.history()` du contrat.
+    pub fn map_history(&self) -> Value { self.avec(|e| e.map_history(Instant::now())) }
+
+    /// `telemetryCapabilities()` du contrat.
+    pub fn capacites(&self, reglages: &Value) -> Value {
+        self.avec(|e| { e.reglages = reglages.clone(); e.capacites(Instant::now()) })
+    }
+
+    /// Évènements émis depuis le dernier appel (« coachVehicle », « notCoachVehicle », « event », « job »…).
+    pub fn prendre_evenements(&self) -> Vec<Evenement> { self.avec(|e| e.prendre_evenements()) }
+
+    /// État de lecture de donnees.json : `{etat: "ok" | "absent" | "restaure" | "defaut" | "bloque", fichierAbime?, erreur?}`,
+    /// plus `erreurSauvegarde` si la dernière écriture a échoué.
+    pub fn historique(&self) -> Value {
+        self.avec(|e| {
+            let mut h = e.historique.clone();
+            if let (Some(o), Some(err)) = (h.as_object_mut(), &e.erreur_sauvegarde) { o.insert("erreurSauvegarde".into(), Value::String(err.clone())); }
+            h
+        })
+    }
+
+    /// Jeu connecté (un message reçu il y a moins de 3 s).
+    pub fn connecte(&self) -> bool { self.avec(|e| e.connecte(Instant::now())) }
+
+    /// Données assez récentes pour afficher le HUD (moins de 700 ms).
+    pub fn frais(&self) -> bool { self.avec(|e| e.frais(Instant::now())) }
+
+    /// Ancienneté du dernier message du plugin (`Date.now() - lastPacket`), `None` si rien reçu.
+    pub fn dernier_paquet(&self) -> Option<Duration> {
+        self.avec(|e| e.dernier_paquet.map(|p| p.elapsed()))
+    }
+
+    /// `stop()` : mission en cours notée « interrompue », sauvegarde finale, port libéré.
+    pub fn arreter(&self) {
+        self.interne.arret.store(true, Ordering::SeqCst);
+        self.avec(|e| e.arreter(Instant::now()));
+        let fil = self.interne.fil.lock().ok().and_then(|mut f| f.take());
+        if let Some(f) = fil { if f.thread().id() != std::thread::current().id() { let _ = f.join(); } }
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     fn reglages() -> Value { json!({ "vehicleType": "camion", "limitTruck": 90, "limitCar": 100, "racePct": 5 }) }
+    fn attendre(t: &Telemetrie, ok: impl Fn(&Value) -> bool) -> bool {
+        (0..100).any(|_| { let fait = ok(&t.snapshot(&reglages())); if !fait { std::thread::sleep(Duration::from_millis(20)); } fait })
+    }
 
     #[test]
     fn sans_jeu_rien_n_est_connecte() {
-        let e = Etat::default();
-        let s = e.snapshot(&reglages(), Instant::now());
+        let t = Telemetrie::default();
+        let s = t.snapshot(&reglages());
         assert_eq!(s["connected"], false);
         assert!(s["live"].is_null());
         assert_eq!(s["thresholds"]["limit"], 90);
-    }
-
-    #[test]
-    fn un_message_state_rend_le_jeu_connecte() {
-        let mut e = Etat::default();
-        let t = Instant::now();
-        e.recevoir(br#"{"type":"state","speed":22.5,"job":{"cargo":"Bois"},"busJob":{"x":1}}"#, t);
-        let s = e.snapshot(&reglages(), t);
-        assert_eq!(s["connected"], true);
-        assert_eq!(s["live"]["speed"], 22.5);
-        assert!(s["live"]["busJob"].is_null(), "la livraison camion prime");
-        assert_eq!(s["vehicleType"], "camion");
-        assert!(!e.connecte(t + Duration::from_secs(4)));
-    }
-
-    #[test]
-    fn un_service_de_car_passe_en_car() {
-        let mut e = Etat::default();
-        let t = Instant::now();
-        e.recevoir(br#"{"type":"state","speed":10,"busJob":{"a":1}}"#, t);
-        let s = e.snapshot(&reglages(), t);
-        assert_eq!(s["vehicleType"], "car");
-        assert_eq!(s["thresholds"]["limit"], 100);
-    }
-
-    #[test]
-    fn message_illisible_ou_shutdown() {
-        let mut e = Etat::default();
-        let t = Instant::now();
-        e.recevoir(b"pas du json", t);
-        assert!(!e.connecte(t));
-        e.recevoir(br#"{"type":"state","speed":1}"#, t);
-        e.recevoir(br#"{"type":"shutdown"}"#, t);
-        assert!(e.snapshot(&reglages(), t)["live"].is_null());
+        assert_eq!(s["jobs"], json!([]));
+        assert_eq!(t.journal(), json!({ "days": {}, "jobs": [] }));
+        assert!(t.dernier_paquet().is_none());
     }
 
     #[test]
@@ -162,12 +201,45 @@ mod tests {
         let t = Telemetrie::demarrer_sur(47_399);
         let envoi = UdpSocket::bind("127.0.0.1:0").unwrap();
         envoi.send_to(br#"{"type":"state","speed":12}"#, "127.0.0.1:47399").unwrap();
-        let mut ok = false;
-        for _ in 0..50 {
-            if t.snapshot(&reglages())["connected"] == true { ok = true; break; }
-            std::thread::sleep(Duration::from_millis(20));
-        }
-        assert!(ok, "le message UDP doit être reçu");
+        assert!(attendre(&t, |s| s["connected"] == true), "le message UDP doit être reçu");
         assert!(t.frais());
+        assert!(t.dernier_paquet().unwrap() < Duration::from_secs(3));
+        t.arreter();
+    }
+
+    #[test]
+    fn deux_applis_sur_le_meme_port_reuseaddr() {
+        let a = Telemetrie::demarrer_sur(47_398);
+        let b = Telemetrie::demarrer_sur(47_398);
+        assert!(a.snapshot(&reglages())["socketError"].is_null());
+        assert!(b.snapshot(&reglages())["socketError"].is_null(), "la deuxième écoute s'ouvre aussi");
+        a.arreter();
+        b.arreter();
+    }
+
+    #[test]
+    fn mission_par_udp_puis_sauvegarde_finale() {
+        let d = historique::tests::dossier("api");
+        let t = Telemetrie::demarrer_avec_sur(Some(d.clone()), 47_397);
+        let envoi = UdpSocket::bind("127.0.0.1:0").unwrap();
+        let job = json!({ "source.city": "Paris", "destination.city": "Lyon", "cargo": "Colis", "income": 5000 });
+        for (i, odo) in [100.0, 100.3, 100.6].iter().enumerate() {
+            let m = json!({ "type": "state", "speed": 20, "odometer": odo, "x": i * 500, "z": 0, "trailerConnected": true, "job": job,
+                "truck": { "id": "vehicle.volvo.fh", "brand": "Volvo", "name": "FH" }, "game": "ets2" });
+            envoi.send_to(m.to_string().as_bytes(), "127.0.0.1:47397").unwrap();
+            std::thread::sleep(Duration::from_millis(30));
+        }
+        assert!(attendre(&t, |s| s["job"]["loaded"].as_f64().is_some_and(|k| (k - 0.6).abs() < 1e-9)));
+        assert_eq!(t.map_history()["current"]["path"].as_array().unwrap().len(), 3);
+        t.arreter();
+        let lu: Value = serde_json::from_slice(&std::fs::read(d.join("donnees.json")).unwrap()).unwrap();
+        assert_eq!(lu["jobs"][0]["status"], "interrompue");
+        assert!(lu["jobs"][0].get("key").is_none());
+        assert!(t.prendre_evenements().iter().all(|e| e.nom() != "job"), "arrêt silencieux, comme stop()");
+        // Relancée sur le même dossier : l'historique est repris.
+        let t2 = Telemetrie::demarrer_avec_sur(Some(d), 47_396);
+        assert_eq!(t2.journal()["jobs"][0]["from"], "Paris");
+        assert_eq!(t2.historique()["etat"], "ok");
+        t2.arreter();
     }
 }

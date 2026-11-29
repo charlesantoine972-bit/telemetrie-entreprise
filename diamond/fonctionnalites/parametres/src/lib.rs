@@ -1,12 +1,25 @@
-//! Paramètres : lecture de `reglages.json` dans le dossier de données de Diamond.
-//! Même forme que `getSettings()` de la version classique (voir CONTRAT-NOYAU.md).
-//! Étape 1 : lecture seule. Un fichier illisible n'est jamais écrasé (leçon G5 du tableau de bord).
-use serde_json::{json, Map, Value};
+//! Paramètres : `reglages.json` dans le dossier de données de Diamond (passé par l'appelant).
+//! Même forme et mêmes règles que la version classique (`src/settings.js`, `src/game-settings.js`,
+//! handlers `settings:*` de main.js) : voir CONTRAT-NOYAU.md.
+//!
+//! - [`lire`] / [`Reglages::charger`] : lecture sûre (G5) et fusion avec les défauts ;
+//! - [`Reglages`] : `set_settings` (S9), `set_game`, `set_game_key`, `copy_game_settings`, et les
+//!   changements faits par le noyau ; toute écriture est atomique (G12).
+use serde_json::{json, Value};
 use std::path::Path;
 
+mod js;
+pub mod jeux;
+pub mod migration;
+mod reglages;
+pub mod stockage;
+pub mod verification;
+
+pub use reglages::{Effet, Reglages};
+pub use stockage::Lecture;
+pub use verification::{nettoyer_look, verifier_modification, CLES_REGLAGES};
+
 pub const FICHIER: &str = "reglages.json";
-const JEUX: [&str; 2] = ["ets2", "ats"];
-const CLES_DE_JEU: [&str; 8] = ["vehicleType", "limitTruck", "limitCar", "racePct", "hud", "modules", "units", "atelier"];
 
 /// Réglages par défaut, identiques à `DEFAULTS` de main.js (version classique).
 pub fn defauts() -> Value {
@@ -20,60 +33,22 @@ pub fn defauts() -> Value {
     })
 }
 
-/// État de la lecture, pour pouvoir prévenir le joueur plus tard.
-#[derive(Debug, PartialEq)]
-pub enum Lecture { Absent, Lu, Illisible }
-
-fn objet(v: Option<&Value>) -> Map<String, Value> {
-    v.and_then(Value::as_object).cloned().unwrap_or_default()
-}
-
-fn fusion(base: Map<String, Value>, dessus: Map<String, Value>) -> Value {
-    let mut m = base;
-    m.extend(dessus);
-    Value::Object(m)
-}
-
-/// Fusionne les réglages lus avec les défauts (comme `mergeSavedSettings` + `initGameSettings`).
+/// Fusionne les réglages lus avec les défauts, comme `loadSettings` de main.js :
+/// `mergeSavedSettings` (ancien `theme`, HUD à plat), filtrage de `mapTilesets`, puis `initGameSettings`.
 pub fn fusionner(lus: &Value) -> Value {
-    let d = defauts();
-    let mut r = fusion(objet(Some(&d)), objet(Some(lus)));
-    r["look"] = fusion(objet(d.get("look")), objet(lus.get("look")));
-    for p in ["truck", "bus"] {
-        r["hud"][p] = fusion(objet(d["hud"].get(p)), objet(lus.get("hud").and_then(|h| h.get(p))));
-    }
-    // Réglages par jeu : une copie pour ETS2 et une pour ATS, le jeu actif est chargé à la racine.
-    let mut jeux = objet(lus.get("games"));
-    for g in JEUX {
-        let mut j = jeux.get(g).and_then(Value::as_object).cloned().unwrap_or_else(|| {
-            CLES_DE_JEU.iter().filter_map(|k| r.get(*k).map(|v| (k.to_string(), v.clone()))).collect()
-        });
-        if !matches!(j.get("units").and_then(Value::as_str), Some("metric" | "imperial")) {
-            j.insert("units".into(), json!(if g == "ats" { "imperial" } else { "metric" }));
-        }
-        if !j.get("atelier").map_or(false, Value::is_boolean) {
-            j.insert("atelier".into(), json!(r["atelier"].as_bool().unwrap_or(false)));
-        }
-        jeux.insert(g.into(), Value::Object(j));
-    }
-    let actif = match r.get("activeGame").and_then(Value::as_str) { Some("ats") => "ats", _ => "ets2" };
-    r["activeGame"] = json!(actif);
-    if let Some(Value::Object(j)) = jeux.get(actif) {
-        for (k, v) in j { r[k] = v.clone(); }
-    }
-    r["games"] = Value::Object(jeux);
+    let mut r = migration::fusionner_lus(&defauts(), lus);
+    migration::filtrer_tuiles(&mut r);
+    let mut r = Value::Object(r);
+    jeux::initialiser(&mut r);
     r
 }
 
-/// Lit les réglages du dossier donné. Ne fait aucune écriture.
+/// Lit les réglages du dossier donné (G5) : fichier illisible mis de côté et copie de secours reprise,
+/// copie de secours du jour faite si besoin. Ne réécrit jamais `reglages.json` lui-même.
+/// Pour modifier ensuite les réglages, préférer [`Reglages::charger`].
 pub fn lire(dossier: &Path) -> (Value, Lecture) {
-    match std::fs::read_to_string(dossier.join(FICHIER)) {
-        Err(_) => (fusionner(&json!({})), Lecture::Absent),
-        Ok(texte) => match serde_json::from_str::<Value>(&texte) {
-            Ok(v) if v.is_object() => (fusionner(&v), Lecture::Lu),
-            _ => (fusionner(&json!({})), Lecture::Illisible),
-        },
-    }
+    let (r, etat) = Reglages::charger(dossier);
+    (r.valeurs().clone(), etat)
 }
 
 #[cfg(test)]
@@ -82,6 +57,7 @@ mod tests {
 
     fn dossier(nom: &str) -> std::path::PathBuf {
         let d = std::env::temp_dir().join(format!("tch-diamond-test-{nom}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
         std::fs::create_dir_all(&d).unwrap();
         d
     }
@@ -101,12 +77,13 @@ mod tests {
         let d = dossier("lu");
         std::fs::write(d.join(FICHIER), r#"{"pseudo":"Charles","look":{"theme":"sombre"},"hud":{"bus":{"opacity":50}}}"#).unwrap();
         let (r, etat) = lire(&d);
-        assert_eq!(etat, Lecture::Lu);
+        assert_eq!(etat, Lecture::Ok);
         assert_eq!(r["pseudo"], "Charles");
         assert_eq!(r["look"]["theme"], "sombre");
         assert_eq!(r["look"]["zoom"], "100");
         assert_eq!(r["hud"]["bus"]["opacity"], 50);
         assert_eq!(r["hud"]["bus"]["style"], "navigation");
+        assert!(d.join("reglages.bak.json").exists(), "copie de secours du jour");
     }
 
     #[test]
@@ -114,9 +91,9 @@ mod tests {
         let d = dossier("abime");
         std::fs::write(d.join(FICHIER), "{ pas du json").unwrap();
         let (r, etat) = lire(&d);
-        assert_eq!(etat, Lecture::Illisible);
+        assert_eq!(etat.etat(), "defaut");
         assert_eq!(r["limitCar"], 110);
-        assert_eq!(std::fs::read_to_string(d.join(FICHIER)).unwrap(), "{ pas du json");
+        assert_eq!(std::fs::read_to_string(etat.fichier_abime().unwrap()).unwrap(), "{ pas du json");
     }
 
     #[test]
@@ -124,5 +101,15 @@ mod tests {
         let r = fusionner(&json!({ "activeGame": "ats", "games": { "ats": { "limitTruck": 65, "units": "imperial" } } }));
         assert_eq!(r["limitTruck"], 65);
         assert_eq!(r["units"], "imperial");
+    }
+
+    #[test]
+    fn anciens_reglages_migres() {
+        let r = fusionner(&json!({ "theme": "sombre", "hud": { "style": "bandeau" }, "mapTilesets": { "ets2": 1 } }));
+        assert_eq!(r["look"]["theme"], "sombre");
+        assert!(r.get("theme").is_none());
+        assert_eq!(r["hud"]["bus"]["style"], "bandeau");
+        assert_eq!(r["games"]["ats"]["hud"]["truck"]["style"], "bandeau");
+        assert_eq!(r["mapTilesets"], json!({}));
     }
 }
