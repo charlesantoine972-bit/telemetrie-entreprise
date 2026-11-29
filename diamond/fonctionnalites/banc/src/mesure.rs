@@ -70,11 +70,11 @@ fn fermer(s: &mut System, racine: Pid) {
     }
 }
 
-/// Comment l'appli est lancée : à l'écran, ou sur un bureau caché (benchmark, Windows seulement).
+/// Comment l'appli est lancée : à l'écran, ou réduite sans focus (benchmark, Windows seulement).
 enum Lancement {
     Ecran(std::process::Child),
     #[cfg(windows)]
-    Cache(crate::invisible::Bureau),
+    Reduite,
 }
 
 fn lancer_ecran(exe: &Path) -> Result<(Pid, Lancement), String> {
@@ -84,15 +84,14 @@ fn lancer_ecran(exe: &Path) -> Result<(Pid, Lancement), String> {
 }
 #[cfg(windows)]
 fn lancer_cache(exe: &Path) -> Result<(Pid, Lancement), String> {
-    let b = crate::invisible::Bureau::creer()?;
-    let pid = b.lancer(exe)?;
-    Ok((Pid::from_u32(pid), Lancement::Cache(b)))
+    let pid = crate::invisible::lancer_reduit(exe)?;
+    Ok((Pid::from_u32(pid), Lancement::Reduite))
 }
-/// Hors Windows, pas de bureau caché : lancement normal.
+/// Hors Windows : lancement normal.
 #[cfg(not(windows))]
 fn lancer_cache(exe: &Path) -> Result<(Pid, Lancement), String> { lancer_ecran(exe) }
 
-/// Lance `exe` et le mesure. `invisible` : sur un bureau caché (rien ne s'affiche ; Windows seulement).
+/// Lance `exe` et le mesure. `invisible` : réduite sans focus (rien ne s'ouvre devant le joueur ; Windows seulement).
 /// Réponse : `{demarrage_ms (Windows), memoire_mo, processeur_pct, processus, invisible}`.
 pub fn mesurer(exe: &Path, invisible: bool) -> Result<Value, String> {
     if deja_ouverte(exe) { return Err("Cette version est déjà ouverte : ferme-la avant le test.".into()); }
@@ -105,13 +104,16 @@ pub fn mesurer(exe: &Path, invisible: bool) -> Result<Value, String> {
         std::thread::sleep(Duration::from_millis(50));
         rafraichir(&mut s);
         let a = arbre(&s, racine);
-        let fini = match &mut lancement { Lancement::Ecran(c) => !matches!(c.try_wait(), Ok(None)), #[cfg(windows)] Lancement::Cache(_) => s.process(racine).is_none() };
+        let fini = match &mut lancement { Lancement::Ecran(c) => !matches!(c.try_wait(), Ok(None)), #[cfg(windows)] Lancement::Reduite => s.process(racine).is_none() };
         if fini { break Err("L'appli s'est fermée toute seule (déjà ouverte ailleurs ?).".to_string()); }
-        if demarrage.is_none() {
-            let pids: HashSet<u32> = a.iter().map(|p| p.as_u32()).collect();
-            let vue = match &lancement { Lancement::Ecran(_) => fenetre_visible(&pids), #[cfg(windows)] Lancement::Cache(b) => b.fenetre_visible(&pids) };
-            if vue { demarrage = Some(t0.elapsed().as_millis()); }
-        }
+        let pids: HashSet<u32> = a.iter().map(|p| p.as_u32()).collect();
+        let vue = match &lancement {
+            Lancement::Ecran(_) => demarrage.is_none() && fenetre_visible(&pids),
+            // Réduite : on vérifie à chaque tour (une appli qui se réaffiche est aussitôt réduite)
+            #[cfg(windows)]
+            Lancement::Reduite => crate::invisible::fenetre_prete(&pids, true),
+        };
+        if vue && demarrage.is_none() { demarrage = Some(t0.elapsed().as_millis()); }
         let cpu = || a.iter().filter_map(|p| s.process(*p)).map(|p| p.accumulated_cpu_time()).sum::<u64>();
         if cpu_debut.is_none() && t0.elapsed() >= DEBUT_CPU { cpu_debut = Some((Instant::now(), cpu())); }
         if t0.elapsed() >= FIN {
@@ -125,7 +127,6 @@ pub fn mesurer(exe: &Path, invisible: bool) -> Result<Value, String> {
         }
     };
     fermer(&mut s, racine);
-    drop(lancement); // ferme le bureau caché après l'arrêt de ses processus
     resultat
 }
 

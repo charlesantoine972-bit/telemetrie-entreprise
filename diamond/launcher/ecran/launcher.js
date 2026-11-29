@@ -47,7 +47,7 @@ function scores(r) {
 
 function tableau(r) {
   const box = el('div');
-  if (r.invisible) box.append(el('p', 'doux', 'Benchmark invisible (bureau caché) · ' + r.essais + ' essai(s) par version, médiane.'));
+  if (r.invisible) box.append(el('p', 'doux', 'Benchmark invisible (versions lancées réduites) · ' + r.essais + ' essai(s) par version, médiane.'));
   const sc = scores(r), max = Math.max(...Object.values(sc).filter((x) => x != null), 1);
   const ordre = [...r.resultats].sort((a, b) => (sc[b.cle] || 0) - (sc[a.cle] || 0));
   const grille = el('div', 'scores');
