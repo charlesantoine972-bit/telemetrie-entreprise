@@ -191,10 +191,20 @@ mod tests {
     #[test]
     #[ignore]
     fn vraie_recherche_github() {
-        let m = MisesAJour::new(std::env::temp_dir().join("tch-maj-reseau"), "0.0.1", true);
+        let m = MisesAJour::new(std::env::temp_dir().join("tch-maj-reseau"), "0.3.0", true);
         let e = m.verifier();
         println!("{e}");
-        assert!(["available", "error"].contains(&e["state"].as_str().unwrap()));
+        assert_eq!(e["state"], "available");
+        // Téléchargement réel : taille et empreinte SHA-256 de la fiche publiée par le workflow.
+        assert!(m.telecharger());
+        for _ in 0..600 {
+            if !matches!(m.etat()["state"].as_str(), Some("downloading")) { break; }
+            std::thread::sleep(Duration::from_millis(200));
+        }
+        println!("{}", m.etat());
+        assert_eq!(m.etat()["state"], "ready");
+        assert!(m.commande_installation().is_some());
+        m.nettoyer();
         let rien = MisesAJour::new(std::env::temp_dir().join("tch-maj-reseau2"), "99.0.0", true);
         assert_eq!(rien.verifier()["state"], "none");
     }
