@@ -19,13 +19,16 @@ impl Annexes {
     pub fn trouver(app: &AppHandle) -> Self {
         let res = app.path().resource_dir().ok();
         let depot = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../..");
+        // Sous Windows, Tauri donne des chemins « \\?\C:\… » que Node ne sait pas toujours suivre
+        // (chargement des modules de la carte) : on les remet sous la forme habituelle « C:\… ».
         let choisir = |installe: &str, dev: PathBuf| -> PathBuf {
-            res.as_ref().map(|r| r.join(installe)).filter(|p| p.exists()).unwrap_or(dev)
+            let p = res.as_ref().map(|r| r.join(installe)).filter(|p| p.exists()).unwrap_or(dev);
+            dunce::simplified(&p).to_path_buf()
         };
         // Node fourni à côté du programme (programme annexe Tauri), sinon celui du PATH (développement).
         let exe = std::env::current_exe().ok().and_then(|e| e.parent().map(Path::to_path_buf));
         let nom = if cfg!(windows) { "node.exe" } else { "node" };
-        let node = exe.map(|d| d.join(nom)).filter(|p| p.is_file()).unwrap_or_else(|| PathBuf::from(nom));
+        let node = exe.map(|d| d.join(nom)).filter(|p| p.is_file()).map(|p| dunce::simplified(&p).to_path_buf()).unwrap_or_else(|| PathBuf::from(nom));
         Annexes {
             node,
             tch_map: choisir("tch-map", depot.join("tch-map")),
@@ -51,7 +54,7 @@ impl EtatCarte {
         let annexes = Annexes::trouver(app);
         let tuiles = Tuiles::new(n.dossier.join("Carte (cache)"));
         tuiles.charger(&n.reglages()["mapTilesets"]);
-        let donnees = n.dossier.join("TCH Map");
+        let donnees = dunce::simplified(&n.dossier.join("TCH Map")).to_path_buf();
         let carte_jeu = CarteJeu::new(donnees.clone(), annexes.tch_map.clone(), annexes.node.clone());
         let serveur = Arc::new(ServeurCarte::new(annexes.tch_map.clone(), annexes.relais.clone(), annexes.node.clone(), donnees));
         let (s, a) = (serveur.clone(), app.clone());

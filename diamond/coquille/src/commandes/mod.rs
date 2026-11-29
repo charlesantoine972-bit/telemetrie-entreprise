@@ -6,6 +6,7 @@ pub mod carte;
 pub mod general;
 pub mod integrations;
 pub mod jeu;
+pub mod mise_a_jour;
 pub mod mods;
 
 /// Vrai / faux comme `!!valeur` en JavaScript (l'interface envoie parfois 1 / 0).

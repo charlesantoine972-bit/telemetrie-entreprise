@@ -1,6 +1,10 @@
-//! Mises à jour : numéro de version (`updateStatus()` du contrat). Étape 1 : Diamond est un
-//! prototype sans canal de mise à jour, l'état est donc toujours « dev » (comme une version de test).
+//! Mises à jour : numéro affiché et mise à jour automatique depuis GitHub Releases (canal Diamond),
+//! comme la bêta. Voir canal.rs (quelle Release) et service.rs (recherche, téléchargement, installation).
 use serde_json::{json, Value};
+
+pub mod canal;
+mod service;
+pub use service::MisesAJour;
 
 /// Numéro affiché de Diamond : sa propre numérotation, jamais celle de la version classique.
 pub fn version_affichee(technique: &str) -> String {

@@ -2,9 +2,9 @@
 
 **Diamond** est la future version de Truck & Coach Hub, construite **en parallèle** de la version classique (Electron), fonctionnalité par fonctionnalité, en **Tauri 2 / Rust**. Elle vit uniquement sur la branche `diamond`, dans ce dossier.
 
-- **Numéro actuel : Diamond 0.3** (une seule carte, celle du jeu, et page Carte allégée). Diamond 0.2 : toutes les fonctionnalités regroupées, sauf l'édition de sauvegarde et la mise à jour automatique. Diamond 0.1 : prototype.
+- **Numéro actuel : Diamond 0.4** (mise à jour automatique depuis GitHub Releases, comme la bêta). Diamond 0.3 : une seule carte, celle du jeu, et page Carte allégée. Diamond 0.2 : toutes les fonctionnalités regroupées, sauf l'édition de sauvegarde et la mise à jour automatique. Diamond 0.1 : prototype.
 - **Inventaire complet** (chaque fonctionnalité, son équivalent Rust / Tauri, son état) : `INVENTAIRE.md`.
-- **Numérotation** : propre à Diamond, jamais celle de la version classique. Une étape hebdomadaire = un numéro : Diamond 0.1, 0.2, 0.3… Numéro technique dans `Cargo.toml`, `package.json` et `coquille/tauri.conf.json` (`0.3.0` → affiché « Diamond 0.3 »).
+- **Numérotation** : propre à Diamond, jamais celle de la version classique. Une étape hebdomadaire = un numéro : Diamond 0.1, 0.2, 0.3… Numéro technique dans `Cargo.toml`, `package.json` et `coquille/tauri.conf.json` (`0.4.0` → affiché « Diamond 0.4 »).
 - **Notes de version** : `NOTES-VERSION.md` (jamais dans `app/data/notes-version.js`).
 - **Compte rendu et feuille de route** : `RAPPORT.md`.
 - **Identité séparée** : nom « Truck & Coach Hub Diamond », identifiant `fr.telemetrie.entreprise.diamond`, dossier de données à part (Windows : `%APPDATA%\fr.telemetrie.entreprise.diamond`). Diamond ne lit ni n'écrit les données de la version officielle ou de la bêta.
@@ -39,7 +39,9 @@ Chaque dossier de `fonctionnalites/` contient :
 - **ses tests** : en bas du même fichier (`cargo test`) ;
 - **sa partie d'écran** : pour l'instant, l'interface existante (`app/fonctionnalites/<nom>/`) est chargée telle quelle ; elle rejoindra le dossier de la fonctionnalité quand celle-ci sera réécrite pour Diamond (dossier `ecran/`).
 
-Reste à faire (voir `RAPPORT.md`) : édition de sauvegarde (`atelier.apply`), mise à jour automatique signée, essais sous Windows avec le vrai jeu.
+Reste à faire (voir `RAPPORT.md`) : édition de sauvegarde (`atelier.apply`), signature des mises à jour, essais sous Windows avec le vrai jeu.
+
+**Mise à jour automatique** : à chaque Release Diamond, le workflow joint `diamond-latest.json` (version, fichier, taille, empreinte SHA-256). Diamond lit la liste des Releases du dépôt, ne garde que les étiquettes `vX.Y.Z-diamond.N`, télécharge l'installateur, vérifie taille et empreinte, puis lance l'installateur en silencieux (`/S /UPDATE /R`). Le workflow refuse de publier si le numéro de l'étiquette n'est pas celui du programme construit.
 
 ## Les règles
 
@@ -64,4 +66,4 @@ npm run build -- --bundles nsis   # installateur Windows (sous Windows)
 
 Le workflow `.github/workflows/diamond.yml` construit l'installeur Windows à chaque push sur la branche `diamond` et le garde comme **artefact** (onglet Actions).
 
-**Release (téléchargement direct)** : seulement sur décision de Charles. Onglet Actions → « Diamond (prototype) » → « Run workflow » → branche `diamond`, cocher « Publier », garder ou changer l'étiquette `vX.Y.Z-diamond.N` (ex. `v0.3.0-diamond.1`). Pousser une étiquette de ce format marche aussi. Le workflow publie alors une **pré-version** « Truck & Coach Hub Diamond X.Y (prototype) » avec l'installateur, jamais marquée « dernière version ». Le mot `diamond` dans l'étiquette est indispensable : c'est lui qui empêche la bêta (canal `beta`) de prendre Diamond pour une mise à jour ; l'officielle ne lit que la « dernière version », jamais les pré-versions.
+**Release (téléchargement direct)** : seulement sur décision de Charles. Onglet Actions → « Diamond (prototype) » → « Run workflow » → branche `diamond`, cocher « Publier », garder ou changer l'étiquette `vX.Y.Z-diamond.N` (ex. `v0.4.0-diamond.1`). Pousser une étiquette de ce format marche aussi. Le workflow publie alors une **pré-version** « Truck & Coach Hub Diamond X.Y (prototype) » avec l'installateur, jamais marquée « dernière version ». Le mot `diamond` dans l'étiquette est indispensable : c'est lui qui empêche la bêta (canal `beta`) de prendre Diamond pour une mise à jour ; l'officielle ne lit que la « dernière version », jamais les pré-versions.

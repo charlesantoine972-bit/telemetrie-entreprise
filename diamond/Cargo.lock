@@ -4048,7 +4048,7 @@ dependencies = [
 
 [[package]]
 name = "tch-acces"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "chrono",
  "getrandom 0.3.4",
@@ -4059,7 +4059,7 @@ dependencies = [
 
 [[package]]
 name = "tch-atelier"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "chrono",
  "decrypt_truck",
@@ -4070,7 +4070,7 @@ dependencies = [
 
 [[package]]
 name = "tch-carte"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "regex",
  "serde_json",
@@ -4080,7 +4080,7 @@ dependencies = [
 
 [[package]]
 name = "tch-discord"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
  "windows-sys 0.61.2",
@@ -4088,14 +4088,14 @@ dependencies = [
 
 [[package]]
 name = "tch-hud"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "tch-jeu"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "regex",
  "serde_json",
@@ -4105,14 +4105,16 @@ dependencies = [
 
 [[package]]
 name = "tch-mises-a-jour"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
+ "sha2",
+ "ureq",
 ]
 
 [[package]]
 name = "tch-mods"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "regex",
  "serde_json",
@@ -4121,7 +4123,7 @@ dependencies = [
 
 [[package]]
 name = "tch-parametres"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "serde_json",
  "winreg",
@@ -4129,7 +4131,7 @@ dependencies = [
 
 [[package]]
 name = "tch-steam"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "base64 0.22.1",
  "regex",
@@ -4140,7 +4142,7 @@ dependencies = [
 
 [[package]]
 name = "tch-telemetrie"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "chrono",
  "serde_json",
@@ -4441,8 +4443,9 @@ dependencies = [
 
 [[package]]
 name = "truck-coach-hub-diamond"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
+ "dunce",
  "serde_json",
  "tauri",
  "tauri-build",

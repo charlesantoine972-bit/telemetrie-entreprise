@@ -21,7 +21,7 @@ on:
       etiquette:
         description: 'Étiquette de la Release (doit finir par -diamond.N)'
         type: string
-        default: 'v0.3.0-diamond.1'
+        default: 'v0.4.0-diamond.1'
 
 permissions:
   contents: read
@@ -103,7 +103,14 @@ jobs:
           $nom = "Truck-and-Coach-Hub-Diamond-Setup-$($tag.TrimStart('v')).exe"
           Copy-Item $exe.FullName $nom
           $titre = "Truck & Coach Hub Diamond " + ($tag -replace '^v(\d+)\.(\d+)\..*$', '$1.$2') + " (prototype)"
-          gh release create $tag $nom --repo "${{ github.repository }}" --title $titre --notes-file NOTES-VERSION.md --target "${{ github.sha }}" --prerelease --latest=false
+          # Le numéro de l'étiquette doit être celui du programme construit, sinon la mise à jour tournerait en boucle.
+          $version = $tag -replace '^v(\d+\.\d+\.\d+)-diamond\.\d+$', '$1'
+          $construit = (Get-Content coquille/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($version -ne $construit) { throw "Étiquette $tag mais programme $construit : change le numéro avant de publier." }
+          # Fiche lue par la mise à jour automatique de Diamond : fichier, taille et empreinte SHA-256 à vérifier.
+          $fiche = [ordered]@{ version = $version; fichier = $nom; sha256 = (Get-FileHash $nom -Algorithm SHA256).Hash.ToLower(); taille = (Get-Item $nom).Length; notes = $titre }
+          $fiche | ConvertTo-Json | Set-Content -Encoding utf8NoBOM diamond-latest.json
+          gh release create $tag $nom diamond-latest.json --repo "${{ github.repository }}" --title $titre --notes-file NOTES-VERSION.md --target "${{ github.sha }}" --prerelease --latest=false
 
   # Même mesure pour la version classique (Electron), construite depuis la même branche, pour comparer.
   electron:

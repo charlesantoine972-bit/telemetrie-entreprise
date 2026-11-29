@@ -2,6 +2,21 @@
 
 Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dans celles de la version classique. Rubriques, dans cet ordre : Nouveautés, Améliorations, Changements, Corrections. Une note par étape.
 
+## Diamond 0.4 — 29 novembre 2026 · Mise à jour automatique
+
+**Nouveautés**
+
+- Diamond se met à jour tout seul, comme la bêta : il regarde les nouvelles versions de Diamond sur GitHub au démarrage puis toutes les 30 minutes. Quand il en trouve une, le bouton « Mettre à jour » la télécharge, puis « Installer et fermer » l'installe sans fenêtre et rouvre Diamond.
+- Diamond ne prend jamais une version officielle ou bêta pour une mise à jour, et l'officielle et la bêta ne prennent jamais Diamond.
+
+**Corrections**
+
+- Carte sous Windows : les fichiers de la carte sont désormais donnés à Node sous la forme habituelle « C:\… », ce qui pouvait l'empêcher de démarrer.
+
+**À savoir**
+
+- Cette version-ci s'installe encore à la main (Diamond 0.3 ne savait pas se mettre à jour). Les suivantes arriveront toutes seules.
+
 ## Diamond 0.3 — 29 novembre 2026 · Une seule carte, toujours à jour
 
 **Changements**

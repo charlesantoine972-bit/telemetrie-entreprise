@@ -1,3 +1,13 @@
+# Rapport — Diamond 0.4 (29 novembre 2026, demande de Charles)
+
+**Mise à jour automatique, comme la bêta.** Charles ne veut plus télécharger l'exe à la main. Plutôt que `tauri-plugin-updater` (qui exige une clé de signature à créer et à ranger dans les secrets GitHub), Diamond reprend le principe d'electron-updater de la bêta : `fonctionnalites/mises-a-jour` (canal.rs : choix de la Release `-diamond.N` la plus récente et lecture de `diamond-latest.json` ; service.rs : recherche, téléchargement avec progression, vérification taille + SHA-256, installation silencieuse `/S /UPDATE /R` qui relance Diamond). Recherche 10 s après le démarrage puis toutes les 30 min ; actif seulement dans une version installée sous Windows (ailleurs : « mode test »). Le workflow joint la fiche à chaque Release et refuse une étiquette dont le numéro n'est pas celui du programme construit (sinon mise à jour en boucle). Testé contre le vrai GitHub (recherche, fiche absente des anciennes Releases → message clair).
+
+- Protection : identique à la version classique (S7 : HTTPS, dépôt fixe, empreinte). Une signature protégerait aussi contre un compte GitHub piraté : à ajouter quand Charles aura une clé (environ une demi-journée).
+- Carte sous Windows : les chemins donnés à Node n'ont plus le préfixe `\\?\` de Tauri (cause possible d'une carte qui ne démarre pas). À confirmer sur le PC de Charles.
+- Feuille de route décalée : édition de sauvegarde → Diamond 0.5, essais Windows complets → 0.6.
+
+---
+
 # Rapport — Diamond 0.3 (29 novembre 2026, demande de Charles)
 
 **Une seule carte.** Charles a constaté sur la version classique que l'ancienne carte ne charge plus ses images (reproduit ici avec Electron : `captures/etape-3/classique-ancienne-carte-sans-tuiles.png`). La source SCS_Map_Tiles répond pourtant (vérifié le 29 nov.), mais elle est figée en ETS2 1.49 / ATS 1.48. Cause la plus probable chez Charles : les limites de GitHub pour les téléchargements sans compte (une page de carte demande des dizaines d'images d'un coup) ou un filtrage réseau. Non confirmé faute d'accès à son PC. Décision : Diamond n'affiche plus que la carte tirée des fichiers du jeu (TCH Map), toujours à jour.

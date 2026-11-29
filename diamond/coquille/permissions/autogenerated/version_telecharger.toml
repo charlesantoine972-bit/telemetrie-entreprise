@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-version-telecharger"
+description = "Enables the version_telecharger command without any pre-configured scope."
+commands.allow = ["version_telecharger"]
+
+[[permission]]
+identifier = "deny-version-telecharger"
+description = "Denies the version_telecharger command without any pre-configured scope."
+commands.deny = ["version_telecharger"]

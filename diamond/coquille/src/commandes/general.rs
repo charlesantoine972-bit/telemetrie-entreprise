@@ -2,7 +2,7 @@
 use crate::noyau::{texte, verrou, Noyau};
 use serde_json::{json, Value};
 use std::time::{Duration, Instant};
-use tauri::{AppHandle, State};
+use tauri::State;
 
 type Rep = Result<Value, String>;
 
@@ -65,12 +65,3 @@ pub fn hud_test(n: State<Noyau>) -> bool {
     true
 }
 
-/// `updateStatus()` et `checkUpdate()` : Diamond n'a pas encore de canal de mise à jour signé (état « dev »).
-#[tauri::command]
-pub fn version_etat(app: AppHandle) -> Value {
-    tch_mises_a_jour::etat(&app.package_info().version.to_string())
-}
-
-/// `downloadUpdate()` / `installUpdate()` : rien à télécharger ni à installer (false, comme le contrat).
-#[tauri::command]
-pub fn version_rien() -> bool { false }

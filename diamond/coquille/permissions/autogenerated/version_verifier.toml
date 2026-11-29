@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-version-verifier"
+description = "Enables the version_verifier command without any pre-configured scope."
+commands.allow = ["version_verifier"]
+
+[[permission]]
+identifier = "deny-version-verifier"
+description = "Denies the version_verifier command without any pre-configured scope."
+commands.deny = ["version_verifier"]

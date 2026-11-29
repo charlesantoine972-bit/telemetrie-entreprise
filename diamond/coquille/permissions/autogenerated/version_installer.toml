@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-version-installer"
+description = "Enables the version_installer command without any pre-configured scope."
+commands.allow = ["version_installer"]
+
+[[permission]]
+identifier = "deny-version-installer"
+description = "Denies the version_installer command without any pre-configured scope."
+commands.deny = ["version_installer"]

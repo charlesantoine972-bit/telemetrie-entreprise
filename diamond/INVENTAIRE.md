@@ -52,7 +52,7 @@ Crates et plugins cités : vérifiés sur crates.io le 29 novembre 2026 (version
 | **Préparation de la carte du jeu** (lecture des .scs) | `tch-map/extraction/extraire.cjs` (GPL-3, 13 Mo) | 🔴 reste en **Node** ; hôte Rust `carte::CarteJeu` | 🔴 | 50 000 lignes de JS GPL ; réécriture inutile | 🔶 testé avec un faux extracteur ; à essayer sur le vrai jeu |
 | Notifications | (page « bientôt » seulement) | — | ✅ | rien à porter | ✅ |
 | Raccourcis clavier | `app/` (keydown) | interface inchangée | ✅ | pas de raccourci global dans `main.js` | ✅ |
-| **Mises à jour automatiques** | `electron-updater` | `tauri-plugin-updater` (signature obligatoire) + `diamond-latest.json` | 🟡 | demande une clé de signature créée par Charles (secret GitHub) | ⏳ ≈ 1 étape ; aujourd'hui « mode test » |
+| **Mises à jour automatiques** | `electron-updater` | `fonctionnalites/mises-a-jour` (`ureq` + `sha2`) : Releases `-diamond.N` + `diamond-latest.json`, empreinte SHA-256, installateur NSIS `/S /UPDATE /R` | ✅ | même principe et même protection que la bêta (S7) ; signature à ajouter plus tard | 🔶 Diamond 0.4, à essayer au passage 0.4 → 0.5 |
 | **Installateur** | `electron-builder` NSIS | bundler Tauri NSIS (par utilisateur, à côté de l'officielle et de la bêta) | ✅ | | ✅ construit par `diamond.yml` |
 | Signature du programme (certificat) | — | — | 🟡 | certificat payant à acheter | ⏳ |
 | Version affichée, canal | `main.js` | `fonctionnalites/mises-a-jour` | ✅ | | ✅ « Diamond 0.2 » |
@@ -76,7 +76,7 @@ Crates et plugins cités : vérifiés sur crates.io le 29 novembre 2026 (version
 | `map.info`, `selectTileset`, `useLegacy`, `cache`, `clearCache` | `carte_*`, protocole `tchmap` | ✅ | ✅ |
 | `tchMap.start`, `visible`, `theme`, `jeuStatut`, `preparer`, `annuler`, `onProgression` | `tchmap_*`, événement `tchmap-progression` | 🔴 (Node) | 🔶 |
 | `mods.analyser`, `mods.ouvrir`, `mods.onProgression` | `mods_*`, événement `mods-progression` | 🔴 (Node) | ✅ |
-| `updateStatus`, `checkUpdate`, `downloadUpdate`, `installUpdate` | `version_etat`, `version_rien` | 🟡 | ⏳ mode test |
+| `updateStatus`, `checkUpdate`, `downloadUpdate`, `installUpdate` | `version_etat`, `version_verifier`, `version_telecharger`, `version_installer` | ✅ | 🔶 (Diamond 0.4) |
 
 **Total** : 78 fonctions. **76 branchées** sur du code réel (dont 8 qui pilotent un programme Node pour le code GPL). **2 pas encore** : `atelier.apply` (édition de sauvegarde) et la vraie mise à jour (`checkUpdate` / `downloadUpdate` / `installUpdate` répondent comme en mode test, ce qui compte comme une seule fonctionnalité).
 

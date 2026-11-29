@@ -13,7 +13,7 @@
     setGameKey: ['parametres_cle_jeu', 'game', 'key', 'value'], copyGameSettings: ['parametres_copier_jeu', 'from', 'to'],
     systemAccent: ['accent_systeme'], snapshot: ['telemetrie_instantane'], journal: ['telemetrie_journal'],
     telemetryCapabilities: ['telemetrie_capacites'], testHud: ['hud_test'],
-    updateStatus: ['version_etat'], checkUpdate: ['version_etat'], downloadUpdate: ['version_rien'], installUpdate: ['version_rien'],
+    updateStatus: ['version_etat'], checkUpdate: ['version_verifier'], downloadUpdate: ['version_telecharger'], installUpdate: ['version_installer'],
     pluginStatus: ['plugin_etat'], installPlugin: ['plugin_installer'], chooseGameFolder: ['plugin_choisir'],
     launchGame: ['jeu_lancer', 'game'], openLink: ['lien_ouvrir', 'key'], gameContent: ['jeu_contenu'],
     steamNews: ['steam_actus', 'game'], integrationStatus: ['integration_etat'], setSteamApiKey: ['steam_cle_ecrire', 'key'],

@@ -9,7 +9,7 @@ mod commandes;
 mod hud;
 mod noyau;
 
-use commandes::{acces, atelier, carte, general, integrations, jeu, mods};
+use commandes::{acces, atelier, carte, general, integrations, jeu, mise_a_jour, mods};
 use noyau::Noyau;
 use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
@@ -60,6 +60,7 @@ fn main() {
             let etat_carte = carte::EtatCarte::creer(&handle, &n);
             app.manage(n);
             app.manage(etat_carte);
+            app.manage(mise_a_jour::creer(&handle));
             let version = tch_mises_a_jour::version_affichee(&app.package_info().version.to_string());
             let adresse = format!("index.html?v={}", version.replace(' ', "%20"));
             let mut fenetre = WebviewWindowBuilder::new(app, "principale", WebviewUrl::App(adresse.into()))
@@ -73,6 +74,7 @@ fn main() {
             fenetre.build()?;
             prevenir_reglages(&handle, &handle.state::<Noyau>());
             boucles::demarrer(&handle);
+            mise_a_jour::surveiller(&handle);
             // Comme la version classique : 20 s après le démarrage, la carte du jeu se prépare si besoin.
             let a = handle.clone();
             std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_secs(20)); carte::preparer_auto(&a); });
@@ -81,8 +83,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             general::parametres_lire, general::parametres_ecrire, general::parametres_jeu, general::parametres_cle_jeu,
             general::parametres_copier_jeu, general::accent_systeme, general::telemetrie_instantane,
-            general::telemetrie_journal, general::telemetrie_capacites, general::hud_test, general::version_etat,
-            general::version_rien,
+            general::telemetrie_journal, general::telemetrie_capacites, general::hud_test,
+            mise_a_jour::version_etat, mise_a_jour::version_verifier, mise_a_jour::version_telecharger, mise_a_jour::version_installer,
             jeu::plugin_etat, jeu::plugin_installer, jeu::plugin_choisir, jeu::jeu_lancer, jeu::lien_ouvrir, jeu::jeu_contenu,
             integrations::steam_actus, integrations::integration_etat, integrations::steam_cle_ecrire,
             integrations::steam_cle_effacer, integrations::steam_profil, integrations::discord_tester,

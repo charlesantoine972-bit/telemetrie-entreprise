@@ -3,7 +3,7 @@
 const COMMANDES: &[&str] = &[
         "parametres_lire", "parametres_ecrire", "parametres_jeu", "parametres_cle_jeu",
         "parametres_copier_jeu", "accent_systeme", "telemetrie_instantane", "telemetrie_journal",
-        "telemetrie_capacites", "hud_test", "version_etat", "version_rien", "plugin_etat", "plugin_installer",
+        "telemetrie_capacites", "hud_test", "version_etat", "version_verifier", "version_telecharger", "version_installer", "plugin_etat", "plugin_installer",
         "plugin_choisir", "jeu_lancer", "lien_ouvrir", "jeu_contenu", "steam_actus", "integration_etat",
         "steam_cle_ecrire", "steam_cle_effacer", "steam_profil", "discord_tester", "acces_info",
         "acces_session", "acces_rangs", "acces_rang_ecrire", "acces_rang_supprimer", "acces_cles",
