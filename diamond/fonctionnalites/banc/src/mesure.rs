@@ -35,7 +35,8 @@ pub fn deja_ouverte(exe: &Path) -> bool {
 
 #[cfg(windows)]
 fn fenetre_visible(pids: &HashSet<u32>) -> bool {
-    use windows_sys::Win32::Foundation::{BOOL, HWND, LPARAM, RECT};
+    use windows_sys::core::BOOL;
+    use windows_sys::Win32::Foundation::{HWND, LPARAM, RECT};
     use windows_sys::Win32::UI::WindowsAndMessaging::{EnumWindows, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible};
     struct Ctx<'a> { pids: &'a HashSet<u32>, trouve: bool }
     unsafe extern "system" fn rappel(h: HWND, l: LPARAM) -> BOOL {
