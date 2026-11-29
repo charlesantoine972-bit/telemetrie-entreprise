@@ -26,3 +26,5 @@ tch-atelier = { path = "../fonctionnalites/atelier" }
 tch-steam = { path = "../fonctionnalites/steam" }
 tch-discord = { path = "../fonctionnalites/discord" }
 tch-acces = { path = "../fonctionnalites/acces" }
+tch-carte = { path = "../fonctionnalites/carte" }
+tch-mods = { path = "../fonctionnalites/mods" }

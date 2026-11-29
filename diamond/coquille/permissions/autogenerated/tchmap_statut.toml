@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tchmap-statut"
+description = "Enables the tchmap_statut command without any pre-configured scope."
+commands.allow = ["tchmap_statut"]
+
+[[permission]]
+identifier = "deny-tchmap-statut"
+description = "Denies the tchmap_statut command without any pre-configured scope."
+commands.deny = ["tchmap_statut"]

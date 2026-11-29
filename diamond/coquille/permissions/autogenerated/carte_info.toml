@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-carte-info"
+description = "Enables the carte_info command without any pre-configured scope."
+commands.allow = ["carte_info"]
+
+[[permission]]
+identifier = "deny-carte-info"
+description = "Denies the carte_info command without any pre-configured scope."
+commands.deny = ["carte_info"]

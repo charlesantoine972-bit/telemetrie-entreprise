@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-carte-choisir"
+description = "Enables the carte_choisir command without any pre-configured scope."
+commands.allow = ["carte_choisir"]
+
+[[permission]]
+identifier = "deny-carte-choisir"
+description = "Denies the carte_choisir command without any pre-configured scope."
+commands.deny = ["carte_choisir"]

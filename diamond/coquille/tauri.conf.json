@@ -15,10 +15,10 @@
         "default-src": "'self'",
         "script-src": "'self'",
         "style-src": "'self' 'unsafe-inline'",
-        "img-src": "'self' data:",
+        "img-src": "'self' data: tchmap: http://tchmap.localhost",
         "font-src": "'self'",
         "connect-src": "ipc: http://ipc.localhost",
-        "frame-src": "'none'",
+        "frame-src": "http://127.0.0.1:*",
         "object-src": "'none'",
         "base-uri": "'none'",
         "form-action": "'none'"
@@ -46,7 +46,11 @@
       }
     },
     "resources": {
-      "../../resources/plugin/telemetrie_entreprise.dll": "plugin/telemetrie_entreprise.dll"
+      "../../resources/plugin/telemetrie_entreprise.dll": "plugin/telemetrie_entreprise.dll",
+      "../../app/data/villes.js": "data/villes.js",
+      "../../tch-map/": "tch-map/",
+      "../../tch-mods/": "tch-mods/",
+      "../gpl/relais.cjs": "gpl/relais.cjs"
     }
   }
 }

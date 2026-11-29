@@ -165,6 +165,19 @@ impl Reglages {
         self.appliquer(r, change, false, false)
     }
 
+    /// Dossier de tuiles TsMap choisi pour l'ancienne carte (`map.selectTileset`), ou `None` pour
+    /// revenir aux tuiles téléchargées (`map.useLegacy`). Le dossier est vérifié AVANT par tch-carte.
+    pub fn regler_tuiles(&mut self, jeu: &str, dossier: Option<&str>) -> Result<Effet, String> {
+        if !matches!(jeu, "ets2" | "ats") { return Err("Jeu de carte inconnu.".into()); }
+        let mut r = self.valeurs.clone();
+        let mut m = r.get("mapTilesets").and_then(Value::as_object).cloned().unwrap_or_default();
+        let avant = m.get(jeu).cloned();
+        match dossier { Some(d) => { m.insert(jeu.into(), json!(d)); } None => { m.remove(jeu); } }
+        let change = avant != m.get(jeu).cloned();
+        r["mapTilesets"] = Value::Object(m);
+        self.appliquer(r, change, false, false)
+    }
+
     /// Dossiers de jeu ajoutés à la main (pour `tch_jeu`).
     pub fn dossiers_de_jeu(&self) -> Vec<String> {
         self.valeurs.get("customGamePaths").and_then(Value::as_array)
@@ -281,5 +294,17 @@ mod tests {
         assert!(!r.ajouter_dossier_jeu("D:\\Jeux\\ETS2").unwrap().change);
         assert_eq!(r.dossiers_de_jeu(), vec!["D:\\Jeux\\ETS2".to_string()]);
         assert_eq!(sur_disque(&d)["customGamePaths"], json!(["D:\\Jeux\\ETS2"]));
+    }
+
+    #[test]
+    fn tuiles_de_carte() {
+        let d = dossier("tuiles");
+        let (mut r, _) = Reglages::charger(&d);
+        assert!(r.regler_tuiles("ets2", Some("C:\\TsMap")).unwrap().change);
+        assert_eq!(sur_disque(&d)["mapTilesets"]["ets2"], "C:\\TsMap");
+        assert!(!r.regler_tuiles("ets2", Some("C:\\TsMap")).unwrap().change);
+        assert!(r.regler_tuiles("ets2", None).unwrap().change);
+        assert!(sur_disque(&d)["mapTilesets"].get("ets2").is_none());
+        assert!(r.regler_tuiles("fs22", None).is_err());
     }
 }

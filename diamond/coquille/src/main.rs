@@ -9,7 +9,7 @@ mod commandes;
 mod hud;
 mod noyau;
 
-use commandes::{acces, atelier, general, integrations, jeu};
+use commandes::{acces, atelier, carte, general, integrations, jeu, mods};
 use noyau::Noyau;
 use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
@@ -49,12 +49,15 @@ fn main() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .register_asynchronous_uri_scheme_protocol("tchmap", carte::protocole)
         .setup(|app| {
             let handle = app.handle().clone();
             let n = Noyau::creer(&handle)?;
             n.installer_plugin();
             let reglages = n.reglages();
+            let etat_carte = carte::EtatCarte::creer(&handle, &n);
             app.manage(n);
+            app.manage(etat_carte);
             let version = tch_mises_a_jour::version_affichee(&app.package_info().version.to_string());
             let adresse = format!("index.html?v={}", version.replace(' ', "%20"));
             let mut fenetre = WebviewWindowBuilder::new(app, "principale", WebviewUrl::App(adresse.into()))
@@ -67,6 +70,9 @@ fn main() {
             fenetre.build()?;
             prevenir_reglages(&handle, &handle.state::<Noyau>());
             boucles::demarrer(&handle);
+            // Comme la version classique : 20 s après le démarrage, la carte du jeu se prépare si besoin.
+            let a = handle.clone();
+            std::thread::spawn(move || { std::thread::sleep(std::time::Duration::from_secs(20)); carte::preparer_auto(&a); });
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
@@ -86,6 +92,7 @@ fn main() {
             atelier::atelier_dupliquer, atelier::atelier_restaurer, atelier::atelier_supprimer_copie, atelier::atelier_bilan,
             atelier::atelier_regler_console, atelier::atelier_regler_convoi, atelier::atelier_modifier,
             atelier::atelier_copier_reglages, atelier::atelier_ouvrir_copies,
+            carte::carte_info, carte::carte_historique, carte::carte_choisir, carte::carte_ancienne, carte::carte_cache, carte::carte_vider_cache, carte::tchmap_demarrer, carte::tchmap_visible, carte::tchmap_theme, carte::tchmap_statut, carte::tchmap_preparer, carte::tchmap_annuler, mods::mods_analyser, mods::mods_ouvrir,
         ])
         .build(tauri::generate_context!())
         .expect("Truck & Coach Hub Diamond n'a pas pu démarrer");
@@ -94,6 +101,7 @@ fn main() {
             let n = app.state::<Noyau>();
             n.telemetrie.arreter();
             n.discord.disconnect();
+            app.state::<carte::EtatCarte>().arreter();
         }
     });
 }

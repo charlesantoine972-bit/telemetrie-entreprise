@@ -165,7 +165,8 @@ function mapSetGame(game, force){
   const mapInfo = M.info[game] || MAP_FALLBACK[game], size = mapInfo.tileSize || 512;
   const minZoom = Number.isInteger(mapInfo.minZoom) ? mapInfo.minZoom : 0;
   const maxZoom = Number.isInteger(mapInfo.maxZoom) ? mapInfo.maxZoom : 8;
-  const url = window.tel ? `tchmap://${game}/{z}/{x}/{y}.png` : MAP_RAW[game];
+  // Diamond sous Windows (WebView2) sert ses protocoles sous http://tchmap.localhost/ : le pont le dit dans window.TCH_TUILES.
+  const url = window.tel ? `${window.TCH_TUILES || 'tchmap://'}${game}/{z}/{x}/{y}.png` : MAP_RAW[game];
   M.tiles = L.tileLayer(url, { tileSize: size, minZoom, maxNativeZoom: maxZoom, maxZoom: Math.max(10, minZoom), noWrap: true,
     bounds: [[-size, 0], [0, size]], keepBuffer: 3,
     attribution: 'Carte : SCS Software (fichiers locaux) · tuiles TsMap / SCS_Map_Tiles · Leaflet' }).addTo(M.map);

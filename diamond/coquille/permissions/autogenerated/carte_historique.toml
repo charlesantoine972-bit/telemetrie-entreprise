@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-carte-historique"
+description = "Enables the carte_historique command without any pre-configured scope."
+commands.allow = ["carte_historique"]
+
+[[permission]]
+identifier = "deny-carte-historique"
+description = "Denies the carte_historique command without any pre-configured scope."
+commands.deny = ["carte_historique"]

@@ -31,7 +31,12 @@
     'atelier.editorInfo': ['atelier_editeur'], 'atelier.slots': ['atelier_sauvegardes', 'id'], 'atelier.summary': ['atelier_bilan', 'id', 'slot'],
     'atelier.apply': ['atelier_modifier', 'id', 'slot', 'edits'], 'atelier.setConsole': ['atelier_regler_console', 'game', 'on'],
     'atelier.cams': ['atelier_cams', 'game'], 'atelier.copyConfig': ['atelier_copier_reglages', 'from', 'to', 'files'],
-    'atelier.convoy': ['atelier_convoi', 'game'], 'atelier.setConvoy': ['atelier_regler_convoi', 'game', 'big']
+    'atelier.convoy': ['atelier_convoi', 'game'], 'atelier.setConvoy': ['atelier_regler_convoi', 'game', 'big'],
+    'map.info': ['carte_info'], 'map.history': ['carte_historique'], 'map.selectTileset': ['carte_choisir', 'game'],
+    'map.useLegacy': ['carte_ancienne', 'game'], 'map.cache': ['carte_cache'], 'map.clearCache': ['carte_vider_cache'],
+    'tchMap.start': ['tchmap_demarrer'], 'tchMap.visible': ['tchmap_visible', 'on', 'opts'], 'tchMap.theme': ['tchmap_theme', 'theme'],
+    'tchMap.jeuStatut': ['tchmap_statut', 'game'], 'tchMap.preparer': ['tchmap_preparer', 'game'], 'tchMap.annuler': ['tchmap_annuler'],
+    'mods.analyser': ['mods_analyser', 'game'], 'mods.ouvrir': ['mods_ouvrir', 'quoi']
   };
   // Abonnements : nom du contrat → événement émis par Rust.
   const EVENEMENTS = { onSettingsChanged: 'settings-changed', onSystemAccent: 'system-accent', onHud: 'hud',
@@ -53,6 +58,8 @@
       });
     };
   };
+  // Adresse des tuiles de l'ancienne carte : WebView2 (Windows) sert les protocoles de Tauri sous http://<nom>.localhost/.
+  Object.defineProperty(window, 'TCH_TUILES', { value: /Windows/.test(navigator.userAgent) ? 'http://tchmap.localhost/' : 'tchmap://', writable: false });
   const absent = () => () => Promise.resolve({ ok: false, error: MSG, diamond: 'indisponible' });
   const CONTRAT = {
     '': ['snapshot', 'journal', 'pluginStatus', 'installPlugin', 'chooseGameFolder', 'getSettings', 'setSettings', 'setGame',

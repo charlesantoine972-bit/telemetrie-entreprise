@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-mods-ouvrir"
+description = "Enables the mods_ouvrir command without any pre-configured scope."
+commands.allow = ["mods_ouvrir"]
+
+[[permission]]
+identifier = "deny-mods-ouvrir"
+description = "Denies the mods_ouvrir command without any pre-configured scope."
+commands.deny = ["mods_ouvrir"]

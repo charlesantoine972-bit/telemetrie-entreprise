@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tchmap-preparer"
+description = "Enables the tchmap_preparer command without any pre-configured scope."
+commands.allow = ["tchmap_preparer"]
+
+[[permission]]
+identifier = "deny-tchmap-preparer"
+description = "Denies the tchmap_preparer command without any pre-configured scope."
+commands.deny = ["tchmap_preparer"]

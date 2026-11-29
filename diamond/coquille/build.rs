@@ -13,6 +13,7 @@ const COMMANDES: &[&str] = &[
         "atelier_sauvegardes", "atelier_cams", "atelier_convoi", "atelier_dupliquer", "atelier_restaurer",
         "atelier_supprimer_copie", "atelier_bilan", "atelier_regler_console", "atelier_regler_convoi",
         "atelier_modifier", "atelier_copier_reglages", "atelier_ouvrir_copies",
+        "carte_info", "carte_historique", "carte_choisir", "carte_ancienne", "carte_cache", "carte_vider_cache", "tchmap_demarrer", "tchmap_visible", "tchmap_theme", "tchmap_statut", "tchmap_preparer", "tchmap_annuler", "mods_analyser", "mods_ouvrir",
 ];
 
 fn main() {

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-tchmap-demarrer"
+description = "Enables the tchmap_demarrer command without any pre-configured scope."
+commands.allow = ["tchmap_demarrer"]
+
+[[permission]]
+identifier = "deny-tchmap-demarrer"
+description = "Denies the tchmap_demarrer command without any pre-configured scope."
+commands.deny = ["tchmap_demarrer"]
