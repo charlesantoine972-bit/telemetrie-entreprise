@@ -17,7 +17,7 @@ const reussir = () => {
   dire({ etape: 'lecture', s: 0, mo: 50, fait: 1, total: 2 });
   dire({ etape: 'conversion', s: 1, version: '1.53.2' });
   process.stderr.write('note sur la sortie d erreur\n');
-  fs.writeFileSync(path.join(out, 'info.json'), JSON.stringify({ format: 3, version: '1.53.2', date: 'd', villes: 12,
+  fs.writeFileSync(path.join(out, 'info.json'), JSON.stringify({ format: __FORMAT__, version: '1.53.2', date: 'd', villes: 12,
     empreinte: [], env: [process.env.TCH_LANGUE, process.env.TCH_RESSOURCES, process.env.TCH_FOND, process.env.TCH_OUVRIERS || null],
     execArgv: process.execArgv }));
   dire({ etape: 'tuiles', s: 2 });
@@ -36,7 +36,7 @@ fn banc(mode: &str, garde: Duration) -> Banc {
     let racine = dossier("extraction");
     let tch_map = racine.join("tch-map");
     std::fs::create_dir_all(tch_map.join("extraction")).unwrap();
-    std::fs::write(tch_map.join("extraction/extraire.cjs"), FAUX).unwrap();
+    std::fs::write(tch_map.join("extraction/extraire.cjs"), FAUX.replace("__FORMAT__", &crate::CARTE_FORMAT.to_string())).unwrap();
     let jeu = racine.join("jeu avec espace");
     std::fs::create_dir_all(&jeu).unwrap();
     std::fs::write(jeu.join("mode.txt"), mode).unwrap();

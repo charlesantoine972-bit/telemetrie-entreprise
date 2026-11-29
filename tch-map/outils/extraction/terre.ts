@@ -6,8 +6,8 @@
 
 type Pos = [number, number];
 
-// fond : terres réelles (déjà recalées sur la carte du jeu) qui donnent la forme générale ; le contenu du jeu la complète.
-export function terreDuJeu(features: any[], opts: { cellKm?: number; rayonKm?: number; limiteKm?: number; fond?: any[] } = {}) {
+// fond : terres réelles (déjà recalées sur la carte du jeu) : seulement au-delà des frontières du jeu et dans ses vides fermés.
+export function terreDuJeu(features: any[], opts: { cellKm?: number; rayonKm?: number; limiteKm?: number; procheKm?: number; fermetureKm?: number; fond?: any[] } = {}) {
   const cellKm = opts.cellKm ?? 1.2, rayonKm = opts.rayonKm ?? 3.5;
   // Les terres réelles ne sont gardées qu'à moins de limiteKm du contenu du jeu : bords naturels, jamais de coupure droite
   const limiteKm = opts.fond && opts.fond.length ? (opts.limiteKm ?? 150) : 0;
@@ -64,24 +64,71 @@ export function terreDuJeu(features: any[], opts: { cellKm?: number; rayonKm?: n
       }
     }
   }
-  // Carte des distances (chanfrein 3-4, en cellules)
-  const a1 = 1, a2 = Math.SQRT2;
-  for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-    const k = j * W + i; let v = d[k];
-    if (i > 0) v = Math.min(v, d[k - 1] + a1);
-    if (j > 0) { v = Math.min(v, d[k - W] + a1); if (i > 0) v = Math.min(v, d[k - W - 1] + a2); if (i < W - 1) v = Math.min(v, d[k - W + 1] + a2); }
-    d[k] = v;
-  }
-  for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) {
-    const k = j * W + i; let v = d[k];
-    if (i < W - 1) v = Math.min(v, d[k + 1] + a1);
-    if (j < H - 1) { v = Math.min(v, d[k + W] + a1); if (i < W - 1) v = Math.min(v, d[k + W + 1] + a2); if (i > 0) v = Math.min(v, d[k + W - 1] + a2); }
-    d[k] = v;
-  }
+  // Carte des distances (chanfrein, en cellules) : en place, 0 sur les cellules de départ
+  const chanfrein = (t: Float32Array) => {
+    const a1 = 1, a2 = Math.SQRT2;
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+      const k = j * W + i; let v = t[k];
+      if (i > 0) v = Math.min(v, t[k - 1] + a1);
+      if (j > 0) { v = Math.min(v, t[k - W] + a1); if (i > 0) v = Math.min(v, t[k - W - 1] + a2); if (i < W - 1) v = Math.min(v, t[k - W + 1] + a2); }
+      t[k] = v;
+    }
+    for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) {
+      const k = j * W + i; let v = t[k];
+      if (i < W - 1) v = Math.min(v, t[k + 1] + a1);
+      if (j < H - 1) { v = Math.min(v, t[k + W] + a1); if (i < W - 1) v = Math.min(v, t[k + W + 1] + a2); if (i > 0) v = Math.min(v, t[k + W - 1] + a2); }
+      t[k] = v;
+    }
+  };
+  chanfrein(d);
   const niveau = rayonKm / cellKm;
-  // Terre = terres réelles OU à moins de rayonKm du contenu du jeu
-  const limite = limiteKm / cellKm;
-  for (let k = 0; k < d.length; k++) if (terreReelle[k] && d[k] <= limite) d[k] = 0;
+  // Terre = silhouette du jeu (à moins de rayonKm de son contenu), qui donne seule le trait de côte : SCS a redessiné
+  // l'Europe et les États-Unis, les vraies côtes ne tombent jamais exactement sous les routes du jeu.
+  // Les terres réelles (recalées) ne servent qu'à deux choses, jamais au bord de la mer :
+  //  1) au-delà des frontières du jeu : terres réelles reliées à des terres réelles loin du jeu (> procheKm) ;
+  //     un liseré de terre réelle mal recalé le long d'une côte, lui, ne touche que la mer : il est écarté ;
+  //  2) les vides fermés à l'intérieur du jeu (montagnes, zones sans route) : remplis s'ils sont surtout des terres
+  //     réelles ; sinon ce sont de vraies mers ou de vrais lacs (Baltique, lacs suédois…) et ils restent de l'eau.
+  const limite = limiteKm / cellKm, proche = (opts.procheKm ?? 40) / cellKm;
+  // Silhouette « fermée » : les passages de moins de 2 × fermetureKm entre deux morceaux du jeu (intérieur des
+  // terres entre deux routes, fjords) sont comblés, pour que l'intérieur des terres ne communique pas avec la mer.
+  const fermeture = (opts.fermetureKm ?? 9) / cellKm;
+  const e = new Float32Array(W * H);
+  for (let k = 0; k < d.length; k++) e[k] = d[k] <= niveau + fermeture ? INF : 0;
+  chanfrein(e); // e = distance au « dehors » de la silhouette élargie ; on la rétrécit d'autant
+  const terre = new Uint8Array(W * H);
+  for (let k = 0; k < d.length; k++) if (d[k] <= niveau) terre[k] = 1; else if (e[k] > fermeture) terre[k] = 4;
+  const pile = new Int32Array(W * H);
+  const voisins = (k: number, fn: (v: number) => void) => {
+    const i = k % W;
+    if (i > 0) fn(k - 1); if (i < W - 1) fn(k + 1); if (k >= W) fn(k - W); if (k < W * (H - 1)) fn(k + W);
+  };
+  if (limiteKm > 0) {
+    // 1) Terres réelles au-delà des frontières du jeu, depuis celles qui sont loin de tout contenu
+    let n = 0;
+    const reelle = (k: number) => terreReelle[k] === 1 && !terre[k] && d[k] <= limite;
+    for (let k = 0; k < d.length; k++) if (reelle(k) && d[k] > proche) { terre[k] = 2; pile[n++] = k; }
+    while (n) voisins(pile[--n], v => { if (reelle(v)) { terre[v] = 2; pile[n++] = v; } });
+  }
+  // 2) Eau reliée au bord de la grille = mer ouverte ; les autres étendues d'eau sont fermées
+  const vu = new Uint8Array(W * H);
+  let n = 0;
+  for (let i = 0; i < W; i++) for (const k of [i, (H - 1) * W + i]) if (!terre[k] && !vu[k]) { vu[k] = 1; pile[n++] = k; }
+  for (let j = 0; j < H; j++) for (const k of [j * W, j * W + W - 1]) if (!terre[k] && !vu[k]) { vu[k] = 1; pile[n++] = k; }
+  while (n) voisins(pile[--n], v => { if (!terre[v] && !vu[v]) { vu[v] = 1; pile[n++] = v; } });
+  if (limiteKm > 0) {
+    const zone: number[] = [];
+    for (let k0 = 0; k0 < d.length; k0++) {
+      if (terre[k0] || vu[k0]) continue;
+      // Étendue d'eau fermée : remplie si plus de la moitié est de la terre réelle
+      zone.length = 0; vu[k0] = 1; pile[n++] = k0;
+      let reel = 0;
+      while (n) { const k = pile[--n]; zone.push(k); if (terreReelle[k]) reel++; voisins(k, v => { if (!terre[v] && !vu[v]) { vu[v] = 1; pile[n++] = v; } }); }
+      if (reel * 2 > zone.length) for (const k of zone) terre[k] = 3;
+    }
+  }
+  // Champ final pour les lignes de niveau : la silhouette garde ses distances (contour lisse le long du contenu)
+  for (let k = 0; k < d.length; k++) if (terre[k] > 1) d[k] = 0;
   // Lignes de niveau (marching squares) : segments orientés, terre à gauche
   const val = (i: number, j: number) => (i < 0 || j < 0 || i >= W || j >= H ? INF : d[j * W + i]);
   const inter = (va: number, vb: number) => (va === vb ? 0.5 : Math.min(1, Math.max(0, (niveau - va) / (vb - va))));

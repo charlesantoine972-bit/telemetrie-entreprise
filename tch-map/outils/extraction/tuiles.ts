@@ -8,7 +8,7 @@ import { Ets2DlcGuards, Ets2ScsSourceToDlcGuard, AtsDlcGuards, AtsScsSourceToDlc
 
 // Tuiles dès le zoom 2 : la carte reste visible quand on dézoome (FORMAT : à changer si le contenu des tuiles change)
 const ZMIN = 2, ZMAX = 10;
-export const FORMAT = 3; // = CARTE_FORMAT dans main.js de l'appli hôte
+export const FORMAT = 4; // = CARTE_FORMAT dans main.js de l'appli hôte
 
 // Variantes de carte visibles : celles dont toutes les DLC requises sont installées.
 export function gardesVisibles(map: 'usa' | 'europe', fichiersScs: string[]): Set<number> {
@@ -52,7 +52,7 @@ export function ecrireCarte(gj: any, outDir: string, gardes: Set<number>, fond: 
         break;
     }
   }
-  // Terres : terres réelles recalées + tout le contenu du jeu (aucune route dans l'eau), dessinées sous le reste
+  // Terres : silhouette du contenu du jeu (trait de côte), terres réelles seulement au-delà des frontières et dans les vides fermés
   feats.unshift(...terreDuJeu(contenu, { fond }));
   contenu.length = 0;
   gj.features = []; // libère le GeoJSON complet : seules les entités gardées restent

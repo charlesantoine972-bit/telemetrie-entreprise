@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 /// Doit suivre `FORMAT` de tch-map/outils/extraction/tuiles.ts.
-pub const CARTE_FORMAT: u64 = 3;
+pub const CARTE_FORMAT: u64 = 4;
 
 /// Rappel de progression : reçoit `{game, etape, s, mo, fait, total, auto, version, message?}`.
 pub type Progression = Arc<dyn Fn(Value) + Send + Sync>;
@@ -194,7 +194,7 @@ mod tests {
         assert_eq!(emp.len(), 2);
         assert_eq!(emp[0][1], 5);
         emp.reverse(); // ordre différent dans info.json : sans importance
-        fausse_carte(&donnees, "ets2", "2026-01-01T00-00-00-000Z", json!({ "format": 3, "version": "1.53", "date": "d", "villes": 300, "empreinte": emp }));
+        fausse_carte(&donnees, "ets2", "2026-01-01T00-00-00-000Z", json!({ "format": CARTE_FORMAT, "version": "1.53", "date": "d", "villes": 300, "empreinte": emp }));
         assert_eq!(c.statut("ets2", Some(&jeu)), json!({ "game": "ets2", "etat": "a-jour", "version": "1.53", "date": "d", "villes": 300 }));
         assert_eq!(c.statut("ets2", None), json!({ "game": "ets2", "etat": "a-jour", "version": "1.53", "date": "d" }));
         assert!(!c.a_preparer("ets2", Some(&jeu)));

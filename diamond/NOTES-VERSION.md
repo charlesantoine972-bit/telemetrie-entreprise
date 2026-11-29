@@ -11,6 +11,7 @@ Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dan
 
 **Corrections**
 
+- Carte du jeu : les côtes suivent enfin les routes. Elles sont tracées à partir du jeu lui-même (routes, villes, zones) et non plus des vraies côtes déformées : plus de route dans la mer ni de terre qui dépasse (Angleterre, Espagne, Scandinavie…). Les vraies mers et les lacs restent de l'eau. La carte se reprépare toute seule une fois après la mise à jour (quelques minutes).
 - Carte : si la carte du jeu ne peut pas démarrer, l'ancienne carte revient en secours, avec les villes, au lieu d'un écran vide. La raison s'affiche en rouge sur la carte pour qu'on puisse la réparer.
 
 ## Diamond 0.4 — 29 novembre 2026 · Mise à jour automatique

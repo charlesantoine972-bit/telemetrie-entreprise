@@ -50298,9 +50298,9 @@ function terreDuJeu(features, opts = {}) {
   const limiteKm = opts.fond && opts.fond.length ? opts.limiteKm ?? 150 : 0;
   let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
   const parcourir = (g3, fn) => {
-    const w2 = (a3) => {
-      if (typeof a3[0] === "number") fn(a3);
-      else for (const b2 of a3) w2(b2);
+    const w2 = (a2) => {
+      if (typeof a2[0] === "number") fn(a2);
+      else for (const b2 of a2) w2(b2);
     };
     w2(g3.coordinates);
   };
@@ -50323,13 +50323,13 @@ function terreDuJeu(features, opts = {}) {
   const INF = 1e9;
   const d2 = new Float32Array(W2 * H).fill(INF);
   const marquer = (i2, j) => {
-    const a3 = Math.round(i2), b2 = Math.round(j);
-    if (a3 >= 0 && b2 >= 0 && a3 < W2 && b2 < H) d2[b2 * W2 + a3] = 0;
+    const a2 = Math.round(i2), b2 = Math.round(j);
+    if (a2 >= 0 && b2 >= 0 && a2 < W2 && b2 < H) d2[b2 * W2 + a2] = 0;
   };
   const segment = (p, q2) => {
     const ax = gx(p[0]), ay = gy(p[1]), bx = gx(q2[0]), by = gy(q2[1]);
-    const n2 = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 2));
-    for (let k2 = 0; k2 <= n2; k2++) marquer(ax + (bx - ax) * k2 / n2, ay + (by - ay) * k2 / n2);
+    const n3 = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay) * 2));
+    for (let k2 = 0; k2 <= n3; k2++) marquer(ax + (bx - ax) * k2 / n3, ay + (by - ay) * k2 / n3);
   };
   for (const f3 of features) {
     const g3 = f3.geometry;
@@ -50358,37 +50358,107 @@ function terreDuJeu(features, opts = {}) {
       for (let j = Math.max(0, Math.ceil(bj0)); j <= Math.min(H - 1, Math.floor(bj1)); j++) {
         const xs = [];
         for (const [ax, ay, bx, by] of aretes) if (ay <= j !== by <= j) xs.push(ax + (j - ay) * (bx - ax) / (by - ay));
-        xs.sort((a3, b2) => a3 - b2);
+        xs.sort((a2, b2) => a2 - b2);
         for (let k2 = 0; k2 + 1 < xs.length; k2 += 2) for (let i2 = Math.max(0, Math.ceil(xs[k2])); i2 <= Math.min(W2 - 1, Math.floor(xs[k2 + 1])); i2++) terreReelle[j * W2 + i2] ^= 1;
       }
     }
   }
-  const a1 = 1, a2 = Math.SQRT2;
-  for (let j = 0; j < H; j++) for (let i2 = 0; i2 < W2; i2++) {
-    const k2 = j * W2 + i2;
-    let v2 = d2[k2];
-    if (i2 > 0) v2 = Math.min(v2, d2[k2 - 1] + a1);
-    if (j > 0) {
-      v2 = Math.min(v2, d2[k2 - W2] + a1);
-      if (i2 > 0) v2 = Math.min(v2, d2[k2 - W2 - 1] + a2);
-      if (i2 < W2 - 1) v2 = Math.min(v2, d2[k2 - W2 + 1] + a2);
+  const chanfrein = (t2) => {
+    const a1 = 1, a2 = Math.SQRT2;
+    for (let j = 0; j < H; j++) for (let i2 = 0; i2 < W2; i2++) {
+      const k2 = j * W2 + i2;
+      let v2 = t2[k2];
+      if (i2 > 0) v2 = Math.min(v2, t2[k2 - 1] + a1);
+      if (j > 0) {
+        v2 = Math.min(v2, t2[k2 - W2] + a1);
+        if (i2 > 0) v2 = Math.min(v2, t2[k2 - W2 - 1] + a2);
+        if (i2 < W2 - 1) v2 = Math.min(v2, t2[k2 - W2 + 1] + a2);
+      }
+      t2[k2] = v2;
     }
-    d2[k2] = v2;
-  }
-  for (let j = H - 1; j >= 0; j--) for (let i2 = W2 - 1; i2 >= 0; i2--) {
-    const k2 = j * W2 + i2;
-    let v2 = d2[k2];
-    if (i2 < W2 - 1) v2 = Math.min(v2, d2[k2 + 1] + a1);
-    if (j < H - 1) {
-      v2 = Math.min(v2, d2[k2 + W2] + a1);
-      if (i2 < W2 - 1) v2 = Math.min(v2, d2[k2 + W2 + 1] + a2);
-      if (i2 > 0) v2 = Math.min(v2, d2[k2 + W2 - 1] + a2);
+    for (let j = H - 1; j >= 0; j--) for (let i2 = W2 - 1; i2 >= 0; i2--) {
+      const k2 = j * W2 + i2;
+      let v2 = t2[k2];
+      if (i2 < W2 - 1) v2 = Math.min(v2, t2[k2 + 1] + a1);
+      if (j < H - 1) {
+        v2 = Math.min(v2, t2[k2 + W2] + a1);
+        if (i2 < W2 - 1) v2 = Math.min(v2, t2[k2 + W2 + 1] + a2);
+        if (i2 > 0) v2 = Math.min(v2, t2[k2 + W2 - 1] + a2);
+      }
+      t2[k2] = v2;
     }
-    d2[k2] = v2;
-  }
+  };
+  chanfrein(d2);
   const niveau = rayonKm / cellKm;
-  const limite = limiteKm / cellKm;
-  for (let k2 = 0; k2 < d2.length; k2++) if (terreReelle[k2] && d2[k2] <= limite) d2[k2] = 0;
+  const limite = limiteKm / cellKm, proche = (opts.procheKm ?? 40) / cellKm;
+  const fermeture = (opts.fermetureKm ?? 9) / cellKm;
+  const e2 = new Float32Array(W2 * H);
+  for (let k2 = 0; k2 < d2.length; k2++) e2[k2] = d2[k2] <= niveau + fermeture ? INF : 0;
+  chanfrein(e2);
+  const terre = new Uint8Array(W2 * H);
+  for (let k2 = 0; k2 < d2.length; k2++) if (d2[k2] <= niveau) terre[k2] = 1;
+  else if (e2[k2] > fermeture) terre[k2] = 4;
+  const pile = new Int32Array(W2 * H);
+  const voisins = (k2, fn) => {
+    const i2 = k2 % W2;
+    if (i2 > 0) fn(k2 - 1);
+    if (i2 < W2 - 1) fn(k2 + 1);
+    if (k2 >= W2) fn(k2 - W2);
+    if (k2 < W2 * (H - 1)) fn(k2 + W2);
+  };
+  if (limiteKm > 0) {
+    let n3 = 0;
+    const reelle = (k2) => terreReelle[k2] === 1 && !terre[k2] && d2[k2] <= limite;
+    for (let k2 = 0; k2 < d2.length; k2++) if (reelle(k2) && d2[k2] > proche) {
+      terre[k2] = 2;
+      pile[n3++] = k2;
+    }
+    while (n3) voisins(pile[--n3], (v2) => {
+      if (reelle(v2)) {
+        terre[v2] = 2;
+        pile[n3++] = v2;
+      }
+    });
+  }
+  const vu = new Uint8Array(W2 * H);
+  let n2 = 0;
+  for (let i2 = 0; i2 < W2; i2++) for (const k2 of [i2, (H - 1) * W2 + i2]) if (!terre[k2] && !vu[k2]) {
+    vu[k2] = 1;
+    pile[n2++] = k2;
+  }
+  for (let j = 0; j < H; j++) for (const k2 of [j * W2, j * W2 + W2 - 1]) if (!terre[k2] && !vu[k2]) {
+    vu[k2] = 1;
+    pile[n2++] = k2;
+  }
+  while (n2) voisins(pile[--n2], (v2) => {
+    if (!terre[v2] && !vu[v2]) {
+      vu[v2] = 1;
+      pile[n2++] = v2;
+    }
+  });
+  if (limiteKm > 0) {
+    const zone = [];
+    for (let k0 = 0; k0 < d2.length; k0++) {
+      if (terre[k0] || vu[k0]) continue;
+      zone.length = 0;
+      vu[k0] = 1;
+      pile[n2++] = k0;
+      let reel = 0;
+      while (n2) {
+        const k2 = pile[--n2];
+        zone.push(k2);
+        if (terreReelle[k2]) reel++;
+        voisins(k2, (v2) => {
+          if (!terre[v2] && !vu[v2]) {
+            vu[v2] = 1;
+            pile[n2++] = v2;
+          }
+        });
+      }
+      if (reel * 2 > zone.length) for (const k2 of zone) terre[k2] = 3;
+    }
+  }
+  for (let k2 = 0; k2 < d2.length; k2++) if (terre[k2] > 1) d2[k2] = 0;
   const val = (i2, j) => i2 < 0 || j < 0 || i2 >= W2 || j >= H ? INF : d2[j * W2 + i2];
   const inter = (va, vb) => va === vb ? 0.5 : Math.min(1, Math.max(0, (niveau - va) / (vb - va)));
   const suivant = /* @__PURE__ */ new Map();
@@ -50474,12 +50544,12 @@ function terreDuJeu(features, opts = {}) {
       }
     }
     garder[loin] = 1;
-    const pile = [[0, loin], [loin, pts.length - 1]];
-    while (pile.length) {
-      const [a3, b2] = pile.pop();
+    const pile2 = [[0, loin], [loin, pts.length - 1]];
+    while (pile2.length) {
+      const [a2, b2] = pile2.pop();
       let m2 = -1, dm = tol;
-      const [ax, ay] = pts[a3], [bx, by] = pts[b2], L3 = Math.hypot(bx - ax, by - ay) || 1e-9;
-      for (let i2 = a3 + 1; i2 < b2; i2++) {
+      const [ax, ay] = pts[a2], [bx, by] = pts[b2], L3 = Math.hypot(bx - ax, by - ay) || 1e-9;
+      for (let i2 = a2 + 1; i2 < b2; i2++) {
         const dd = Math.abs((bx - ax) * (ay - pts[i2][1]) - (ax - pts[i2][0]) * (by - ay)) / L3;
         if (dd > dm) {
           dm = dd;
@@ -50488,7 +50558,7 @@ function terreDuJeu(features, opts = {}) {
       }
       if (m2 >= 0) {
         garder[m2] = 1;
-        pile.push([a3, m2], [m2, b2]);
+        pile2.push([a2, m2], [m2, b2]);
       }
     }
     return pts.filter((_3, i2) => garder[i2]);
@@ -50501,20 +50571,20 @@ function terreDuJeu(features, opts = {}) {
   const exterieurs = [], trous = [];
   let sens = 1, plusGrande = 0;
   for (const r4 of anneaux) {
-    const a3 = aire(r4);
-    if (Math.abs(a3) > plusGrande) {
-      plusGrande = Math.abs(a3);
-      sens = Math.sign(a3) || 1;
+    const a2 = aire(r4);
+    if (Math.abs(a2) > plusGrande) {
+      plusGrande = Math.abs(a2);
+      sens = Math.sign(a2) || 1;
     }
   }
   for (const r0 of anneaux) {
     const r4 = simplifier(r0, 0.4);
     if (r4.length < 4) continue;
-    const a3 = aire(r4) * sens;
-    if (Math.abs(a3) < 1.5) continue;
+    const a2 = aire(r4) * sens;
+    if (Math.abs(a2) < 1.5) continue;
     let geo = r4.map(([i2, j]) => [Math.round(lng(i2) * 1e5) / 1e5, Math.round(lat(j) * 1e5) / 1e5]);
     if (sens < 0) geo = geo.reverse();
-    if (a3 > 0) {
+    if (a2 > 0) {
       const xs = geo.map((p) => p[0]), ys = geo.map((p) => p[1]);
       exterieurs.push({ r: geo, bb: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)], trous: [] });
     } else trous.push(geo);
@@ -50526,20 +50596,20 @@ function terreDuJeu(features, opts = {}) {
     }
     return c3;
   };
-  const surface = (e2) => (e2.bb[2] - e2.bb[0]) * (e2.bb[3] - e2.bb[1]);
-  const tries = [...exterieurs].sort((a3, b2) => surface(a3) - surface(b2));
+  const surface = (e3) => (e3.bb[2] - e3.bb[0]) * (e3.bb[3] - e3.bb[1]);
+  const tries = [...exterieurs].sort((a2, b2) => surface(a2) - surface(b2));
   for (const t2 of trous) {
     const p = t2[0];
-    const e2 = tries.find((e3) => p[0] >= e3.bb[0] && p[0] <= e3.bb[2] && p[1] >= e3.bb[1] && p[1] <= e3.bb[3] && dedans(p, e3.r));
-    if (e2) e2.trous.push(t2);
+    const e3 = tries.find((e4) => p[0] >= e4.bb[0] && p[0] <= e4.bb[2] && p[1] >= e4.bb[1] && p[1] <= e4.bb[3] && dedans(p, e4.r));
+    if (e3) e3.trous.push(t2);
   }
-  return exterieurs.map((e2) => ({ type: "Feature", properties: { t: "l" }, geometry: { type: "Polygon", coordinates: [e2.r, ...e2.trous] } }));
+  return exterieurs.map((e3) => ({ type: "Feature", properties: { t: "l" }, geometry: { type: "Polygon", coordinates: [e3.r, ...e3.trous] } }));
 }
 
 // tuiles.ts
 var ZMIN = 2;
 var ZMAX = 10;
-var FORMAT = 3;
+var FORMAT = 4;
 function gardesVisibles(map, fichiersScs) {
   const src2 = map === "usa" ? AtsScsSourceToDlcGuard : Ets2ScsSourceToDlcGuard;
   const gardes = map === "usa" ? AtsDlcGuards : Ets2DlcGuards;

@@ -247,7 +247,7 @@ const tchMap = {
 // ---------- Carte du jeu : extraction depuis les fichiers du jeu (programme séparé tch-map/extraction, GPL-3) ----------
 // Lecture seule des .scs du jeu. Résultat dans userData/TCH Map/<jeu>/<date>/, désigné par userData/TCH Map/<jeu>/courant.txt
 // (un nouveau dossier à chaque fois : la carte affichée garde ses fichiers ouverts pendant la mise à jour).
-const CARTE_FORMAT = 3; // doit suivre FORMAT de tch-map/outils/extraction/tuiles.ts
+const CARTE_FORMAT = 4; // doit suivre FORMAT de tch-map/outils/extraction/tuiles.ts
 const carteJeu = {
   proc: null, game: null, etat: null,
   dir(game) { return path.join(app.getPath('userData'), 'TCH Map', game); },
