@@ -54,7 +54,7 @@ jobs:
             diamond/target
           key: diamond-${{ runner.os }}-${{ hashFiles('diamond/Cargo.lock') }}
       - name: Tests des fonctionnalités
-        run: cargo test --workspace --exclude truck-coach-hub-diamond
+        run: cargo test --workspace --exclude truck-coach-hub-diamond --no-fail-fast
       - name: Outils de construction
         run: npm ci
       # Node fourni avec Diamond (programme annexe Tauri) : il fait tourner la carte et l'analyse des mods,

@@ -41,7 +41,9 @@ pub fn ecrire_atomique(cible: &Path, contenu: &[u8]) -> io::Result<()> {
 /// Copie un fichier de façon atomique (la cible n'est jamais à moitié écrite).
 pub fn copier_fichier_atomique(source: &Path, cible: &Path) -> io::Result<()> {
     let tmp = voisin(cible, "tmp");
-    let res = fs::copy(source, &tmp).and_then(|_| fs::File::open(&tmp)?.sync_all()).and_then(|_| fs::rename(&tmp, cible));
+    let res = fs::copy(source, &tmp)
+        // Sous Windows, forcer l'écriture sur le disque demande un accès en écriture (FlushFileBuffers).
+        .and_then(|_| fs::OpenOptions::new().write(true).open(&tmp)?.sync_all()).and_then(|_| fs::rename(&tmp, cible));
     if res.is_err() { let _ = fs::remove_file(&tmp); }
     res
 }

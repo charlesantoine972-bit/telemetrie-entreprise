@@ -1,0 +1,5 @@
+# Fichiers d’essai lus octet par octet par les tests : jamais de conversion CRLF sous Windows.
+*.sii -text
+*.cfg -text
+*.txt -text
+*.json -text
