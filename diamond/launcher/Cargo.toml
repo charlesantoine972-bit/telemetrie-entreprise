@@ -1,0 +1,16 @@
+[package]
+name = "truck-coach-hub-launcher"
+description = "Truck & Coach Hub Launcher : les trois versions et leur test de vitesse"
+version = "0.1.0"
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "2.8", features = [] }
+
+[dependencies]
+tauri = { version = "2.13", features = [] }
+tauri-plugin-dialog = { version = "2.8", default-features = false, features = ["xdg-portal"] }
+serde_json.workspace = true
+tch-banc = { path = "../fonctionnalites/banc" }

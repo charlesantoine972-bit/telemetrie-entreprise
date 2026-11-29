@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-choisir"
+description = "Enables the choisir command without any pre-configured scope."
+commands.allow = ["choisir"]
+
+[[permission]]
+identifier = "deny-choisir"
+description = "Denies the choisir command without any pre-configured scope."
+commands.deny = ["choisir"]

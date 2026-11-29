@@ -14,6 +14,8 @@ members = [
   "fonctionnalites/discord",
   "fonctionnalites/acces",
   "fonctionnalites/jeu",
+  "fonctionnalites/banc",
+  "launcher",
   "fonctionnalites/carte",
   "fonctionnalites/mods",
 ]

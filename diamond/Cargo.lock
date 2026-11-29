@@ -4069,6 +4069,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "tch-banc"
+version = "0.5.0"
+dependencies = [
+ "serde_json",
+ "sysinfo",
+ "windows-sys 0.61.2",
+ "winreg",
+]
+
+[[package]]
 name = "tch-carte"
 version = "0.5.0"
 dependencies = [
@@ -4463,6 +4473,17 @@ dependencies = [
  "tch-parametres",
  "tch-steam",
  "tch-telemetrie",
+]
+
+[[package]]
+name = "truck-coach-hub-launcher"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tauri-plugin-dialog",
+ "tch-banc",
 ]
 
 [[package]]

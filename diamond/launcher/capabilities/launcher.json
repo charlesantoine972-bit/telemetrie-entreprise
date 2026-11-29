@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "launcher",
+  "description": "Fenêtre du launcher : ses 6 commandes et l'écoute de la progression du test. Aucune permission du système.",
+  "windows": ["launcher"],
+  "permissions": ["allow-versions", "allow-lancer", "allow-choisir", "allow-tester", "allow-arreter", "allow-historique",
+    "core:event:allow-listen", "core:event:allow-unlisten"]
+}

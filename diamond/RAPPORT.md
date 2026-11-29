@@ -1,3 +1,9 @@
+# Launcher et test de vitesse (29 novembre 2026, demande de Charles)
+
+Pour savoir si Rust apporte un gain réel, sur le PC de Charles et pas seulement sur la machine de GitHub : `launcher/` (programme portable, un seul exe) + `fonctionnalites/banc` (logique testée). Il trouve les trois versions installées, les ouvre, et les compare : démarrage (apparition de la fenêtre, Windows), mémoire après 15 s, processeur au repos (5–15 s), taille sur le disque ; médianes, écart Diamond / Electron. Essai sous Linux (Xvfb) : mémoire 600 Mo (Diamond) contre 625 Mo (Electron), processeur plus élevé pour Diamond sous Linux (WebKitGTK sans carte graphique repeint en continu, connu depuis l'étape 1) ; ces chiffres Linux ne valent pas pour Windows. Publié avec la Release Diamond 0.5 (`Truck-and-Coach-Hub-Launcher.exe`).
+
+---
+
 # Rapport — Diamond 0.5 (29 novembre 2026, retours de Charles)
 
 - **Carte vide chez Charles (Windows, capture)** : la carte du jeu ne démarrait pas, carte.js passait sur l'ancienne carte, que Diamond 0.3 cachait : écran gris. Corrigé : l'ancienne carte (avec les villes) revient en secours seulement dans ce cas, et la raison de l'échec s'affiche sur la carte. Les erreurs de Node (relais + server.js) remontent maintenant dans ce message. Le workflow installe l'appli en silencieux et lance le serveur de carte avec le Node fourni, comme Diamond (étape « Contrôle de la carte »).

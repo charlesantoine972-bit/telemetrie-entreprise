@@ -1,0 +1,16 @@
+[package]
+name = "tch-banc"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+# Mémoire et temps processeur des processus lancés, sans commande extérieure.
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }
+
+[target.'cfg(windows)'.dependencies]
+# Versions installées (clés « Uninstall » du registre) et apparition de la fenêtre.
+winreg = "0.56"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }

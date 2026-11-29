@@ -5,7 +5,7 @@
   "description": "Truck & Coach Hub Diamond : prototype Tauri / Rust (étape 2)",
   "scripts": {
     "dev": "tauri dev",
-    "build": "tauri build",
+    "build": "cd coquille && tauri build",
     "test": "cargo test --workspace"
   },
   "devDependencies": {

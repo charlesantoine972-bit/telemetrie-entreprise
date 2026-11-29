@@ -31,6 +31,7 @@ diamond/
 │   ├── atelier/  steam/  discord/  acces/
 │   ├── carte/              hôte de la carte (le code GPL reste en Node, à part) ; ecran/ = page Carte propre à Diamond
 │   └── mods/               hôte de l'analyse des mods (idem)
+├── launcher/             programme à part : les trois versions et leur test de vitesse (voir son LISEZ-MOI)
 └── gpl/relais.cjs          petit relais Node vers le serveur de carte GPL
 ```
 Chaque dossier de `fonctionnalites/` contient :
