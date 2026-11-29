@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-parametres-cle-jeu"
+description = "Enables the parametres_cle_jeu command without any pre-configured scope."
+commands.allow = ["parametres_cle_jeu"]
+
+[[permission]]
+identifier = "deny-parametres-cle-jeu"
+description = "Denies the parametres_cle_jeu command without any pre-configured scope."
+commands.deny = ["parametres_cle_jeu"]

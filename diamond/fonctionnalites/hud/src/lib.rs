@@ -1,6 +1,6 @@
 //! HUD : données du bandeau affiché par-dessus le jeu (`onHud` du contrat), comme `hudData()`
-//! de main.js. Étape 1 : la logique seulement ; l'aperçu du HUD dans l'appli vit déjà grâce à la
-//! télémétrie. La fenêtre transparente par-dessus le jeu arrive à l'étape 2.
+//! de main.js : profil, visibilité, données de démonstration du test, position de la fenêtre.
+//! La fenêtre transparente elle-même est créée par la coquille (elle seule connaît Tauri).
 use serde_json::{json, Value};
 
 /// Profil du bandeau selon le véhicule (camion ou car).
@@ -28,6 +28,29 @@ pub fn donnees(instantane: &Value, reglages: &Value, frais: bool, test: bool) ->
     d
 }
 
+/// Taille maximale du bandeau (assez large pour le style « Grand »), comme HUD_W / HUD_H de main.js.
+pub const LARGEUR: f64 = 1440.0;
+pub const HAUTEUR: f64 = 440.0;
+
+/// Position et taille de la fenêtre (hudBounds) sur l'écran principal `(x, y, largeur, hauteur)`.
+pub fn bornes(ecran: (f64, f64, f64, f64), reglages: &Value, vehicule: &str) -> (f64, f64, f64, f64) {
+    let (ex, ey, ew, eh) = ecran;
+    let (w, h) = (LARGEUR.min(ew), HAUTEUR.min(eh));
+    let bas = options(reglages, vehicule)["position"] == "bas";
+    let y = if bas { ey + (eh - h - 24.0).max(0.0) } else { ey + 4.0 };
+    ((ex + (ew - w) / 2.0).round(), y, w, h)
+}
+
+/// Pendant le test (10 s) sans jeu : données d'exemple, comme hudData() de main.js. `t` en secondes.
+pub fn demonstration(instantane: &mut Value, t: f64) {
+    if instantane["connected"] == true { return; }
+    instantane["live"] = json!({ "speed": (88.0 + t.sin() * 8.0) / 3.6, "speedLimit": 90.0 / 3.6, "odometer": 154320.5,
+        "navDistance": 214000, "navTime": 10800, "localScale": 19, "gameTime": 1400, "job": { "delivery.time": 1460 } });
+    instantane["job"] = json!({ "from": "Paris", "to": "Lyon", "cargo": "Électronique", "mass": 18000, "loaded": 38.4,
+        "mode": "réel", "overPct": 1.2 });
+    instantane["truckPreview"] = json!(true);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -48,6 +71,19 @@ mod tests {
         assert!(!visible(&pause, true, false));
         assert!(!visible(&en_jeu, false, false), "données trop anciennes");
         assert!(visible(&pause, false, true), "le test force l'affichage");
+    }
+
+    #[test]
+    fn bornes_et_demonstration() {
+        let r = json!({ "hud": { "truck": { "position": "bas" }, "bus": {} } });
+        assert_eq!(bornes((0.0, 0.0, 1920.0, 1080.0), &r, "camion"), (240.0, 616.0, 1440.0, 440.0));
+        assert_eq!(bornes((0.0, 0.0, 1280.0, 720.0), &r, "car"), (0.0, 4.0, 1280.0, 440.0));
+        let mut s = json!({ "connected": false });
+        demonstration(&mut s, 0.0);
+        assert_eq!(s["job"]["to"], "Lyon");
+        let mut c = json!({ "connected": true, "live": { "speed": 1 } });
+        demonstration(&mut c, 0.0);
+        assert_eq!(c["live"]["speed"], 1, "en jeu, les vraies données restent");
     }
 
     #[test]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-acces-cle-utiliser"
+description = "Enables the acces_cle_utiliser command without any pre-configured scope."
+commands.allow = ["acces_cle_utiliser"]
+
+[[permission]]
+identifier = "deny-acces-cle-utiliser"
+description = "Denies the acces_cle_utiliser command without any pre-configured scope."
+commands.deny = ["acces_cle_utiliser"]

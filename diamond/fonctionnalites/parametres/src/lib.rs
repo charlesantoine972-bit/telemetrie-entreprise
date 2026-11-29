@@ -13,6 +13,7 @@ pub mod jeux;
 pub mod migration;
 mod reglages;
 pub mod stockage;
+pub mod systeme;
 pub mod verification;
 
 pub use reglages::{Effet, Reglages};

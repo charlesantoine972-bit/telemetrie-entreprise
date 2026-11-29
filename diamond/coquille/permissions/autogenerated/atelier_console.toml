@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-atelier-console"
+description = "Enables the atelier_console command without any pre-configured scope."
+commands.allow = ["atelier_console"]
+
+[[permission]]
+identifier = "deny-atelier-console"
+description = "Denies the atelier_console command without any pre-configured scope."
+commands.deny = ["atelier_console"]

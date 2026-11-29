@@ -7,3 +7,6 @@ publish.workspace = true
 
 [dependencies]
 serde_json.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+winreg = "0.56"

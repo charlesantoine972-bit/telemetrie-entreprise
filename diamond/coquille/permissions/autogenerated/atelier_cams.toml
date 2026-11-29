@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-atelier-cams"
+description = "Enables the atelier_cams command without any pre-configured scope."
+commands.allow = ["atelier_cams"]
+
+[[permission]]
+identifier = "deny-atelier-cams"
+description = "Denies the atelier_cams command without any pre-configured scope."
+commands.deny = ["atelier_cams"]

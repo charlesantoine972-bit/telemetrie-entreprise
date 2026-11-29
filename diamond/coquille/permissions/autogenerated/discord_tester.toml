@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-discord-tester"
+description = "Enables the discord_tester command without any pre-configured scope."
+commands.allow = ["discord_tester"]
+
+[[permission]]
+identifier = "deny-discord-tester"
+description = "Denies the discord_tester command without any pre-configured scope."
+commands.deny = ["discord_tester"]

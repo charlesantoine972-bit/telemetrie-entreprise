@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-steam-cle-effacer"
+description = "Enables the steam_cle_effacer command without any pre-configured scope."
+commands.allow = ["steam_cle_effacer"]
+
+[[permission]]
+identifier = "deny-steam-cle-effacer"
+description = "Denies the steam_cle_effacer command without any pre-configured scope."
+commands.deny = ["steam_cle_effacer"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-parametres-copier-jeu"
+description = "Enables the parametres_copier_jeu command without any pre-configured scope."
+commands.allow = ["parametres_copier_jeu"]
+
+[[permission]]
+identifier = "deny-parametres-copier-jeu"
+description = "Denies the parametres_copier_jeu command without any pre-configured scope."
+commands.deny = ["parametres_copier_jeu"]

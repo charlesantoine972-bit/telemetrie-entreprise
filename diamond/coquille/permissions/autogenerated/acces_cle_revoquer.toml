@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-acces-cle-revoquer"
+description = "Enables the acces_cle_revoquer command without any pre-configured scope."
+commands.allow = ["acces_cle_revoquer"]
+
+[[permission]]
+identifier = "deny-acces-cle-revoquer"
+description = "Denies the acces_cle_revoquer command without any pre-configured scope."
+commands.deny = ["acces_cle_revoquer"]

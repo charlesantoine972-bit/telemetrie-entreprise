@@ -20,7 +20,7 @@ const MSG_ID: &str = "Saisis un ID d’application Discord valide (17 à 20 chif
 const MSG_ABSENT: &str = "Discord n’est pas lancé sur cet ordinateur. Ouvre l’application Discord puis relance le test.";
 const MSG_ATTENTE: &str = "Discord n’est pas connecté. Relance le test dans quelques secondes.";
 
-type Ouvreur = Box<dyn Fn() -> Result<Connexion, ErreurIpc> + Send>;
+type Ouvreur = Box<dyn Fn() -> Result<Connexion, ErreurIpc> + Send + Sync>;
 
 /// Valeur « vraie » au sens de JavaScript (le snapshot est lu comme dans le JS).
 fn vrai(v: &Value) -> bool {

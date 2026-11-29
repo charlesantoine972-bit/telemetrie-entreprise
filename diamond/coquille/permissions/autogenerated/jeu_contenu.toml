@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-jeu-contenu"
+description = "Enables the jeu_contenu command without any pre-configured scope."
+commands.allow = ["jeu_contenu"]
+
+[[permission]]
+identifier = "deny-jeu-contenu"
+description = "Denies the jeu_contenu command without any pre-configured scope."
+commands.deny = ["jeu_contenu"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-parametres-ecrire"
+description = "Enables the parametres_ecrire command without any pre-configured scope."
+commands.allow = ["parametres_ecrire"]
+
+[[permission]]
+identifier = "deny-parametres-ecrire"
+description = "Denies the parametres_ecrire command without any pre-configured scope."
+commands.deny = ["parametres_ecrire"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-atelier-analyser"
+description = "Enables the atelier_analyser command without any pre-configured scope."
+commands.allow = ["atelier_analyser"]
+
+[[permission]]
+identifier = "deny-atelier-analyser"
+description = "Denies the atelier_analyser command without any pre-configured scope."
+commands.deny = ["atelier_analyser"]

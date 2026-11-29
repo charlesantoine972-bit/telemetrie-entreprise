@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-telemetrie-capacites"
+description = "Enables the telemetrie_capacites command without any pre-configured scope."
+commands.allow = ["telemetrie_capacites"]
+
+[[permission]]
+identifier = "deny-telemetrie-capacites"
+description = "Denies the telemetrie_capacites command without any pre-configured scope."
+commands.deny = ["telemetrie_capacites"]

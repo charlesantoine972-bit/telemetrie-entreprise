@@ -34,6 +34,7 @@ L'interface ne donne jamais de chemin : seulement un id de profil `'<jeu>/<profi
 | `duplicate(id, name)` | `duplicate(id, name)` | fait |
 | `copyConfig(from, to, files)` | `copy_config(from, to, &files)` (liste vide = tous) | fait |
 | `openBackups()` | `dossier_copies()` crée le dossier et le renvoie ; la coquille l'ouvre | fait (partie bibliothèque) |
+| (pour `tch-mods`) | `texte_profil(id)` / `texte_sauvegarde(id, slot)` : texte clair déchiffré de `profile.sii` / `game.sii` | fait |
 | `apply(id, slot, edits)` | `apply(...)` répond « Pas encore disponible dans Diamond. » | **à faire** (environ 3 jours) |
 
 ## Ce qui change par rapport à la version classique

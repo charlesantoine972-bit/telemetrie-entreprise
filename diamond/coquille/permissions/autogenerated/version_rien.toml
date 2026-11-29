@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-version-rien"
+description = "Enables the version_rien command without any pre-configured scope."
+commands.allow = ["version_rien"]
+
+[[permission]]
+identifier = "deny-version-rien"
+description = "Denies the version_rien command without any pre-configured scope."
+commands.deny = ["version_rien"]

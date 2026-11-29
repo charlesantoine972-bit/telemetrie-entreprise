@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-atelier-profils-supprimes"
+description = "Enables the atelier_profils_supprimes command without any pre-configured scope."
+commands.allow = ["atelier_profils_supprimes"]
+
+[[permission]]
+identifier = "deny-atelier-profils-supprimes"
+description = "Denies the atelier_profils_supprimes command without any pre-configured scope."
+commands.deny = ["atelier_profils_supprimes"]

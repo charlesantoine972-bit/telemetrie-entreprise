@@ -11,7 +11,18 @@ tauri-build = { version = "2.8", features = [] }
 
 [dependencies]
 tauri = { version = "2.13", features = [] }
+# Plugins officiels de Tauri, utilisés seulement côté Rust (aucune permission donnée à l'interface).
+tauri-plugin-opener = "2.7"
+# Sous Linux, boîtes de dialogue par le portail du bureau (la variante GTK 3 de rfd ne suit pas le GTK de Tauri 2.13).
+tauri-plugin-dialog = { version = "2.8", default-features = false, features = ["xdg-portal"] }
+tauri-plugin-single-instance = "2.5"
 serde_json.workspace = true
 tch-telemetrie = { path = "../fonctionnalites/telemetrie" }
 tch-parametres = { path = "../fonctionnalites/parametres" }
+tch-hud = { path = "../fonctionnalites/hud" }
 tch-mises-a-jour = { path = "../fonctionnalites/mises-a-jour" }
+tch-jeu = { path = "../fonctionnalites/jeu" }
+tch-atelier = { path = "../fonctionnalites/atelier" }
+tch-steam = { path = "../fonctionnalites/steam" }
+tch-discord = { path = "../fonctionnalites/discord" }
+tch-acces = { path = "../fonctionnalites/acces" }

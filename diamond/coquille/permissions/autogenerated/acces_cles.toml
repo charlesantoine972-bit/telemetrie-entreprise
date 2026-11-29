@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-acces-cles"
+description = "Enables the acces_cles command without any pre-configured scope."
+commands.allow = ["acces_cles"]
+
+[[permission]]
+identifier = "deny-acces-cles"
+description = "Denies the acces_cles command without any pre-configured scope."
+commands.deny = ["acces_cles"]

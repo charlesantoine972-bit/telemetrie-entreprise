@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-atelier-etat"
+description = "Enables the atelier_etat command without any pre-configured scope."
+commands.allow = ["atelier_etat"]
+
+[[permission]]
+identifier = "deny-atelier-etat"
+description = "Denies the atelier_etat command without any pre-configured scope."
+commands.deny = ["atelier_etat"]

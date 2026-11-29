@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-atelier-editeur"
+description = "Enables the atelier_editeur command without any pre-configured scope."
+commands.allow = ["atelier_editeur"]
+
+[[permission]]
+identifier = "deny-atelier-editeur"
+description = "Denies the atelier_editeur command without any pre-configured scope."
+commands.deny = ["atelier_editeur"]

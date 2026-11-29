@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-atelier-supprimer-copie"
+description = "Enables the atelier_supprimer_copie command without any pre-configured scope."
+commands.allow = ["atelier_supprimer_copie"]
+
+[[permission]]
+identifier = "deny-atelier-supprimer-copie"
+description = "Denies the atelier_supprimer_copie command without any pre-configured scope."
+commands.deny = ["atelier_supprimer_copie"]

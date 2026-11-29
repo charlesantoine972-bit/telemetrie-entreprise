@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-acces-rangs"
+description = "Enables the acces_rangs command without any pre-configured scope."
+commands.allow = ["acces_rangs"]
+
+[[permission]]
+identifier = "deny-acces-rangs"
+description = "Denies the acces_rangs command without any pre-configured scope."
+commands.deny = ["acces_rangs"]

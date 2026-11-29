@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-atelier-copier-reglages"
+description = "Enables the atelier_copier_reglages command without any pre-configured scope."
+commands.allow = ["atelier_copier_reglages"]
+
+[[permission]]
+identifier = "deny-atelier-copier-reglages"
+description = "Denies the atelier_copier_reglages command without any pre-configured scope."
+commands.deny = ["atelier_copier_reglages"]

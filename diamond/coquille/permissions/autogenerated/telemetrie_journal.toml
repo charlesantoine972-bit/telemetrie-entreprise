@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-telemetrie-journal"
+description = "Enables the telemetrie_journal command without any pre-configured scope."
+commands.allow = ["telemetrie_journal"]
+
+[[permission]]
+identifier = "deny-telemetrie-journal"
+description = "Denies the telemetrie_journal command without any pre-configured scope."
+commands.deny = ["telemetrie_journal"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-atelier-sauvegardes"
+description = "Enables the atelier_sauvegardes command without any pre-configured scope."
+commands.allow = ["atelier_sauvegardes"]
+
+[[permission]]
+identifier = "deny-atelier-sauvegardes"
+description = "Denies the atelier_sauvegardes command without any pre-configured scope."
+commands.deny = ["atelier_sauvegardes"]

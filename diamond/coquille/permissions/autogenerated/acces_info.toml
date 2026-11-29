@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-acces-info"
+description = "Enables the acces_info command without any pre-configured scope."
+commands.allow = ["acces_info"]
+
+[[permission]]
+identifier = "deny-acces-info"
+description = "Denies the acces_info command without any pre-configured scope."
+commands.deny = ["acces_info"]

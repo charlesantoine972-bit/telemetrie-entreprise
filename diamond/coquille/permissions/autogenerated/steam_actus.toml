@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-steam-actus"
+description = "Enables the steam_actus command without any pre-configured scope."
+commands.allow = ["steam_actus"]
+
+[[permission]]
+identifier = "deny-steam-actus"
+description = "Denies the steam_actus command without any pre-configured scope."
+commands.deny = ["steam_actus"]

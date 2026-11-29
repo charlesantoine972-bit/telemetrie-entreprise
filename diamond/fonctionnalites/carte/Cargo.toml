@@ -1,0 +1,16 @@
+[package]
+name = "tch-carte"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Partie « hôte » de la carte. Aucun code GPL ici : TCH Map (tch-map/, GPL-3) reste un programme Node séparé,
+# lancé avec un `node` fourni à part et piloté par messages (voir LISEZ-MOI.md).
+[dependencies]
+serde_json.workspace = true
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl"] }
+# Tuiles de l'ancienne carte : HTTPS seulement, rustls, certificats du système (comme tch-steam).
+ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
+# Mémoire libre notée dans le journal de la préparation (comme os.freemem()).
+sysinfo = { version = "0.37", default-features = false, features = ["system"] }

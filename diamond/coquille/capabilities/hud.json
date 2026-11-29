@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "hud",
+  "description": "Fenêtre du HUD par-dessus le jeu : AUCUNE commande, seulement l'écoute des événements (elle reçoit « hud »). Corrige S3.",
+  "windows": [
+    "hud"
+  ],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
+}

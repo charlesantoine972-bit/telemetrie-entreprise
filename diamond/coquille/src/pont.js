@@ -1,26 +1,66 @@
 // Pont Diamond : recrée `window.tel` (voir CONTRAT-NOYAU.md) au-dessus des commandes Rust.
-// Injecté avant les scripts de la page principale seulement (pas dans les iframes).
-// Les fonctions pas encore portées répondent « pas encore disponible » sans planter.
+// Injecté avant les scripts de la page (fenêtre principale et HUD, pas dans les iframes).
+// Chaque fenêtre n'a le droit d'appeler que les commandes de sa capability (le HUD : aucune).
 (() => {
   'use strict';
+  const I = window.__TAURI_INTERNALS__;
   const MSG = 'Pas encore disponible dans Diamond.';
-  const appel = (cmd) => () => window.__TAURI_INTERNALS__.invoke(cmd);
-  // Réponse neutre, de la forme que l'interface attend quand cette forme est simple.
-  const REPLIS = {
-    pluginStatus: [], systemAccent: null, journal: { days: {}, jobs: [] },
-    integrationStatus: { steamKeyConfigured: false, discordClientId: '' }, 'acces.info': { permissions: [] }
+  // Un rejet venant de Rust est un simple texte : l'interface lit `e.message`.
+  const erreur = (e) => Promise.reject(e instanceof Error ? e : new Error(typeof e === 'string' ? e : (e && e.message) || String(e)));
+  // nom du contrat → [commande Rust, noms des paramètres dans l'ordre du contrat]
+  const PRETES = {
+    getSettings: ['parametres_lire'], setSettings: ['parametres_ecrire', 'patch'], setGame: ['parametres_jeu', 'game'],
+    setGameKey: ['parametres_cle_jeu', 'game', 'key', 'value'], copyGameSettings: ['parametres_copier_jeu', 'from', 'to'],
+    systemAccent: ['accent_systeme'], snapshot: ['telemetrie_instantane'], journal: ['telemetrie_journal'],
+    telemetryCapabilities: ['telemetrie_capacites'], testHud: ['hud_test'],
+    updateStatus: ['version_etat'], checkUpdate: ['version_etat'], downloadUpdate: ['version_rien'], installUpdate: ['version_rien'],
+    pluginStatus: ['plugin_etat'], installPlugin: ['plugin_installer'], chooseGameFolder: ['plugin_choisir'],
+    launchGame: ['jeu_lancer', 'game'], openLink: ['lien_ouvrir', 'key'], gameContent: ['jeu_contenu'],
+    steamNews: ['steam_actus', 'game'], integrationStatus: ['integration_etat'], setSteamApiKey: ['steam_cle_ecrire', 'key'],
+    clearSteamApiKey: ['steam_cle_effacer'], steamProfile: ['steam_profil'], testDiscordPresence: ['discord_tester', 'id'],
+    'acces.info': ['acces_info'], 'acces.session': ['acces_session'], 'acces.ranks': ['acces_rangs'],
+    'acces.saveRank': ['acces_rang_ecrire', 'rank'], 'acces.deleteRank': ['acces_rang_supprimer', 'id'], 'acces.keys': ['acces_cles'],
+    'acces.createKeys': ['acces_cles_creer', 'count', 'grant'], 'acces.revokeKey': ['acces_cle_revoquer', 'key'],
+    'acces.redeem': ['acces_cle_utiliser', 'key'], 'acces.previewAs': ['acces_apercu', 'id'], 'acces.reset': ['acces_effacer'],
+    'acces.vtc': ['acces_vtc'],
+    'atelier.status': ['atelier_etat'], 'atelier.profiles': ['atelier_profils'], 'atelier.duplicate': ['atelier_dupliquer', 'id', 'name'],
+    'atelier.analyze': ['atelier_analyser', 'id'], 'atelier.backup': ['atelier_copier', 'id'], 'atelier.restore': ['atelier_restaurer', 'id', 'name'],
+    'atelier.deleteBackup': ['atelier_supprimer_copie', 'id', 'name'], 'atelier.deleteProfile': ['atelier_supprimer_profil', 'id'],
+    'atelier.deletedProfiles': ['atelier_profils_supprimes'], 'atelier.purgeDeleted': ['atelier_purger', 'id'],
+    'atelier.openBackups': ['atelier_ouvrir_copies'], 'atelier.consoleState': ['atelier_console', 'game'],
+    'atelier.editorInfo': ['atelier_editeur'], 'atelier.slots': ['atelier_sauvegardes', 'id'], 'atelier.summary': ['atelier_bilan', 'id', 'slot'],
+    'atelier.apply': ['atelier_modifier', 'id', 'slot', 'edits'], 'atelier.setConsole': ['atelier_regler_console', 'game', 'on'],
+    'atelier.cams': ['atelier_cams', 'game'], 'atelier.copyConfig': ['atelier_copier_reglages', 'from', 'to', 'files'],
+    'atelier.convoy': ['atelier_convoi', 'game'], 'atelier.setConvoy': ['atelier_regler_convoi', 'game', 'big']
   };
-  const absent = (nom) => () => Promise.resolve(nom in REPLIS ? REPLIS[nom] : { ok: false, error: MSG, diamond: 'indisponible' });
-  const abonnement = () => () => () => {};
-  // Fonctions déjà branchées sur le noyau Rust (dossier fonctionnalites/ de Diamond).
-  const PRETES = { getSettings: 'parametres_lire', snapshot: 'telemetrie_instantane', updateStatus: 'version_etat' };
+  // Abonnements : nom du contrat → événement émis par Rust.
+  const EVENEMENTS = { onSettingsChanged: 'settings-changed', onSystemAccent: 'system-accent', onHud: 'hud',
+    'mods.onProgression': 'mods-progression', 'tchMap.onProgression': 'tchmap-progression' };
+  const appel = ([cmd, ...params]) => (...a) => {
+    const args = {};
+    params.forEach((p, i) => { args[p] = a[i] === undefined ? null : a[i]; });
+    return I.invoke(cmd, args).catch(erreur);
+  };
+  // Comme listen() de @tauri-apps/api/event : le rappel reçoit la donnée (payload) ; renvoie de quoi se désabonner.
+  const ecoute = (evenement) => (cb) => {
+    const handler = I.transformCallback((e) => cb(e.payload));
+    const id = I.invoke('plugin:event|listen', { event: evenement, target: { kind: 'Any' }, handler }).catch(() => null);
+    return () => {
+      id.then((eventId) => {
+        if (eventId == null) return;
+        try { window.__TAURI_EVENT_PLUGIN_INTERNALS__.unregisterListener(evenement, eventId); } catch {}
+        I.invoke('plugin:event|unlisten', { event: evenement, eventId }).catch(() => {});
+      });
+    };
+  };
+  const absent = () => () => Promise.resolve({ ok: false, error: MSG, diamond: 'indisponible' });
   const CONTRAT = {
     '': ['snapshot', 'journal', 'pluginStatus', 'installPlugin', 'chooseGameFolder', 'getSettings', 'setSettings', 'setGame',
       'setGameKey', 'copyGameSettings', 'steamNews', 'integrationStatus', 'setSteamApiKey', 'clearSteamApiKey', 'steamProfile',
       'testDiscordPresence', 'systemAccent', 'updateStatus', 'checkUpdate', 'downloadUpdate', 'installUpdate', 'launchGame',
-      'openLink', 'testHud', 'gameContent', 'telemetryCapabilities', '~onSettingsChanged', '~onSystemAccent', '~onHud'],
-    mods: ['analyser', 'ouvrir', '~onProgression'],
-    tchMap: ['start', 'visible', 'theme', 'jeuStatut', 'preparer', 'annuler', '~onProgression'],
+      'openLink', 'testHud', 'gameContent', 'telemetryCapabilities', 'onSettingsChanged', 'onSystemAccent', 'onHud'],
+    mods: ['analyser', 'ouvrir', 'onProgression'],
+    tchMap: ['start', 'visible', 'theme', 'jeuStatut', 'preparer', 'annuler', 'onProgression'],
     acces: ['info', 'session', 'ranks', 'saveRank', 'deleteRank', 'keys', 'createKeys', 'revokeKey', 'redeem', 'previewAs', 'reset', 'vtc'],
     map: ['info', 'selectTileset', 'useLegacy', 'history', 'cache', 'clearCache'],
     atelier: ['status', 'profiles', 'duplicate', 'analyze', 'backup', 'restore', 'deleteBackup', 'deleteProfile', 'deletedProfiles',
@@ -30,9 +70,9 @@
   const tel = {};
   for (const [groupe, noms] of Object.entries(CONTRAT)) {
     const cible = groupe ? (tel[groupe] = {}) : tel;
-    for (const brut of noms) {
-      const nom = brut.replace('~', ''), complet = groupe ? groupe + '.' + nom : nom;
-      cible[nom] = brut.startsWith('~') ? abonnement() : PRETES[complet] ? appel(PRETES[complet]) : absent(complet);
+    for (const nom of noms) {
+      const complet = groupe ? groupe + '.' + nom : nom;
+      cible[nom] = EVENEMENTS[complet] ? ecoute(EVENEMENTS[complet]) : PRETES[complet] ? appel(PRETES[complet]) : absent();
       Object.freeze(cible[nom]);
     }
     if (groupe) Object.freeze(cible);

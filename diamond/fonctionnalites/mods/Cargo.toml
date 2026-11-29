@@ -1,0 +1,13 @@
+[package]
+name = "tch-mods"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Partie « hôte » de l'analyse des mods. Aucun code GPL ici : tch-mods/analyse.js (GPL-3) reste un programme
+# Node séparé, lancé avec un `node` fourni à part (voir LISEZ-MOI.md).
+[dependencies]
+serde_json.workspace = true
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl"] }
+tch-atelier = { path = "../atelier" }

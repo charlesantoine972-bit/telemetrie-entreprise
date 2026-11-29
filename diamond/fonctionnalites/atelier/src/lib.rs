@@ -18,6 +18,7 @@ mod essais;
 mod fichiers;
 mod flotte;
 mod jeu;
+mod lecture;
 mod nombres;
 mod outils;
 mod profils;

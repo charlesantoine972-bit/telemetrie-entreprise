@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-atelier-regler-convoi"
+description = "Enables the atelier_regler_convoi command without any pre-configured scope."
+commands.allow = ["atelier_regler_convoi"]
+
+[[permission]]
+identifier = "deny-atelier-regler-convoi"
+description = "Denies the atelier_regler_convoi command without any pre-configured scope."
+commands.deny = ["atelier_regler_convoi"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-acces-rang-supprimer"
+description = "Enables the acces_rang_supprimer command without any pre-configured scope."
+commands.allow = ["acces_rang_supprimer"]
+
+[[permission]]
+identifier = "deny-acces-rang-supprimer"
+description = "Denies the acces_rang_supprimer command without any pre-configured scope."
+commands.deny = ["acces_rang_supprimer"]

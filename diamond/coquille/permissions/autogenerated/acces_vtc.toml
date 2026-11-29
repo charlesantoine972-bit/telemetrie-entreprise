@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-acces-vtc"
+description = "Enables the acces_vtc command without any pre-configured scope."
+commands.allow = ["acces_vtc"]
+
+[[permission]]
+identifier = "deny-acces-vtc"
+description = "Denies the acces_vtc command without any pre-configured scope."
+commands.deny = ["acces_vtc"]
