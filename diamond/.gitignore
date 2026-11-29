@@ -1,3 +1,4 @@
 target/
 coquille/gen/
 node_modules/
+coquille/binaires/
