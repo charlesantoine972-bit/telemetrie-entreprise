@@ -15,6 +15,8 @@ use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
 
 pub(crate) const PONT: &str = include_str!("pont.js");
+/// Écran Carte propre à Diamond (une seule carte, page allégée) : fenêtre principale seulement.
+const ECRAN_CARTE: &str = include_str!("../../fonctionnalites/carte/ecran/carte-diamond.js");
 
 /// Seules les pages de l'appli elle-même peuvent s'afficher dans une fenêtre (S18).
 pub(crate) fn page_interne(url: &tauri::Url) -> bool {
@@ -65,6 +67,7 @@ fn main() {
                 .inner_size(1280.0, 820.0)
                 .min_inner_size(720.0, 560.0)
                 .initialization_script(PONT)
+                .initialization_script(ECRAN_CARTE)
                 .on_navigation(page_interne);
             if let Some(c) = fond(&reglages) { fenetre = fenetre.background_color(c); }
             fenetre.build()?;

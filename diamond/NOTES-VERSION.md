@@ -2,6 +2,18 @@
 
 Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dans celles de la version classique. Rubriques, dans cet ordre : Nouveautés, Améliorations, Changements, Corrections. Une note par étape.
 
+## Diamond 0.3 — 29 novembre 2026 · Une seule carte, toujours à jour
+
+**Changements**
+
+- Il n'y a plus qu'une carte : celle tirée des fichiers de ton jeu. Elle suit ta version du jeu et tes DLC, et se met à jour toute seule. L'ancienne carte (images d'ETS2 1.49 / ATS 1.48, téléchargées sur Internet) n'est plus affichée.
+- La page Carte est allégée : la carte prend toute la place, la destination, les km et le temps restants sont dans un petit encart, et l'avancement de la préparation de la carte s'affiche en bas.
+- « Fichiers du jeu et DLC » passe dans Paramètres → Jeu & plugin.
+
+**À savoir**
+
+- La première fois, la carte du jeu se prépare en quelques minutes (Diamond doit trouver ton jeu : sinon, Paramètres → Jeu & plugin → « Choisir le dossier du jeu… »). En attendant, la carte montre les villes approximatives.
+
 ## Diamond 0.2 — 29 novembre 2026 · Presque tout est là
 
 Prototype de test. Pas de Release : l'installateur se télécharge depuis l'onglet Actions de GitHub.

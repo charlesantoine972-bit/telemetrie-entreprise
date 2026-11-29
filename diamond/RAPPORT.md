@@ -1,3 +1,15 @@
+# Rapport — Diamond 0.3 (29 novembre 2026, demande de Charles)
+
+**Une seule carte.** Charles a constaté sur la version classique que l'ancienne carte ne charge plus ses images (reproduit ici avec Electron : `captures/etape-3/classique-ancienne-carte-sans-tuiles.png`). La source SCS_Map_Tiles répond pourtant (vérifié le 29 nov.), mais elle est figée en ETS2 1.49 / ATS 1.48. Cause la plus probable chez Charles : les limites de GitHub pour les téléchargements sans compte (une page de carte demande des dizaines d'images d'un coup) ou un filtrage réseau. Non confirmé faute d'accès à son PC. Décision : Diamond n'affiche plus que la carte tirée des fichiers du jeu (TCH Map), toujours à jour.
+
+- Écran propre à Diamond : `fonctionnalites/carte/ecran/carte-diamond.js`, injecté par la coquille dans la fenêtre principale seulement. **`app/` n'est pas modifié** : l'officielle et la bêta ne changent pas.
+- Page Carte : plus de choix « Nouvelle / Ancienne carte », plus de panneau de droite (Affichage, tuiles TsMap : ils ne servaient qu'à l'ancienne carte), carte en grand, encart mission (destination, km, temps), préparation de la carte posée en bas de la carte ; « Fichiers du jeu et DLC » déplacé dans Paramètres → Jeu & plugin. Captures : `captures/etape-3/`.
+- Si la carte du jeu ne peut pas démarrer, seul son message d'erreur s'affiche (plus de repli silencieux sur l'ancienne carte).
+- La feuille de route est décalée d'un numéro : édition de sauvegarde → **Diamond 0.4**, mise à jour signée et essais Windows → **0.5**, finitions → **0.6**.
+- Suite proposée : le même ménage sur l'Accueil (4 pastilles d'état, guide de démarrage) et la Télémétrie, page par page, toujours dans Diamond d'abord.
+
+---
+
 # Rapport — Diamond, étape 2 (Diamond 0.2)
 
 Date : 29 novembre 2026. Branche `diamond` (bêta 6 fusionnée). Rien sur `main` ni `beta`, aucune PR, aucune Release. Inventaire détaillé de chaque fonctionnalité : `INVENTAIRE.md`.
