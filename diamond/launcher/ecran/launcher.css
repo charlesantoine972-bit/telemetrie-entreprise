@@ -31,3 +31,20 @@ td.meilleur { color: var(--bon); font-weight: 700; }
 .erreur { color: var(--mauvais); font-size: 13px; }
 .hist { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--ligne); font-size: 13.5px; }
 .hist button { padding: 3px 10px; font-size: 13px; }
+
+.interrupteur { display: flex; align-items: center; gap: 6px; }
+.barre { height: 8px; border-radius: 6px; background: var(--ligne); overflow: hidden; margin-top: 14px; }
+.barre i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .4s; }
+.scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 14px; }
+.score { border: 1px solid var(--ligne); border-radius: 12px; padding: 14px; }
+.score.premier { border-color: var(--bon); box-shadow: 0 0 0 1px var(--bon) inset; }
+.score .chiffre { font-size: 40px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.score .rang { font-size: 12px; color: var(--doux); text-transform: uppercase; letter-spacing: .05em; }
+.metrique { margin-top: 18px; }
+.metrique h3 { font-size: 14px; margin: 0 0 6px; }
+.ligne-barre { display: grid; grid-template-columns: 150px 1fr 90px; gap: 10px; align-items: center; font-size: 13.5px; margin: 4px 0; }
+.ligne-barre .fond { height: 14px; border-radius: 7px; background: var(--ligne); overflow: hidden; }
+.ligne-barre .fond i { display: block; height: 100%; border-radius: 7px; background: var(--doux); }
+.ligne-barre.meilleur .fond i { background: var(--bon); }
+.ligne-barre .val { text-align: right; font-variant-numeric: tabular-nums; }
+.ligne-barre.meilleur .val { color: var(--bon); font-weight: 700; }

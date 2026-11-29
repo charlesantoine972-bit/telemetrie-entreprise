@@ -1,6 +1,8 @@
 //! Banc d'essai du launcher : compare les trois versions de Truck & Coach Hub (officielle et bêta en Electron,
 //! Diamond en Tauri / Rust) sur le démarrage, la mémoire, le processeur au repos et la taille sur le disque.
 //! Sans Tauri : le launcher l'appelle et affiche le résultat.
+#[cfg(windows)]
+pub mod invisible;
 pub mod mesure;
 pub mod versions;
 
@@ -35,7 +37,7 @@ pub fn ecart(diamond: Option<f64>, electron: Option<f64>) -> Option<f64> {
 
 /// Lance le test complet : `essais` tours, chaque version à son tour (ordre alterné pour ne favoriser personne).
 /// `versions` : [(cle, exe, taille)]. `progression` reçoit {cle, nom, essai, total, etape}.
-pub fn tester(versions: &[(String, PathBuf, Option<u64>)], essais: usize, progression: &dyn Fn(Value), arret: &dyn Fn() -> bool) -> Value {
+pub fn tester(versions: &[(String, PathBuf, Option<u64>)], essais: usize, invisible: bool, progression: &dyn Fn(Value), arret: &dyn Fn() -> bool) -> Value {
     let mut par_version: Vec<Vec<Value>> = vec![Vec::new(); versions.len()];
     'tours: for tour in 0..essais {
         let ordre: Vec<usize> = if tour % 2 == 0 { (0..versions.len()).collect() } else { (0..versions.len()).rev().collect() };
@@ -43,7 +45,7 @@ pub fn tester(versions: &[(String, PathBuf, Option<u64>)], essais: usize, progre
             if arret() { break 'tours; }
             let (cle, exe, _) = &versions[i];
             progression(json!({ "cle": cle, "nom": versions::nom(cle), "essai": tour + 1, "total": essais, "etape": "mesure" }));
-            let r = mesure::mesurer(exe).unwrap_or_else(|e| json!({ "erreur": e }));
+            let r = mesure::mesurer(exe, invisible).unwrap_or_else(|e| json!({ "erreur": e }));
             par_version[i].push(r);
             // Laisse le PC se calmer entre deux lancements (disque, antivirus)
             std::thread::sleep(Duration::from_secs(3));
@@ -62,7 +64,7 @@ pub fn tester(versions: &[(String, PathBuf, Option<u64>)], essais: usize, progre
         }),
         _ => Value::Null,
     };
-    json!({ "essais": essais, "resultats": resultats, "comparaison": comparaison })
+    json!({ "essais": essais, "invisible": invisible && cfg!(windows), "resultats": resultats, "comparaison": comparaison })
 }
 
 #[cfg(test)]

@@ -8,7 +8,7 @@
 </head>
 <body>
 <header>
-  <div class="marque"><span class="logo">T&amp;C</span><div><h1>Truck &amp; Coach Hub</h1><p>Launcher · les trois versions et leur test de vitesse</p></div></div>
+  <div class="marque"><span class="logo">T&amp;C</span><div><h1>Truck &amp; Coach Hub</h1><p>Launcher · les trois versions et leur benchmark</p></div></div>
 </header>
 <main>
   <section>
@@ -17,19 +17,21 @@
   </section>
   <section>
     <div class="entete">
-      <div><h2>Test de vitesse</h2>
-        <p class="doux">Chaque version est lancée puis fermée automatiquement, chacune à son tour. On mesure le temps jusqu'à l'apparition de la fenêtre, la mémoire 15 s après le lancement, le processeur au repos (de 5 à 15 s) et la place sur le disque. Ferme les trois versions avant de commencer ; ne touche pas au PC pendant le test.</p></div>
+      <div><h2>Benchmark</h2>
+        <p class="doux">Chaque version est lancée, mesurée puis fermée automatiquement, chacune à son tour. En mode benchmark, elle tourne sur un bureau caché : rien ne s'ouvre sur ton écran. Mesures : temps jusqu'à ce que la fenêtre soit prête, mémoire 15 s après le lancement, processeur au repos (de 5 à 15 s), place sur le disque. Ferme les trois versions avant de commencer.</p></div>
       <div class="actions">
+        <label class="interrupteur"><input type="checkbox" id="invisible" checked> Benchmark invisible</label>
         <label>Essais par version <select id="essais"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></label>
-        <button class="principal" id="demarrer">Lancer le test</button>
+        <button class="principal" id="demarrer">Lancer le benchmark</button>
         <button id="stop" hidden>Arrêter</button>
       </div>
     </div>
+    <div class="barre" id="barre" hidden><i id="barreIn"></i></div>
     <p class="etat" id="etat" role="status" aria-live="polite"></p>
     <div id="resultat"></div>
   </section>
   <section>
-    <h2>Tests précédents</h2>
+    <h2>Benchmarks précédents</h2>
     <div id="historique" class="doux">Aucun test pour l'instant.</div>
   </section>
 </main>

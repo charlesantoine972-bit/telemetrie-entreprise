@@ -29,32 +29,60 @@ async function afficherVersions(liste) {
   }
 }
 
+// Score « benchmark » : pour chaque mesure, meilleure valeur / valeur de la version (1 = la meilleure),
+// moyenne géométrique sur les mesures disponibles, × 1000. Plus haut = mieux.
+function scores(r) {
+  const out = {};
+  for (const v of r.resultats) {
+    const parts = [];
+    for (const [k] of LIGNES) {
+      const vals = r.resultats.map((x) => x[k]).filter((x) => x != null && x > 0);
+      if (vals.length < 2 || v[k] == null || v[k] <= 0) continue;
+      parts.push(Math.min(...vals) / v[k]);
+    }
+    out[v.cle] = parts.length ? Math.round(1000 * Math.exp(parts.reduce((a, b) => a + Math.log(b), 0) / parts.length)) : null;
+  }
+  return out;
+}
+
 function tableau(r) {
   const box = el('div');
-  const t = el('table'), tete = el('tr');
-  tete.append(el('th', null, ''));
-  for (const v of r.resultats) tete.append(el('th', null, v.nom + ' (' + v.moteur + ')'));
-  t.append(tete);
+  if (r.invisible) box.append(el('p', 'doux', 'Benchmark invisible (bureau caché) · ' + r.essais + ' essai(s) par version, médiane.'));
+  const sc = scores(r), max = Math.max(...Object.values(sc).filter((x) => x != null), 1);
+  const ordre = [...r.resultats].sort((a, b) => (sc[b.cle] || 0) - (sc[a.cle] || 0));
+  const grille = el('div', 'scores');
+  ordre.forEach((v, i) => {
+    const c = el('div', 'score' + (i === 0 && sc[v.cle] != null ? ' premier' : ''));
+    c.append(el('div', 'rang', (i + 1) + (i ? 'e' : 'er') + ' · ' + v.moteur), el('h3', null, v.nom), el('div', 'chiffre', sc[v.cle] == null ? '—' : String(sc[v.cle])));
+    const b = el('div', 'fond'); const bi = el('i'); bi.style.width = ((sc[v.cle] || 0) / max * 100) + '%'; b.append(bi);
+    const lb = el('div', 'ligne-barre'); lb.style.gridTemplateColumns = '1fr'; lb.append(b); c.append(lb, el('div', 'doux', 'points (1000 = la meilleure partout)'));
+    grille.append(c);
+  });
+  box.append(grille);
   for (const [k, nom] of LIGNES) {
-    const tr = el('tr'); tr.append(el('td', null, nom));
     const vals = r.resultats.map((v) => v[k]).filter((x) => x != null);
-    const min = vals.length > 1 ? Math.min(...vals) : null;
-    for (const v of r.resultats) tr.append(el('td', v[k] != null && v[k] === min ? 'meilleur' : null, fmt[k](v[k])));
-    t.append(tr);
+    if (!vals.length) continue;
+    const m = el('div', 'metrique'); m.append(el('h3', null, nom + ' (moins = mieux)'));
+    const haut = Math.max(...vals), bas = Math.min(...vals);
+    for (const v of r.resultats) {
+      const l = el('div', 'ligne-barre' + (vals.length > 1 && v[k] === bas ? ' meilleur' : ''));
+      const f = el('div', 'fond'), i = el('i'); i.style.width = v[k] == null ? '0' : Math.max(2, v[k] / haut * 100) + '%'; f.append(i);
+      l.append(el('span', null, v.nom), f, el('span', 'val', fmt[k](v[k])));
+      m.append(l);
+    }
+    box.append(m);
   }
-  box.append(t);
   for (const v of r.resultats) for (const e of v.erreurs || []) box.append(el('p', 'erreur', v.nom + ' : ' + e));
   const c = r.comparaison;
   if (c) {
     const d = el('div', 'verdict');
     d.append(el('b', null, 'Diamond (Rust) comparé à ' + c.contre + ' (Electron) : '));
-    const parts = [['demarrage', 'démarrage'], ['memoire', 'mémoire'], ['processeur', 'processeur'], ['taille', 'taille']]
-      .filter(([k]) => c[k] != null);
+    const parts = [['demarrage', 'démarrage'], ['memoire', 'mémoire'], ['processeur', 'processeur'], ['taille', 'taille']].filter(([k]) => c[k] != null);
     parts.forEach(([k, nom], i) => {
       const x = c[k], b = el('b', x <= -5 ? 'bon' : x >= 5 ? 'mauvais' : null, (x > 0 ? '+' : '') + String(x).replace('.', ',') + ' %');
       d.append(document.createTextNode((i ? ' · ' : '') + nom + ' '), b);
     });
-    d.append(el('div', 'doux', 'Négatif = Diamond fait mieux (moins de temps, de mémoire, de processeur, de place). Écart de moins de 5 % : pas de différence nette.'));
+    d.append(el('div', 'doux', 'Négatif = Diamond fait mieux. Écart de moins de 5 % : pas de différence nette.'));
     box.append(d);
   }
   return box;
@@ -66,24 +94,30 @@ async function afficherHistorique() {
   box.replaceChildren();
   for (const r of h) {
     const ligne = el('div', 'hist');
-    ligne.append(el('span', null, new Date(r.date).toLocaleString('fr-FR') + ' · ' + r.essais + ' essai(s) par version'));
+    const sc = scores(r), gagnant = r.resultats.filter((v) => sc[v.cle] != null).sort((a, b) => sc[b.cle] - sc[a.cle])[0];
+    ligne.append(el('span', null, new Date(r.date).toLocaleString('fr-FR') + ' · ' + r.essais + ' essai(s)' + (gagnant ? ' · 1er : ' + gagnant.nom + ' (' + sc[gagnant.cle] + ' pts)' : '')));
     const voir = el('button', null, 'Voir'); voir.addEventListener('click', () => { $('resultat').replaceChildren(tableau(r)); $('resultat').scrollIntoView({ behavior: 'smooth' }); });
     ligne.append(voir); box.append(ligne);
   }
 }
 
 $('demarrer').addEventListener('click', async () => {
-  $('demarrer').disabled = true; $('stop').hidden = false; $('resultat').replaceChildren();
-  $('etat').textContent = 'Préparation…';
+  $('demarrer').disabled = true; $('stop').hidden = false; $('resultat').replaceChildren(); $('barre').hidden = false; $('barreIn').style.width = '0';
+  $('etat').textContent = 'Préparation…'; fait = 0;
   try {
-    const r = await appel('tester', { essais: Number($('essais').value) });
+    const r = await appel('tester', { essais: Number($('essais').value), invisible: $('invisible').checked });
     $('etat').textContent = 'Test terminé.';
     $('resultat').replaceChildren(tableau(r));
     afficherHistorique();
   } catch (e) { $('etat').textContent = String(e); }
-  $('demarrer').disabled = false; $('stop').hidden = true;
+  $('demarrer').disabled = false; $('stop').hidden = true; $('barre').hidden = true;
 });
 $('stop').addEventListener('click', () => { appel('arreter'); $('etat').textContent = 'Arrêt après la mesure en cours…'; });
-T.event.listen('progression', (e) => { const m = e.payload; $('etat').textContent = `Essai ${m.essai} / ${m.total} : ${m.nom} (environ 20 s)…`; });
+let fait = 0;
+T.event.listen('progression', (e) => {
+  const m = e.payload, n = document.querySelectorAll('.carte').length || 3;
+  fait++; $('barreIn').style.width = Math.min(100, (fait - 1) / (m.total * n) * 100) + '%';
+  $('etat').textContent = `Mesure ${fait} : ${m.nom}, essai ${m.essai} / ${m.total} (environ 20 s)…`;
+});
 
 afficherVersions(); afficherHistorique();

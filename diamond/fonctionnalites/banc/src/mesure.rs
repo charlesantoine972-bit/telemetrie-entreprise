@@ -70,22 +70,48 @@ fn fermer(s: &mut System, racine: Pid) {
     }
 }
 
-/// Lance `exe` et le mesure. `{demarrage_ms (Windows), memoire_mo, processeur_pct, processus}`.
-pub fn mesurer(exe: &Path) -> Result<Value, String> {
+/// Comment l'appli est lancée : à l'écran, ou sur un bureau caché (benchmark, Windows seulement).
+enum Lancement {
+    Ecran(std::process::Child),
+    #[cfg(windows)]
+    Cache(crate::invisible::Bureau),
+}
+
+fn lancer_ecran(exe: &Path) -> Result<(Pid, Lancement), String> {
+    let enfant = Command::new(exe).current_dir(exe.parent().unwrap_or(Path::new("."))).spawn()
+        .map_err(|e| format!("Lancement impossible : {e}"))?;
+    Ok((Pid::from_u32(enfant.id()), Lancement::Ecran(enfant)))
+}
+#[cfg(windows)]
+fn lancer_cache(exe: &Path) -> Result<(Pid, Lancement), String> {
+    let b = crate::invisible::Bureau::creer()?;
+    let pid = b.lancer(exe)?;
+    Ok((Pid::from_u32(pid), Lancement::Cache(b)))
+}
+/// Hors Windows, pas de bureau caché : lancement normal.
+#[cfg(not(windows))]
+fn lancer_cache(exe: &Path) -> Result<(Pid, Lancement), String> { lancer_ecran(exe) }
+
+/// Lance `exe` et le mesure. `invisible` : sur un bureau caché (rien ne s'affiche ; Windows seulement).
+/// Réponse : `{demarrage_ms (Windows), memoire_mo, processeur_pct, processus, invisible}`.
+pub fn mesurer(exe: &Path, invisible: bool) -> Result<Value, String> {
     if deja_ouverte(exe) { return Err("Cette version est déjà ouverte : ferme-la avant le test.".into()); }
     let coeurs = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1) as f64;
     let mut s = System::new();
     let t0 = Instant::now();
-    let mut enfant = Command::new(exe).current_dir(exe.parent().unwrap_or(Path::new("."))).spawn()
-        .map_err(|e| format!("Lancement impossible : {e}"))?;
-    let racine = Pid::from_u32(enfant.id());
+    let (racine, mut lancement) = if invisible { lancer_cache(exe)? } else { lancer_ecran(exe)? };
     let (mut demarrage, mut cpu_debut): (Option<u128>, Option<(Instant, u64)>) = (None, None);
     let resultat = loop {
         std::thread::sleep(Duration::from_millis(50));
         rafraichir(&mut s);
         let a = arbre(&s, racine);
-        if !matches!(enfant.try_wait(), Ok(None)) { break Err("L'appli s'est fermée toute seule (déjà ouverte ailleurs ?).".to_string()); }
-        if demarrage.is_none() && fenetre_visible(&a.iter().map(|p| p.as_u32()).collect()) { demarrage = Some(t0.elapsed().as_millis()); }
+        let fini = match &mut lancement { Lancement::Ecran(c) => !matches!(c.try_wait(), Ok(None)), #[cfg(windows)] Lancement::Cache(_) => s.process(racine).is_none() };
+        if fini { break Err("L'appli s'est fermée toute seule (déjà ouverte ailleurs ?).".to_string()); }
+        if demarrage.is_none() {
+            let pids: HashSet<u32> = a.iter().map(|p| p.as_u32()).collect();
+            let vue = match &lancement { Lancement::Ecran(_) => fenetre_visible(&pids), #[cfg(windows)] Lancement::Cache(b) => b.fenetre_visible(&pids) };
+            if vue { demarrage = Some(t0.elapsed().as_millis()); }
+        }
         let cpu = || a.iter().filter_map(|p| s.process(*p)).map(|p| p.accumulated_cpu_time()).sum::<u64>();
         if cpu_debut.is_none() && t0.elapsed() >= DEBUT_CPU { cpu_debut = Some((Instant::now(), cpu())); }
         if t0.elapsed() >= FIN {
@@ -95,10 +121,11 @@ pub fn mesurer(exe: &Path) -> Result<Value, String> {
                 ((cpu().saturating_sub(c)) as f64 / (ms * coeurs) * 1000.0).round() / 10.0
             });
             break Ok(json!({ "demarrage_ms": demarrage, "memoire_mo": (memoire as f64 / 1048576.0).round(),
-                "processeur_pct": processeur, "processus": a.len() }));
+                "processeur_pct": processeur, "processus": a.len(), "invisible": !matches!(lancement, Lancement::Ecran(_)) }));
         }
     };
     fermer(&mut s, racine);
+    drop(lancement); // ferme le bureau caché après l'arrêt de ses processus
     resultat
 }
 
@@ -115,7 +142,7 @@ mod tests {
         let exe = std::path::PathBuf::from(r"C:\Windows\System32\ping.exe");
         if !exe.is_file() { return; }
         // `sleep` / `ping` sans argument s'arrêtent aussitôt : on vérifie le cas « fermée toute seule ».
-        let r = mesurer(&exe);
+        let r = mesurer(&exe, false);
         assert!(r.is_err(), "{r:?}");
     }
 

@@ -63,7 +63,7 @@ async fn choisir(app: AppHandle, cle: String) -> Result<Value, String> {
 
 /// Test de vitesse : `essais` tours (1 à 5) sur les versions trouvées. Progression par l'événement « progression ».
 #[tauri::command]
-async fn tester(app: AppHandle, essais: u8) -> Result<Value, String> {
+async fn tester(app: AppHandle, essais: u8, invisible: bool) -> Result<Value, String> {
     if EN_COURS.swap(true, Ordering::SeqCst) { return Err("Un test est déjà en cours.".into()); }
     ARRET.store(false, Ordering::SeqCst);
     let a = app.clone();
@@ -73,7 +73,7 @@ async fn tester(app: AppHandle, essais: u8) -> Result<Value, String> {
             .collect();
         if liste.is_empty() { return Err("Aucune version trouvée sur ce PC.".to_string()); }
         let progres = |m: Value| { let _ = a.emit_to("launcher", "progression", m); };
-        let mut r = tch_banc::tester(&liste, essais.clamp(1, 5) as usize, &progres, &|| ARRET.load(Ordering::SeqCst));
+        let mut r = tch_banc::tester(&liste, essais.clamp(1, 5) as usize, invisible, &progres, &|| ARRET.load(Ordering::SeqCst));
         r["date"] = json!(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis() as u64).unwrap_or(0));
         let mut h = lire(&a, "historique.json", json!([]));
         if let Some(l) = h.as_array_mut() { l.insert(0, r.clone()); l.truncate(20); }
@@ -90,7 +90,18 @@ fn arreter() -> bool { ARRET.store(true, Ordering::SeqCst); true }
 #[tauri::command]
 fn historique(app: AppHandle) -> Value { lire(&app, "historique.json", json!([])) }
 
+/// Mode ligne de commande (vérification par le workflow) : `--mesurer <exe> <sortie.json> [--visible]`.
+fn ligne_de_commande() -> bool {
+    let a: Vec<String> = std::env::args().collect();
+    if a.get(1).map(String::as_str) != Some("--mesurer") || a.len() < 4 { return false; }
+    let invisible = !a.iter().any(|x| x == "--visible");
+    let r = tch_banc::mesure::mesurer(std::path::Path::new(&a[2]), invisible).unwrap_or_else(|e| json!({ "erreur": e }));
+    let _ = std::fs::write(&a[3], serde_json::to_vec_pretty(&r).unwrap_or_default());
+    true
+}
+
 fn main() {
+    if ligne_de_commande() { return; }
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
