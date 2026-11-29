@@ -2,9 +2,9 @@
 
 **Diamond** est la future version de Truck & Coach Hub, construite **en parallèle** de la version classique (Electron), fonctionnalité par fonctionnalité, en **Tauri 2 / Rust**. Elle vit uniquement sur la branche `diamond`, dans ce dossier.
 
-- **Numéro actuel : Diamond 0.4** (mise à jour automatique depuis GitHub Releases, comme la bêta). Diamond 0.3 : une seule carte, celle du jeu, et page Carte allégée. Diamond 0.2 : toutes les fonctionnalités regroupées, sauf l'édition de sauvegarde et la mise à jour automatique. Diamond 0.1 : prototype.
+- **Numéro actuel : Diamond 0.5** (carte de secours, Marketplace dans le menu, reprise de l'historique). Diamond 0.4 : mise à jour automatique depuis GitHub Releases, comme la bêta. Diamond 0.3 : une seule carte, celle du jeu, et page Carte allégée. Diamond 0.2 : toutes les fonctionnalités regroupées, sauf l'édition de sauvegarde et la mise à jour automatique. Diamond 0.1 : prototype.
 - **Inventaire complet** (chaque fonctionnalité, son équivalent Rust / Tauri, son état) : `INVENTAIRE.md`.
-- **Numérotation** : propre à Diamond, jamais celle de la version classique. Une étape hebdomadaire = un numéro : Diamond 0.1, 0.2, 0.3… Numéro technique dans `Cargo.toml`, `package.json` et `coquille/tauri.conf.json` (`0.4.0` → affiché « Diamond 0.4 »).
+- **Numérotation** : propre à Diamond, jamais celle de la version classique. Une étape hebdomadaire = un numéro : Diamond 0.1, 0.2, 0.3… Numéro technique dans `Cargo.toml`, `package.json` et `coquille/tauri.conf.json` (`0.5.0` → affiché « Diamond 0.5 »).
 - **Notes de version** : `NOTES-VERSION.md` (jamais dans `app/data/notes-version.js`).
 - **Compte rendu et feuille de route** : `RAPPORT.md`.
 - **Identité séparée** : nom « Truck & Coach Hub Diamond », identifiant `fr.telemetrie.entreprise.diamond`, dossier de données à part (Windows : `%APPDATA%\fr.telemetrie.entreprise.diamond`). Diamond ne lit ni n'écrit les données de la version officielle ou de la bêta.
@@ -66,4 +66,4 @@ npm run build -- --bundles nsis   # installateur Windows (sous Windows)
 
 Le workflow `.github/workflows/diamond.yml` construit l'installeur Windows à chaque push sur la branche `diamond` et le garde comme **artefact** (onglet Actions).
 
-**Release (téléchargement direct)** : seulement sur décision de Charles. Onglet Actions → « Diamond (prototype) » → « Run workflow » → branche `diamond`, cocher « Publier », garder ou changer l'étiquette `vX.Y.Z-diamond.N` (ex. `v0.4.0-diamond.1`). Pousser une étiquette de ce format marche aussi. Le workflow publie alors une **pré-version** « Truck & Coach Hub Diamond X.Y (prototype) » avec l'installateur, jamais marquée « dernière version ». Le mot `diamond` dans l'étiquette est indispensable : c'est lui qui empêche la bêta (canal `beta`) de prendre Diamond pour une mise à jour ; l'officielle ne lit que la « dernière version », jamais les pré-versions.
+**Release (téléchargement direct)** : seulement sur décision de Charles. Onglet Actions → « Diamond (prototype) » → « Run workflow » → branche `diamond`, cocher « Publier », garder ou changer l'étiquette `vX.Y.Z-diamond.N` (ex. `v0.5.0-diamond.1`). Pousser une étiquette de ce format marche aussi. Le workflow publie alors une **pré-version** « Truck & Coach Hub Diamond X.Y (prototype) » avec l'installateur, jamais marquée « dernière version ». Le mot `diamond` dans l'étiquette est indispensable : c'est lui qui empêche la bêta (canal `beta`) de prendre Diamond pour une mise à jour ; l'officielle ne lit que la « dernière version », jamais les pré-versions.

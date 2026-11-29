@@ -7,6 +7,7 @@ mod historique;
 mod js;
 mod mission;
 mod motifs;
+mod reprise;
 mod suivi;
 mod vues;
 #[cfg(test)]
@@ -14,6 +15,7 @@ mod tests_etat;
 
 pub use etat::{Etat, Evenement};
 pub use mission::{mission_car_job, mission_jeu};
+pub use reprise::{dossiers_classiques, reprendre_historique};
 
 use serde_json::Value;
 use socket2::{Domain, Protocol, Socket, Type};

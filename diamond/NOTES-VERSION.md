@@ -2,6 +2,17 @@
 
 Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dans celles de la version classique. Rubriques, dans cet ordre : Nouveautés, Améliorations, Changements, Corrections. Une note par étape.
 
+## Diamond 0.5 — 29 novembre 2026 · La carte revient, la Marketplace aussi
+
+**Nouveautés**
+
+- La Marketplace est dans la barre de l'accueil (« Market ») et dans le menu de la page principale, sous Entreprise. Elle n'est plus dans le menu ☰.
+- Au premier lancement, Diamond reprend l'historique de tes trajets de la version bêta (sinon de la version normale) : Feuille de route, Dépenses, Calendrier et Rapports ne partent plus de zéro. Le fichier d'origine n'est jamais modifié.
+
+**Corrections**
+
+- Carte : si la carte du jeu ne peut pas démarrer, l'ancienne carte revient en secours, avec les villes, au lieu d'un écran vide. La raison s'affiche en rouge sur la carte pour qu'on puisse la réparer.
+
 ## Diamond 0.4 — 29 novembre 2026 · Mise à jour automatique
 
 **Nouveautés**

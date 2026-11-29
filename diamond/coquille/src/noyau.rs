@@ -47,6 +47,8 @@ impl Noyau {
         // Dossier « Documents » (sans dossier XDG sous Linux : ~/Documents).
         let documents = app.path().document_dir().or_else(|_| app.path().home_dir().map(|h| h.join("Documents")))?;
         let (reglages, lecture) = Reglages::charger(&dossier);
+        // Premier lancement : l'historique de la version classique (bêta, sinon normale) est copié.
+        tch_telemetrie::reprendre_historique(&dossier, &tch_telemetrie::dossiers_classiques(&dossier));
         let telemetrie = tch_telemetrie::Telemetrie::demarrer_avec(dossier.clone());
         telemetrie.definir_reglages(reglages.valeurs());
         let discord = tch_discord::DiscordPresence::new();

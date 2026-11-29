@@ -1,3 +1,12 @@
+# Rapport — Diamond 0.5 (29 novembre 2026, retours de Charles)
+
+- **Carte vide chez Charles (Windows, capture)** : la carte du jeu ne démarrait pas, carte.js passait sur l'ancienne carte, que Diamond 0.3 cachait : écran gris. Corrigé : l'ancienne carte (avec les villes) revient en secours seulement dans ce cas, et la raison de l'échec s'affiche sur la carte. Les erreurs de Node (relais + server.js) remontent maintenant dans ce message. Le workflow installe l'appli en silencieux et lance le serveur de carte avec le Node fourni, comme Diamond (étape « Contrôle de la carte »).
+- **Feuille de route → Dépenses vide** : normal, Diamond avait un historique vierge. Au premier lancement, `donnees.json` est maintenant copié depuis la bêta (sinon la version normale), jamais modifié à la source (`telemetrie/src/reprise.rs`, testé).
+- **Marketplace** : visible dans la barre de l'accueil et dans le menu principal (sous Entreprise), retirée du burger, avec un bouton Retour (`fonctionnalites/marketplace/ecran/`). `app/` inchangé.
+- Captures : `captures/etape-5/`.
+
+---
+
 # Rapport — Diamond 0.4 (29 novembre 2026, demande de Charles)
 
 **Mise à jour automatique, comme la bêta.** Charles ne veut plus télécharger l'exe à la main. Plutôt que `tauri-plugin-updater` (qui exige une clé de signature à créer et à ranger dans les secrets GitHub), Diamond reprend le principe d'electron-updater de la bêta : `fonctionnalites/mises-a-jour` (canal.rs : choix de la Release `-diamond.N` la plus récente et lecture de `diamond-latest.json` ; service.rs : recherche, téléchargement avec progression, vérification taille + SHA-256, installation silencieuse `/S /UPDATE /R` qui relance Diamond). Recherche 10 s après le démarrage puis toutes les 30 min ; actif seulement dans une version installée sous Windows (ailleurs : « mode test »). Le workflow joint la fiche à chaque Release et refuse une étiquette dont le numéro n'est pas celui du programme construit (sinon mise à jour en boucle). Testé contre le vrai GitHub (recherche, fiche absente des anciennes Releases → message clair).

@@ -13,7 +13,7 @@ const readline = require('node:readline');
 
 const [script, ...args] = process.argv.slice(2);
 if (!script) { process.stderr.write('Usage : node relais.cjs <programme.js> [arguments…]\n'); process.exit(2); }
-const child = fork(script, args, { stdio: ['ignore', 'ignore', 'ignore', 'ipc'], windowsHide: true });
+const child = fork(script, args, { stdio: ['ignore', 'ignore', 'inherit', 'ipc'], windowsHide: true });
 const arreter = () => { try { child.kill(); } catch {} };
 
 child.on('message', (m) => { try { process.stdout.write('@TCH ' + JSON.stringify(m) + '\n'); } catch {} });

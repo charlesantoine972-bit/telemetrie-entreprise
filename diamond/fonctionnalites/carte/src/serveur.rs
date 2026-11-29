@@ -60,8 +60,19 @@ impl ServeurCarte {
         self.arreter();
         let mut c = commande(&self.node, false);
         c.arg(&self.relais).arg(self.tch_map.join("server.js")).arg(&self.donnees)
-            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null());
-        let mut enfant = c.spawn().map_err(|_| "Impossible de lancer la carte.".to_string())?;
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
+        // La raison d'un échec doit être lisible par le joueur (et par nous) : programme introuvable, erreur de Node…
+        let mut enfant = c.spawn().map_err(|e| format!("Impossible de lancer la carte : {} introuvable ou bloqué ({e}).",
+            self.node.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "node".into())))?;
+        let erreurs = Arc::new(Mutex::new(Vec::<String>::new()));
+        if let Some(e) = enfant.stderr.take() {
+            let tampon = erreurs.clone();
+            std::thread::spawn(move || {
+                for l in BufReader::new(e).lines().map_while(Result::ok) {
+                    if let Ok(mut t) = tampon.lock() { if t.len() < 40 && !l.trim().is_empty() { t.push(l.trim().chars().take(300).collect()); } }
+                }
+            });
+        }
         let (Some(entree), Some(sortie)) = (enfant.stdin.take(), enfant.stdout.take()) else {
             let _ = enfant.kill();
             return Err("Impossible de lancer la carte.".into());
@@ -93,7 +104,10 @@ impl ServeurCarte {
             Ok(u) => u,
             Err(RecvTimeoutError::Timeout) | Err(RecvTimeoutError::Disconnected) => {
                 self.arreter();
-                return Err("La carte ne répond pas.".into());
+                std::thread::sleep(Duration::from_millis(200));
+                // Première ligne d'erreur de Node (« Error: Cannot find module … »), sinon la première ligne.
+                let detail = erreurs.lock().ok().and_then(|t| t.iter().find(|l| l.contains("Error")).or(t.first()).cloned()).unwrap_or_default();
+                return Err(if detail.is_empty() { "La carte ne répond pas.".into() } else { format!("La carte ne répond pas. Détail : {detail}") });
             }
         };
         if !adresse_valide(&url) {

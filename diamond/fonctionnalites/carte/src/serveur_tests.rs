@@ -104,9 +104,11 @@ fn erreurs_de_demarrage() {
     s.delai = Duration::from_millis(800);
     assert_eq!(s.demarrer(json!({})).unwrap_err(), "La carte ne répond pas.");
     let s = ServeurCarte::new(tch_map.join("absent"), relais(), node(), donnees.clone());
-    assert_eq!(s.demarrer(json!({})).unwrap_err(), "La carte ne répond pas.", "server.js absent : le relais s'arrête aussitôt");
+    let e = s.demarrer(json!({})).unwrap_err();
+    assert!(e.starts_with("La carte ne répond pas."), "server.js absent : le relais s'arrête aussitôt");
+    assert!(e.contains("Cannot find module"), "la raison donnée par Node est remontée : {e}");
     let s = ServeurCarte::new(tch_map, relais(), "/nulle/part/node".into(), donnees);
-    assert_eq!(s.demarrer(json!({})).unwrap_err(), "Impossible de lancer la carte.");
+    assert!(s.demarrer(json!({})).unwrap_err().starts_with("Impossible de lancer la carte : node introuvable"));
 }
 
 /// Le relais seul : même code de sortie que le programme ; entrée fermée → programme arrêté.
