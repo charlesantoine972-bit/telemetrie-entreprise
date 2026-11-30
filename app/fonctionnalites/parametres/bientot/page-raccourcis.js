@@ -1,4 +1,4 @@
-/* Paramètres « Bientôt disponible » : Raccourcis clavier (dossier Appli).
+/* Paramètres « Bientôt disponible » : Raccourcis clavier (dossier Appli).
    Données seulement : la page est construite par bientot.js (appelé depuis app/demarrage.js). */
 const PB_PAGE_RACCOURCIS = {
   id: 'raccourcis', dossier: 'appli', apres: 'notifs',

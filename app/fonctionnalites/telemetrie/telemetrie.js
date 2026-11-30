@@ -13,6 +13,8 @@ function autoOpenTelemetry(connected){
   if (state.view && state.view.startsWith('at-')) return;
   showLauncher(false);
   go('telemetrie');
+  // Changement de page sans action du joueur : on le dit aux lecteurs d'écran (remplace « Page … » de go())
+  announce('Jeu détecté : la page Télémétrie s\'est ouverte toute seule. Ce réglage se change dans Paramètres.');
 }
 const DAYS = ['Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.','Dim.'];
 const pct1 = v => (v * 100).toFixed(v < 0.1 ? 1 : 0).replace('.', ',') + ' %';
@@ -77,7 +79,7 @@ function renderTruckTrip(m){
 }
 let stopsSig = '';
 function renderBus(sn){
-  // Service car : uniquement ce que le jeu envoie (configuration « bus_job »)
+  // Service car : uniquement ce que le jeu envoie (configuration « bus_job »)
   const g = sn.mission && sn.mission.type === 'bus' ? sn.mission : null;
   const j = g && g.tracked ? sn.job : null, c = sn.coach, L = sn.live;
   document.getElementById('bNone').classList.toggle('hidden', !!g);
@@ -207,7 +209,7 @@ function renderLive(sn){
     setText('lSpeed', '–'); document.getElementById('lLimit').style.visibility = 'hidden';
   }
 
-  // Mission camion : uniquement ce que le jeu envoie (configuration « job » du SDK)
+  // Mission camion : uniquement ce que le jeu envoie (configuration « job » du SDK)
   const m = sn.mission && sn.mission.type === 'truck' ? sn.mission : null;
   const tj = m && m.tracked ? sn.job : null; // compteurs de l’appli, seulement pour cette même mission
   document.getElementById('jNone').classList.toggle('hidden', !!m);

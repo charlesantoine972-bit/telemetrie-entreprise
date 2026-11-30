@@ -21,6 +21,8 @@
   .switch input:checked + span{background:var(--accent);border-color:var(--accent)}
   .switch input:checked + span::after{left:auto;right:2px;background:var(--on-accent)}
   .switch input:focus-visible + span{outline:3px solid var(--accent);outline-offset:2px}
+  /* Interrupteur allumé (déjà orange) : l'anneau de focus prend la couleur du texte pour rester visible */
+  .switch input:checked:focus-visible + span{outline-color:var(--text)}
   .switch input:disabled + span{opacity:.45;cursor:not-allowed}
   .sideconn{display:flex;align-items:center;gap:8px;font-size:var(--fs-meta);color:var(--soft);padding:0 10px 12px}
   .sideconn .d{width:8px;height:8px;border-radius:50%;background:var(--muted)}

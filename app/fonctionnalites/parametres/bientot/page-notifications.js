@@ -1,4 +1,4 @@
-/* Paramètres « Bientôt disponible » : Notifications (dossier Appli).
+/* Paramètres « Bientôt disponible » : Notifications (dossier Appli).
    Données seulement : la page est construite par bientot.js (appelé depuis app/demarrage.js). */
 const PB_PAGE_NOTIFICATIONS = {
   id: 'notifs', dossier: 'appli', apres: 'acces',

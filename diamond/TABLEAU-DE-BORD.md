@@ -16,7 +16,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 |---|---|---|
 | 1 | Tableau de bord, notes regroupées | fait |
 | 2 | Corrections du test (Q) | fait (Q14 vérifié au lot 9, N1 passe au lot 4) |
-| 3 | Accessibilité (A) | à faire |
+| 3 | Accessibilité (A) + libellés français (N2) | fait |
 | 4 | Paramètres réunis, composants communs, accroches Diamond (U, N, T) | à faire |
 | 5 | Édition de sauvegarde avec blocages (F1) | à faire |
 | 6 | Modes de jeu + Mode réaliste (F2 à F4) | à faire |
@@ -55,7 +55,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 ## Navigation et textes
 
 - [ ] **N1** · Haute — Paramètres : une seule entrée « Paramètres », deux groupes (Appli, Jeu ETS2 / ATS), même nom partout (fini Options / Settings / Paramètres ETS2).
-- [ ] **N2** · Moyenne — Libellés de la barre globale en français : Jeux, Actus, Marketplace, Carte, Paramètres, Aide.
+- [x] **N2** · Moyenne — Libellés de la barre globale en français : Jeux, Actus, Marketplace, Carte, Paramètres, Aide. (lot 3)
 - [ ] **N3** · Moyenne — Glossaire (`REFERENTIEL-UI.md`) : un seul libellé par donnée (« Distance restante (GPS) », « Temps restant », « car »).
 - [ ] **N4** · Moyenne — Marketplace : « Bientôt » visible alors que « Pages en préparation » est désactivé ; description de cette option à mettre à jour ; « Changer d'espace » parle encore de « Carrière ».
 - [ ] **N5** · Décision de Charles — Télémétrie reste dans Entreprise, renommée « Suivi de flotte ».
@@ -73,12 +73,12 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 
 ## Accessibilité (WCAG 2.2 AA)
 
-- [ ] **A1** · Haute — Contrastes réels : texte indicatif (2,12:1), km chargés de l'Accueil (4,15:1), cartes d'outils désactivées (~3,4:1), bordures du launcher ; étendre `tools/contrastes.mjs` à ces cas.
+- [x] **A1** · Haute — Contrastes réels : texte indicatif (2,12:1), km chargés de l'Accueil (4,15:1), cartes d'outils désactivées (~3,4:1), bordures du launcher ; étendre `tools/contrastes.mjs` à ces cas. (lot 3 : `tests/pages.test.js` mesure chaque texte visible, textes indicatifs compris ; launcher : contours `--ctl`, texte sur orange lisible en sombre)
 - [x] **A2** · Haute — Fenêtre de confirmation complète (= Q8). (lot 2)
-- [ ] **A3** · Moyenne — Modes vision : forme en plus de la couleur (✓ réel, drapeau course, hachures à vide, ⚠ alertes), palette rouge-vert recalculée (ΔE ≥ 40).
-- [ ] **A4** · Moyenne — Libellés anglais dans une page `lang="fr"` (= N2).
-- [ ] **A5** · Moyenne — Ouverture automatique de la Télémétrie annoncée dans `#srLive`.
-- [ ] **A6** · Basse — Infobulles qui restent affichées, anneau de focus des interrupteurs, cible HUD du menu à 24 px, espaces insécables avant « » ».
+- [x] **A3** · Moyenne — Modes vision : forme en plus de la couleur (✓ réel, drapeau course, hachures à vide, ⚠ alertes), palette rouge-vert recalculée (ΔE ≥ 40). (lot 3 : `tools/vision.mjs`, ΔE ≥ 40 en vision simulée ; ✓ Réel, ⚑ Course, hachures « à vide »)
+- [x] **A4** · Moyenne — Libellés anglais dans une page `lang="fr"` (= N2). (lot 3, avec N2)
+- [x] **A5** · Moyenne — Ouverture automatique de la Télémétrie annoncée dans `#srLive`. (lot 3)
+- [x] **A6** · Basse — Infobulles qui restent affichées, anneau de focus des interrupteurs, cible HUD du menu à 24 px, espaces insécables avant « » ». (lot 3 : bulle du menu réduit au survol et au clavier, Échap la ferme ; anneau visible sur interrupteur allumé ; cibles ≥ 24 px vérifiées par le test ; espaces insécables dans « »)
 
 ## Fonctionnalités Diamond 1.0
 
@@ -91,7 +91,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 
 ## Technique Diamond
 
-- [ ] **T1** — Test de parcours automatique (clics dans les pages) dans `npm test`.
+- [ ] **T1** — Test de parcours automatique (clics dans les pages) dans `npm test`. Lot 3 : `tests/pages.test.js` ouvre déjà chaque page (erreurs JS, contrastes, cibles) ; reste les clics.
 - [ ] **T2** — Message clair quand la carte du jeu ne peut pas s'afficher (= Q9), vérifié sous Windows.
 - [ ] **T3** — Côtes de la carte vérifiées sur un vrai jeu (captures de Charles).
 - [ ] **T4** — `http.rs` en double (steam, accès) → une seule crate.

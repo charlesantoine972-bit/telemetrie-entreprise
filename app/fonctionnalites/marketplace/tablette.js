@@ -1,4 +1,4 @@
-/* Marketplace : aperçu animé du module « Tablette in-game » (section v-tablette, recopiée dans la fiche du module).
+/* Marketplace : aperçu animé du module « Tablette in-game » (section v-tablette, recopiée dans la fiche du module).
    Déplacé depuis fonctionnalites/hub/hub.js lors du retrait des anciennes pages VTC (bêta 5, étape A). */
 
 /* ---------- tablette ---------- */

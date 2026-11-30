@@ -1,4 +1,4 @@
-/* Paramètres « Bientôt disponible » : Données & confidentialité (dossier Données).
+/* Paramètres « Bientôt disponible » : Données & confidentialité (dossier Données).
    Données seulement : la page est construite par bientot.js (appelé depuis app/demarrage.js). */
 const PB_PAGE_DONNEES = {
   id: 'donnees', dossier: 'donnees', apres: 'integrations',

@@ -89,8 +89,11 @@ const PAIRES = [
   ['--ctl', ['--bg', '--nav', '--panel', '--hover'], 'ui'],      // contours de contrôles
   ['--loaded', ['--bg', '--panel', '--map'], 'ui'],              // données (carte, graphiques)
   ['--empty', ['--bg', '--panel', '--map'], 'ui'],
+  ['--loaded', ['--bg', '--panel'], 'texte'],         // « km chargés », « CHARGÉ », état en service
+  ['--empty', ['--bg', '--panel'], 'texte'],          // « km à vide »
+  ['--race', ['--bg', '--panel'], 'texte'],                      // téléchargement interrompu, alertes
 ];
-const VISION = new Set(['--ok', '--warn', '--danger', '--loaded', '--empty']);
+const VISION = new Set(['--ok', '--warn', '--danger', '--loaded', '--empty', '--race']);
 const SEUIL = { texte: 4.5, ui: 3 };
 
 const lignes = [];

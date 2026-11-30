@@ -1,5 +1,7 @@
 /* Boutons, champs, pastilles, vitesse, tableaux
    (déplacé tel quel depuis app/index.html ; l'ordre de chargement des feuilles compte : voir app/LISEZ-MOI.md) */
+  /* Texte indicatif des champs : lisible (WCAG 4,5:1), le gris du navigateur ne l'est pas */
+  ::placeholder{color:var(--muted);opacity:1}
   .chip{display:inline-flex;align-items:center;gap:8px;font-size:var(--fs-second);font-weight:var(--fw-demi);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);vertical-align:middle;margin-left:10px}
   .chip .d{width:9px;height:9px;border-radius:50%}
   .speed{font-size:var(--fs-chiffre);font-weight:var(--fw-gras);line-height:1;letter-spacing:-.02em}

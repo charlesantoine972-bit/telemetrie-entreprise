@@ -207,6 +207,12 @@ test('refonte (bêta 5) : contrastes WCAG des tokens en sombre, clair et contras
   assert.equal(r.status, 0, r.stdout + r.stderr);
 });
 
+test('Diamond 1.0 (A3) : modes Vision, couleurs à distinguer écartées d\'au moins ΔE 40 en vision simulée (tools/vision.mjs)', () => {
+  const { spawnSync } = require('node:child_process');
+  const r = spawnSync(process.execPath, [path.join(__dirname, 'vision.mjs')], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
 test('refonte (bêta 5) : tokens et police branchés, aucune couleur / taille / graisse en dur dans commun/, police locale', () => {
   const root = path.resolve(__dirname, '..');
   const lire = f => fs.readFileSync(path.join(root, f), 'utf8');

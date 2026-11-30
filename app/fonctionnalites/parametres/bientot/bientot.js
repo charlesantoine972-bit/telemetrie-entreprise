@@ -1,15 +1,15 @@
-/* Paramètres « Bientôt disponible » (tâche 5 de la bêta 5).
+/* Paramètres « Bientôt disponible » (tâche 5 de la bêta 5).
    Pages et groupes de réglages PRÉVUS : on voit les vrais contrôles (interrupteurs, listes, champs, curseurs),
-   mais ils sont tous désactivés et ne font rien. Chaque page porte la mention « Bientôt disponible ».
+   mais ils sont tous désactivés et ne font rien. Chaque page porte la mention « Bientôt disponible ».
    - Les données de chaque page sont dans page-*.js (un fichier par page).
    - construirePagesBientot() fabrique les pages au démarrage (appelée depuis app/demarrage.js, AVANT que
      le menu des paramètres soit recopié dans la barre de gauche).
    - Tout est fabriqué avec createElement / textContent : aucun innerHTML, rien à échapper.
-   - Les pages sont marquées « is-soon » : elles suivent l'interrupteur Interface → Éléments visibles →
+   - Les pages sont marquées « is-soon » : elles suivent l'interrupteur Interface → Éléments visibles →
      Pages en préparation, comme les autres pages pas encore prêtes.
    - Aucune fonction du pont window.tel n'est appelée ici. */
 
-// Pages entières (dans cet ordre : chacune se place après la page « apres »)
+// Pages entières (dans cet ordre : chacune se place après la page « apres »)
 const PB_PAGES = () => [PB_PAGE_NOTIFICATIONS, PB_PAGE_DONNEES, PB_PAGE_GESTION, PB_PAGE_RACCOURCIS, PB_PAGE_LANGUE, PB_PAGE_AUDIO, PB_PAGE_AVANCE];
 // Groupes ajoutés à des pages qui existent déjà
 const PB_AJOUTS = () => [PB_AJOUT_COMPTE, PB_AJOUT_MISES_A_JOUR];
@@ -31,7 +31,7 @@ function pbIcone(chemins, taille){
   for (const d of chemins) { const p = document.createElementNS(PB_SVG, 'path'); p.setAttribute('d', d); s.append(p); }
   return s;
 }
-// Un contrôle visible mais désactivé (sauf « actif: true », réservé à ce qui ne touche qu'à l'affichage)
+// Un contrôle visible mais désactivé (sauf « actif: true », réservé à ce qui ne touche qu'à l'affichage)
 function pbControle(c, libelle){
   const off = !c.actif;
   switch (c.type) {

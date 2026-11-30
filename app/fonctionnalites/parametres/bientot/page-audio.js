@@ -1,4 +1,4 @@
-/* Paramètres « Bientôt disponible » : Audio (dossier Appli).
+/* Paramètres « Bientôt disponible » : Audio (dossier Appli).
    Données seulement : la page est construite par bientot.js (appelé depuis app/demarrage.js). */
 const PB_PAGE_AUDIO = {
   id: 'audio', dossier: 'appli', apres: 'langue',

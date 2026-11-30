@@ -1,6 +1,6 @@
 /* Espace Entreprise : Vue d'ensemble, Flotte & chauffeurs, Garages, Finances (REFONTE-INTERFACE.md § 4).
    Données : la sauvegarde du profil choisi, lue en LECTURE SEULE par la fonction déjà existante
-   window.tel.atelier.summary (la même que Truck & Coach Tools, voir CONTRAT-NOYAU.md) ; « Ce mois-ci »
+   window.tel.atelier.summary (la même que Truck & Coach Tools, voir CONTRAT-NOYAU.md) ; « Ce mois-ci »
    vient de la Feuille de route (journal local). Aucune valeur inventée : un champ absent n'est pas affiché.
    La sélection du profil est partagée avec Truck & Coach Tools (atSel, fonctionnalites/outils/outils.js). */
 

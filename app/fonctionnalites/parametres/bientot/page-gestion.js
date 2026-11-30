@@ -1,4 +1,4 @@
-/* Paramètres « Bientôt disponible » : Gestion (dossier Données).
+/* Paramètres « Bientôt disponible » : Gestion (dossier Données).
    Données seulement : la page est construite par bientot.js (appelé depuis app/demarrage.js). */
 const PB_PAGE_GESTION = {
   id: 'gestion', dossier: 'donnees', apres: 'donnees',

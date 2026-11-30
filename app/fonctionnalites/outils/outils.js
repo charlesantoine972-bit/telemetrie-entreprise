@@ -76,7 +76,7 @@ function renderAtPage(view){
   sel.querySelector('#atSlot').onchange = (e) => { atSel.slot = e.target.value; atSel.summary = null; renderAtPage(state.view); };
   sel.querySelector('#atLoad').onclick = atLoadSummary;
   const S = atSel.summary;
-  if (!S) { body.innerHTML = `<div class="empty">${atSel.msg ? escM(atSel.msg) : (atSel.slots.length ? 'Choisis la sauvegarde à modifier, puis clique sur « Charger ».' : 'Aucune sauvegarde dans ce profil.')}</div>`; return; }
+  if (!S) { body.innerHTML = `<div class="empty">${atSel.msg ? escM(atSel.msg) : (atSel.slots.length ? 'Choisis la sauvegarde à modifier, puis clique sur « Charger ».' : 'Aucune sauvegarde dans ce profil.')}</div>`; return; }
   const apply = '<div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="atApply" style="height:46px;padding:0 22px">Appliquer à la sauvegarde</button><span class="muted" id="atApplyMsg" style="font-size:13px">' + escM(atSel.msg || '') + '</span></div>';
   let html = '';
   if (view === 'at-profil') {
@@ -137,7 +137,7 @@ async function atApply(view){
   if (chk('eRepair')) { e.repairAll = true; list.push('Réparation complète'); }
   if (!list.length) { atSel.msg = 'Aucun changement à appliquer.'; renderAtPage(view); return; }
   const slotLabel = (atSel.slots.find(x => x.slot === atSel.slot) || {}).label || atSel.slot;
-  const ok = await ask('Modifier la sauvegarde ?', `<b>${escM(slotLabel)}</b> du profil <b>${escM((atSel.profiles.find(x => x.id === atSel.profileId) || {}).name || '')}</b> :<ul style="margin:8px 0;padding-left:20px">${list.map(x => '<li>' + escM(x) + '</li>').join('')}</ul>Le jeu doit être fermé. Une copie de secours complète du profil est faite juste avant (restaurable dans « Sauvegardes »).`, 'Appliquer');
+  const ok = await ask('Modifier la sauvegarde ?', `<b>${escM(slotLabel)}</b> du profil <b>${escM((atSel.profiles.find(x => x.id === atSel.profileId) || {}).name || '')}</b> :<ul style="margin:8px 0;padding-left:20px">${list.map(x => '<li>' + escM(x) + '</li>').join('')}</ul>Le jeu doit être fermé. Une copie de secours complète du profil est faite juste avant (restaurable dans « Sauvegardes »).`, 'Appliquer');
   if (!ok) return;
   atSel.msg = 'Modification en cours…'; renderAtPage(view);
   const r = await window.tel.atelier.apply(atSel.profileId, atSel.slot, e);
@@ -181,7 +181,7 @@ function gaugeHtml(label, v, kind){
 }
 function vheroHtml(kind, v){
   const isT = kind !== 'trailer', ico = kind === 'bus' ? 'bus' : isT ? 'truck' : 'trailer', LB = kind === 'bus' ? 'TON CAR' : isT ? 'TON CAMION' : 'REMORQUE ATTELÉE';
-  if (!v) return `<div class="vhero panel"><div class="vh-art">${tIcon(ico, 54)}</div><div class="vh-main"><div class="lbl" style="color:var(--accent)">${LB}</div><h2 style="margin:4px 0">${kind === 'bus' ? 'Tu ne conduis pas un de tes cars' : isT ? 'Aucun camion attribué' : 'Aucune remorque attelée'}</h2><div class="muted" style="font-size:13px">${kind === 'bus' ? 'Les outils « Mon car » agissent sur le car que tu conduis. « Tous mes cars » marche toujours.' : isT ? 'Attribue-toi un camion en jeu, ou choisis-en un avec « Changer de camion ».' : 'Prends une mission ou attelle une de tes remorques pour utiliser ces outils.'}</div></div></div>`;
+  if (!v) return `<div class="vhero panel"><div class="vh-art">${tIcon(ico, 54)}</div><div class="vh-main"><div class="lbl" style="color:var(--accent)">${LB}</div><h2 style="margin:4px 0">${kind === 'bus' ? 'Tu ne conduis pas un de tes cars' : isT ? 'Aucun camion attribué' : 'Aucune remorque attelée'}</h2><div class="muted" style="font-size:13px">${kind === 'bus' ? 'Les outils « Mon car » agissent sur le car que tu conduis. « Tous mes cars » marche toujours.' : isT ? 'Attribue-toi un camion en jeu, ou choisis-en un avec « Changer de camion ».' : 'Prends une mission ou attelle une de tes remorques pour utiliser ces outils.'}</div></div></div>`;
   const meta = isT ? `Garage : ${escM(cityName(v.garage))}` : `${v.parts > 1 ? v.parts + ' remorques (attelage multiple)' : 'Remorque simple'}${v.owned ? ' · à toi' : ' · remorque de mission'}`;
   const gauges = isT
     ? gaugeHtml('Carburant', v.fuel, 'fuel') + gaugeHtml('Usure max.', v.wear, 'wear') + `<div class="tgauge"><span class="muted">Compteur</span><b>${nf(v.odometer)} km</b></div>`
@@ -199,7 +199,7 @@ function toolCard(t, S){
 const radio = (name, opts, cur) => `<div class="tradio" role="radiogroup">${opts.map(([v, l, d]) => `<label><input type="radio" name="${name}" value="${v}" ${v === cur ? 'checked' : ''}><span><b>${l}</b>${d ? `<small>${d}</small>` : ''}</span></label>`).join('')}</div>`;
 const rval = name => { const el = document.querySelector(`#modalBody input[name="${name}"]:checked`); return el ? el.value : null; };
 const mv = id => { const el = document.querySelector('#modalBody #' + id); return el ? (el.type === 'checkbox' ? el.checked : el.value) : null; };
-const BACKUP_NOTE = '<p class="muted" style="margin:10px 0 0;font-size:12px">Le jeu doit être fermé. Une copie de secours du profil est faite juste avant (restaurable dans « Sauvegardes »).</p>';
+const BACKUP_NOTE = '<p class="muted" style="margin:10px 0 0;font-size:12px">Le jeu doit être fermé. Une copie de secours du profil est faite juste avant (restaurable dans « Sauvegardes »).</p>';
 const TOOLS = {
   /* ----- Camions ----- */
   truckRepair: { page: 'at-camion', icon: 'wrench', title: 'Réparer', desc: 'Remet à neuf moteur, boîte, cabine, châssis et roues.',
@@ -374,7 +374,7 @@ function fleetTable(kind, S){
 }
 const msgRow = () => atSel.msg ? `<div class="tmsg" role="status">${escM(atSel.msg)}</div>` : '';
 
-// Petits boutons des fenêtres d'outils (préréglages, « Tout au maximum », jauge de carburant) : un seul gestionnaire
+// Petits boutons des fenêtres d'outils (préréglages, « Tout au maximum », jauge de carburant) : un seul gestionnaire
 // pour toute la page, pas de code dans le HTML (bloqué par la politique de sécurité de Diamond, et plus sûr partout).
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-set], [data-add], [data-min], [data-act="ck-max"]');

@@ -1,11 +1,11 @@
-/* Écran de lancement : choix du jeu (ETS2 / ATS) et encart « Nouveautés ».
+/* Écran de lancement : choix du jeu (ETS2 / ATS) et encart « Nouveautés ».
    Fonctions et déclarations déplacées telles quelles depuis app/index.html.
    Le branchement au démarrage (boutons, état initial, premiers affichages) est dans app/demarrage.js. */
 
 function showLauncher(on, force){
   // Revenir au menu principal referme tout ; une modification de sauvegarde pas appliquée est signalée avant.
   if (on && !force && typeof atDirty !== 'undefined' && atDirty && document.getElementById('launcher').classList.contains('hidden')) {
-    ask('Quitter sans appliquer ?', 'Tu as modifié des valeurs dans Truck &amp; Coach Tools sans cliquer sur « Appliquer à la sauvegarde ». Si tu reviens au menu principal, ces changements sont perdus. Ta sauvegarde n’a pas été modifiée.', 'Quitter sans appliquer')
+    ask('Quitter sans appliquer ?', 'Tu as modifié des valeurs dans Truck &amp; Coach Tools sans cliquer sur « Appliquer à la sauvegarde ». Si tu reviens au menu principal, ces changements sont perdus. Ta sauvegarde n’a pas été modifiée.', 'Quitter sans appliquer')
       .then(ok => { if (ok) showLauncher(true, true); });
     return;
   }
@@ -43,7 +43,7 @@ function refreshGames(){
     }
   });
 }
-// Encart « Nouveautés » sur l'écran d'accueil : une seule fois après chaque mise à jour
+// Encart « Nouveautés » sur l'écran d'accueil : une seule fois après chaque mise à jour
 function renderNews(current){
   const list = (APP_BETA ? window.NOTES_BETA : window.NOTES_VERSION) || [], n = list.find(x => x.version === current) || (!current && list[0]);
   const box = document.getElementById('lNews');

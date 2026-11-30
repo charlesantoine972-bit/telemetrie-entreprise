@@ -2,7 +2,7 @@
 // des tableaux de bord SimHub et de l'overlay Trucky.
 // Ligne 1 : mission, trajet, heure du jeu, rapport, vitesse, limitation, régulateur, mode réel / course.
 // Ligne 2 : boîtes activables (Route, Livraison, Marchandise, Carburant, Pause, Véhicule).
-// Toutes les valeurs viennent du jeu en direct (d.mission = configuration « job » du SDK, d.live = canaux).
+// Toutes les valeurs viennent du jeu en direct (d.mission = configuration « job » du SDK, d.live = canaux).
 // Une information que le jeu ne fournit pas est masquée : rien n'est inventé.
 const TRUCK_HUD_BOXES = [
   ['route', 'Route', 'Distance GPS restante et temps de trajet'],
@@ -95,7 +95,7 @@ function hudTruck(root, d) {
   const tj = preview ? (d.job || { mode: 'réel', overPct: 0 }) : (m && m.tracked ? d.job : null);
   const modeEl = q('mode');
   modeEl.className = 'truck-mode' + (tj && tj.mode === 'course' ? ' race' : '');
-  set('mode', tj ? (tj.mode === 'course' ? 'COURSE · ' + n(tj.overPct, 0) + ' %' : 'RÉEL') : '');
+  set('mode', tj ? (tj.mode === 'course' ? '⚑ COURSE · ' + n(tj.overPct, 0) + ' %' : '✓ RÉEL') : '');
   show('mode', boxes.mode && !!tj);
 
   // Ligne 2 : boîtes

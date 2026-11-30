@@ -1,5 +1,5 @@
-/* Dépenses des missions : calculs communs à l'onglet « Dépenses » de la Feuille de route et au bloc
-   « Missions terminées » des Finances (espace Entreprise).
+/* Dépenses des missions : calculs communs à l'onglet « Dépenses » de la Feuille de route et au bloc
+   « Missions terminées » des Finances (espace Entreprise).
    Données : window.tel.journal() (lecture seule). Seuls les montants envoyés par le jeu sont comptés
    (péages, ferries, trains, amendes, pénalités d'annulation : voir docs/DONNEES-DU-JEU.md).
    Le jeu ne transmet ni le prix du carburant ni le coût des réparations : rien n'est estimé.
@@ -81,7 +81,7 @@ function depLignes(jobs, filtre, maintenant){
   return lignes.sort((a, b) => b.at - a.at);
 }
 
-/* ---------- Onglet « Dépenses » de la Feuille de route ---------- */
+/* ---------- Onglet « Dépenses » de la Feuille de route ---------- */
 function frRenderDepenses(){
   const box = document.getElementById('frDep'); if (!box) return;
   const J = frJournalCache;

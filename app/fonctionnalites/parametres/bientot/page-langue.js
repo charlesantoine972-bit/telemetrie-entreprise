@@ -1,4 +1,4 @@
-/* Paramètres « Bientôt disponible » : Langue & région (dossier Appli).
+/* Paramètres « Bientôt disponible » : Langue & région (dossier Appli).
    Données seulement : la page est construite par bientot.js (appelé depuis app/demarrage.js). */
 const PB_PAGE_LANGUE = {
   id: 'langue', dossier: 'appli', apres: 'raccourcis',

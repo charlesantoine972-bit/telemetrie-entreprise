@@ -7,7 +7,8 @@
   .rail-logo .logo{width:44px;height:44px;border-radius:12px;font-size:var(--fs-second)}
   .rail-logo:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
   .rail-tabs{flex:1;display:flex;flex-direction:column;justify-content:center;gap:6px;width:100%;padding:0 8px;box-sizing:border-box}
-  .railbtn{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;border-radius:14px;color:var(--soft);font-size:var(--fs-meta);font-weight:var(--fw-demi);text-align:center;box-sizing:border-box;padding:6px 2px}
+  .railbtn{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-height:64px;border-radius:14px;color:var(--soft);font-size:var(--fs-meta);font-weight:var(--fw-demi);text-align:center;box-sizing:border-box;padding:6px 0}
+  .railbtn span{letter-spacing:-.015em;white-space:nowrap}
   .railbtn:hover{background:var(--hover);color:var(--text)}
   .railbtn:focus-visible{outline:3px solid var(--accent);outline-offset:-1px}
   .railbtn.on{background:var(--accent-soft);color:var(--accent-strong);font-weight:var(--fw-gras)}

@@ -12,4 +12,6 @@
   .tab.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   .bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--line)}
   .bar .l{background:var(--loaded)} .bar .e{background:var(--empty);flex:1}
+  /* Modes Vision : le « à vide » est hachuré, pour ne pas dépendre de la couleur seule (WCAG 1.4.1) */
+  :root[data-vision] .bar .e, :root[data-vision] .cvd-vide{background-image:repeating-linear-gradient(135deg,transparent 0 3px,color-mix(in srgb,var(--bg) 55%,transparent) 3px 6px)}
   .bar.thin{height:6px}

@@ -1,5 +1,5 @@
 // Notes de version (la plus récente en premier), affichées dans Options → Mises à jour.
-// Règle : une version = au moins un changement visible. Jamais de version « technique » seule.
+// Règle : une version = au moins un changement visible. Jamais de version « technique » seule.
 //
 // Rubriques (type de chaque note), affichées dans cet ordre :
 //   'nouveau'  : Nouveautés     — ce qui n'existait pas avant
@@ -11,9 +11,9 @@
 // (package.json). Le numéro affiché est calculé ici :
 //   0.12.0 → 0.12.5 = 0.12.0 ; 0.12.6 → 0.12.9 = 0.12.0.1 ; 0.12.10 → 0.12.15 = 0.12.0.2 ;
 //   0.13.0 → 0.13.27 = 0.12.0.3 ; 0.13.28 → 0.13.35 = 0.12.0.4 ; ensuite 0.13.36 = 0.12.0.5, 0.13.37 = 0.12.0.6…
-// Renumérotation officielle (bêta 5, modèle Apple) : la 0.13.35 publiée sous « 0.12.0.5 » rejoint la 0.12.0.4
-// (une seule note « 0.12.0.4 ») ; la version officielle qui terminera la bêta 0.12.0.5 sera la 0.13.36.
-// Bêta : « 0.13.(n)-beta.k » est l'essai de la future version 0.13.(n) → affichée « <version> bêta k ».
+// Renumérotation officielle (bêta 5, modèle Apple) : la 0.13.35 publiée sous « 0.12.0.5 » rejoint la 0.12.0.4
+// (une seule note « 0.12.0.4 ») ; la version officielle qui terminera la bêta 0.12.0.5 sera la 0.13.36.
+// Bêta : « 0.13.(n)-beta.k » est l'essai de la future version 0.13.(n) → affichée « <version> bêta k ».
 // Bêtas de la nouvelle interface regroupées en 4 : les essais techniques 0.13.35-beta.1 à 0.13.36-beta.9
 // deviennent 0.12.0.5 bêta 1 (essais 1-2), bêta 2 (3-4), bêta 3 (5) et bêta 4 (6-10) ; ensuite beta.11 = bêta 5…
 window.versionAffichee = function (v) {
@@ -77,10 +77,10 @@ window.NOTES_VERSION = [
     ['ameliore', 'Truck & Coach Tools : une illustration par outil et une barre flottante commune pour choisir le profil et la sauvegarde.'],
     ['ameliore', 'Plugin du jeu 1.4.0 (SDK 1.16) : pause obligatoire, données de service car, usure du véhicule et de la remorque, accélération et consommation. Ferme le jeu avant d’ouvrir l’appli pour qu’elle l’installe.'],
     ['change', 'Truck Tools et Coach Tools s’appellent maintenant Truck & Coach Tools.'],
-    ['change', '« Bandeau / HUD » s’appelle maintenant « HUD ». « Données car reçues du jeu » est dans Options → Informations générales d’utilisation.'],
+    ['change', '« Bandeau / HUD » s’appelle maintenant « HUD ». « Données car reçues du jeu » est dans Options → Informations générales d’utilisation.'],
     ['corrige', 'Un ancien service car resté en mémoire dans le jeu ne remplace plus ta livraison camion, et un camion n’est plus pris pour un car.'],
-    ['corrige', 'Les km d’un service car comptent comme « chargés ». Charger une sauvegarde ou se téléporter ne compte plus un faux plein.'],
-    ['corrige', 'Bandeau camion « Grand » plus coupé sur les côtés, messages Steam et Discord en français, pause obligatoire due tout de suite affichée « maintenant ».'],
+    ['corrige', 'Les km d’un service car comptent comme « chargés ». Charger une sauvegarde ou se téléporter ne compte plus un faux plein.'],
+    ['corrige', 'Bandeau camion « Grand » plus coupé sur les côtés, messages Steam et Discord en français, pause obligatoire due tout de suite affichée « maintenant ».'],
   ]},
   { version: '0.12.0.2', date: '2026-11-18', titre: 'Détection camion / car et Feuille de route', notes: [
     ['nouveau', 'Entreprise → Feuille de route : départ, arrivée, carburant ajouté ou consommé, péages, amendes et ferries pour chaque trajet, et vraies destinations des services car.'],
@@ -89,11 +89,11 @@ window.NOTES_VERSION = [
     ['change', 'Styles du HUD simplifiés : Bandeau et Navigation. Le HUD car ne garde que la taille et l’opacité.'],
   ]},
   { version: '0.12.0.1', date: '2026-11-17', titre: 'HUD car, cartes DLC et mise à jour automatique', notes: [
-    ['nouveau', 'HUD car : bandeau à deux lignes avec pastille de ligne, heure du jeu, vitesse, limitation, GPS et temps jusqu’au prochain arrêt, compteur, carburant, autonomie et pause obligatoire. Ce que le jeu n’envoie pas est affiché « — ».'],
+    ['nouveau', 'HUD car : bandeau à deux lignes avec pastille de ligne, heure du jeu, vitesse, limitation, GPS et temps jusqu’au prochain arrêt, compteur, carburant, autonomie et pause obligatoire. Ce que le jeu n’envoie pas est affiché « — ».'],
     ['nouveau', 'Carte : import des tuiles générées avec TsMap pour les cartes DLC d’ETS2 et d’ATS.'],
     ['ameliore', 'Le HUD reconnaît les missions camion et car et adapte ce qu’il affiche.'],
     ['ameliore', 'Après l’installation d’une mise à jour, l’appli redémarre toute seule.'],
-    ['change', 'Options : « Plugin du jeu » et « Profil chauffeur » regroupés dans une section repliable.'],
+    ['change', 'Options : « Plugin du jeu » et « Profil chauffeur » regroupés dans une section repliable.'],
   ]},
   { version: '0.12.0', date: '2026-11-17', titre: 'Truck & Coach Tools, nouvelle couleur et intégrations', notes: [
     ['nouveau', 'Truck Tools : analyse des sauvegardes d’un profil, copie d’un profil pour faire des tests, bilan du profil (banque, prêts, flotte, usure) avec les problèmes à corriger.'],
@@ -110,9 +110,9 @@ window.NOTES_VERSION = [
   { version: '0.11.0', date: '2026-11-17', titre: 'Apparence et accessibilité', notes: [
     ['nouveau', 'Choix du thème : De base, Sombre, Clair ou Comme Windows.'],
     ['nouveau', 'Lecture plus confortable : couleurs adaptées au daltonisme, taille du texte réglable, contraste renforcé.'],
-    ['nouveau', 'Toute l’appli utilisable au clavier et avec un lecteur d’écran : focus visible partout, lien « Aller au contenu », fenêtres fermables avec Échap.'],
+    ['nouveau', 'Toute l’appli utilisable au clavier et avec un lecteur d’écran : focus visible partout, lien « Aller au contenu », fenêtres fermables avec Échap.'],
     ['ameliore', 'Appli conforme aux règles d’accessibilité WCAG 2.1 AA dans tous les thèmes : une seule couleur pour les actions, bordures plus visibles, texte jamais sous 12 px.'],
-    ['ameliore', 'Les réglages de Windows sont respectés : mode Contraste élevé et « réduire les animations ».'],
+    ['ameliore', 'Les réglages de Windows sont respectés : mode Contraste élevé et « réduire les animations ».'],
   ]},
   { version: '0.10.0', date: '2026-11-17', titre: 'HUD et carte en direct', notes: [
     ['nouveau', 'HUD : un bandeau par-dessus le jeu avec vitesse, limitation, mode réel ou course et distance restante, et plusieurs styles à tester dans l’aperçu.'],
@@ -122,7 +122,7 @@ window.NOTES_VERSION = [
   ]},
   { version: '0.8.0', date: '2026-11-17', titre: 'L’Atelier', notes: [
     ['nouveau', 'Sauvegarde et restauration des profils ETS2 / ATS (outil expérimental, à activer dans Options).'],
-    ['nouveau', 'Modification du profil solo : profil, car, carte, carburant et réparation, avec des boutons « atteindre le niveau » pour le camion et le car.'],
+    ['nouveau', 'Modification du profil solo : profil, car, carte, carburant et réparation, avec des boutons « atteindre le niveau » pour le camion et le car.'],
     ['nouveau', 'Renommer son profil et son entreprise en jeu.'],
     ['nouveau', 'Activation de la console de développement du jeu, avec une copie de secours et des explications claires.'],
   ]},
@@ -152,12 +152,12 @@ window.NOTES_VERSION = [
 // au lieu d'en créer une nouvelle.
 window.NOTES_BETA = [
   { version: '0.12.0.5 bêta 5', date: '2026-11-27', titre: 'Nouvelle interface et espace Entreprise', notes: [
-    ['nouveau', 'Nouveau menu : « En jeu » (Accueil, Carte, HUD) et un espace Entreprise avec Vue d’ensemble, Feuille de route, Flotte & chauffeurs, Garages, Finances et Télémétrie. Ta sauvegarde y est lue sans jamais être modifiée.'],
+    ['nouveau', 'Nouveau menu : « En jeu » (Accueil, Carte, HUD) et un espace Entreprise avec Vue d’ensemble, Feuille de route, Flotte & chauffeurs, Garages, Finances et Télémétrie. Ta sauvegarde y est lue sans jamais être modifiée.'],
     ['nouveau', 'Feuille de route en quatre onglets : tes trajets, un calendrier du mois avec des repères (nouvelle ville, ligne répétée, record, convoi exceptionnel) et des rapports de la semaine et du mois à copier pour Discord.'],
     ['ameliore', 'Télémétrie rangée par blocs (Conduite, Plein, Mission ou Service, Voyageurs, Aujourd’hui) ; l’Accueil résume ta mission en cours, ton dernier trajet et ton entreprise.'],
     ['ameliore', 'Nouveaux thèmes Système (par défaut), Sombre et Clair sur fond neutre, nouvelle police et contrastes vérifiés ; le bord du menu se règle sans saccade.'],
     ['ameliore', 'Moteur de l’appli mis à jour et sécurité renforcée ; nouvelles pages de paramètres en préparation.'],
-    ['change', 'Anciennes pages VTC retirées (Ma VTC, Calendrier, Infos VTC), Ma carrière rejoint la Feuille de route et le thème « De base » est retiré.'],
+    ['change', 'Anciennes pages VTC retirées (Ma VTC, Calendrier, Infos VTC), Ma carrière rejoint la Feuille de route et le thème « De base » est retiré.'],
     ['change', 'Marketplace dans la barre de gauche, en préparation : à afficher avec Paramètres → Interface → Pages en préparation.'],
   ]},
   { version: '0.12.0.5 bêta 4', date: '2026-11-26', titre: 'La vraie carte du jeu et l’analyse des mods', notes: [
@@ -175,9 +175,9 @@ window.NOTES_BETA = [
     ['ameliore', 'Sécurité : aucune permission web (caméra, micro…) n’est accordée, et les suppressions de profils sont mieux vérifiées.'],
   ]},
   { version: '0.12.0.5 bêta 2', date: '2026-11-24', titre: 'Paramètres par jeu, page News et ATS', notes: [
-    ['nouveau', 'Paramètres généraux, et paramètres propres à ETS2 et à ATS, chargés tout seuls quand le jeu est lancé. Bouton « Copier depuis l’autre jeu ».'],
+    ['nouveau', 'Paramètres généraux, et paramètres propres à ETS2 et à ATS, chargés tout seuls quand le jeu est lancé. Bouton « Copier depuis l’autre jeu ».'],
     ['nouveau', 'Page News : les actualités Steam d’ETS2 et d’ATS, et les nouveautés de l’appli.'],
-    ['nouveau', 'ATS : unités américaines (miles, mph, gallons), « Car » devient « Road Trip » et les outils s’appellent Truck & Road Trip Tools.'],
+    ['nouveau', 'ATS : unités américaines (miles, mph, gallons), « Car » devient « Road Trip » et les outils s’appellent Truck & Road Trip Tools.'],
     ['change', 'Chaque jeu a sa carte et ses outils, avec un interrupteur par jeu dans Interface → Éléments visibles.'],
     ['change', 'La Marketplace est cachée en attendant d’être prête.'],
   ]},

@@ -4,7 +4,7 @@
 (() => {
   'use strict';
   function amenager() {
-    // Barre de gauche de l'accueil (Game, News, Market…) : Market toujours visible, plus « en préparation ».
+    // Barre de gauche de l'accueil (Game, News, Market…) : Market toujours visible, plus « en préparation ».
     const rail = document.querySelector('.railbtn[data-rail="market"]');
     if (rail) rail.classList.remove('is-soon');
     const tuile = document.querySelector('#spacePanel [data-side-btn="market"]');

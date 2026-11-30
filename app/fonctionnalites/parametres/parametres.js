@@ -86,7 +86,7 @@ function syncSettingsRail(){
     if (SET_FOLDERS[b.dataset.srail]) b.classList.toggle('hidden', !SET_FOLDERS[b.dataset.srail].some(catVisible));
   });
   if (!inRail) {
-    // Hors du mode « Settings » : on remet ce que ce mode avait changé (lien Paramètres généraux, titre de dossier)
+    // Hors du mode « Settings » : on remet ce que ce mode avait changé (lien Paramètres généraux, titre de dossier)
     const sw = document.getElementById('optSwitchMode'); if (sw) sw.classList.remove('hidden');
     const t = document.getElementById('optFolderTitle'); if (t) t.textContent = '';
     return;
@@ -105,7 +105,7 @@ function openFolder(f){
 }
 function leaveSettings(){ document.getElementById('optBack').click(); }
 const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-// Index de la recherche. Les réglages « Bientôt disponible » (pages en préparation) sont trouvables, avec la mention ;
+// Index de la recherche. Les réglages « Bientôt disponible » (pages en préparation) sont trouvables, avec la mention ;
 // si les pages en préparation sont masquées, le résultat mène à l'interrupteur qui les affiche.
 function optIndex(){
   const out = [], soonCache = !!document.documentElement.dataset.hideSoon;
@@ -124,7 +124,7 @@ function optIndex(){
       const path = cname + (group ? ' › ' + group : '') + (soon ? ' · Bientôt disponible' : '');
       const hay = norm(b.textContent + ' ' + d + ' ' + group + ' ' + cname + (soon ? ' bientot disponible' : ''));
       if (soon && soonCache && r.closest('.is-soon')) {
-        if (soonRow) out.push({ cat: 'affichage', el: soonRow, title: b.textContent.trim(), path: path + ' (active « Pages en préparation » pour la voir)', hay });
+        if (soonRow) out.push({ cat: 'affichage', el: soonRow, title: b.textContent.trim(), path: path + ' (active « Pages en préparation » pour la voir)', hay });
       } else out.push({ cat: id, el: r, title: b.textContent.trim(), path, hay });
     });
   });
@@ -154,7 +154,7 @@ function renderPlugin(list, msg){
       <span style="font-size:20px;color:${g.status==='ok'?'var(--ok)':'var(--race)'}">${g.status==='ok'?'✓':'!'}</span>
       <div class="grow"><b>${g.name}</b><div class="muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${g.bin}</div></div>
       <span class="soft" style="font-size:13px;text-align:right">${g.message}</span></div>`).join('')
-    : '<div class="soft">Aucun jeu trouvé automatiquement. Clique sur « Choisir le dossier du jeu… » et sélectionne le dossier d\'Euro Truck Simulator 2.</div>';
+    : '<div class="soft">Aucun jeu trouvé automatiquement. Clique sur « Choisir le dossier du jeu… » et sélectionne le dossier d\'Euro Truck Simulator 2.</div>';
   const okCount = list.filter(g => g.status === 'ok').length;
   const pc = !HAS_APP ? ['var(--muted)', 'disponible dans l\'appli'] : okCount ? ['var(--ok)', 'installé'] : list.length ? ['var(--race)', 'à vérifier'] : ['var(--race)', 'jeu introuvable'];
   document.getElementById('hPlugin').innerHTML = `<span class="d" style="background:${pc[0]}"></span>Plugin : ${pc[1]}`;
@@ -188,7 +188,7 @@ async function refreshPseudo(){
 function applyBeta() {
   const sw = document.getElementById('betaSwitch'), on = betaOn();
   sw.checked = on; sw.disabled = APP_BETA;
-  if (APP_BETA) setText('betaDesc', 'Tu utilises Truck & Coach Hub Bêta : le programme reste activé. Les notes s’ouvrent sur la bêta, l’onglet « Version officielle » montre celles de l’appli normale.');
+  if (APP_BETA) setText('betaDesc', 'Tu utilises Truck & Coach Hub Bêta : le programme reste activé. Les notes s’ouvrent sur la bêta, l’onglet « Version officielle » montre celles de l’appli normale.');
   document.getElementById('betaDlRow').classList.toggle('hidden', !on || APP_BETA);
   renderNotes(v);
 }

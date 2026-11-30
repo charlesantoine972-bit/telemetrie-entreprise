@@ -42,7 +42,7 @@ function applyAccent(){
 }
 function applyLook(patch, save){
   Object.assign(look, patch || {});
-  if (!['sombre', 'clair', 'systeme'].includes(look.theme)) look.theme = 'systeme'; // thème « De base » retiré (bêta 5)
+  if (!['sombre', 'clair', 'systeme'].includes(look.theme)) look.theme = 'systeme'; // thème « De base » retiré (bêta 5)
   store.set('look', look);
   const de = document.documentElement;
   de.dataset.theme = look.theme === 'systeme' ? (mq && mq.matches ? 'clair' : 'sombre') : look.theme;

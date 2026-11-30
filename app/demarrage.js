@@ -1,7 +1,7 @@
 /* Démarrage de l'interface : tout ce qui s'exécute au chargement, DANS L'ORDRE D'ORIGINE
    (état initial, branchement des boutons, premiers affichages, abonnements aux événements du noyau).
    Ces lignes ont été laissées dans un seul fichier exprès : les sortir dans les dossiers des fonctionnalités
-   changerait leur ordre d'exécution (voir app/LISEZ-MOI.md, « Ce qui reste à découper »).
+   changerait leur ordre d'exécution (voir app/LISEZ-MOI.md, « Ce qui reste à découper »).
    Chaque bloc indique la fonctionnalité dont il fait partie. */
 
 /* ===== Navigation — voir commun/navigation.js ===== */
@@ -115,7 +115,7 @@ window.addEventListener('resize', autoNav);
 /* ===== Paramètres — voir fonctionnalites/parametres/parametres.js ===== */
 /* ---------- Options : catégories ---------- */
 let optCat = store.get('optCat', 'general');
-construirePagesBientot();   // pages « Bientôt disponible » : avant la recopie du menu ci-dessous (fonctionnalites/parametres/bientot/)
+construirePagesBientot();   // pages « Bientôt disponible » : avant la recopie du menu ci-dessous (fonctionnalites/parametres/bientot/)
 document.getElementById('optNav').addEventListener('click', e => { const b = e.target.closest('[data-oc]'); if (b) { openOptCat(b.dataset.oc); document.querySelector('main').scrollTop = 0; } });
 document.getElementById('optNav').addEventListener('keydown', e => {
   if (!['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
@@ -205,7 +205,7 @@ document.getElementById('arSave').onclick = async () => {
   const input = { id: f.dataset.editId || undefined, name: document.getElementById('arName').value, color: document.getElementById('arColor').value, level: Number(document.getElementById('arLevel').value), perms: [...document.querySelectorAll('#arPerms input:checked')].map(i => i.value) };
   const r = await accCall('saveRank', input);
   if (!r.ok) return accMsg('arMsg', r.error, true);
-  accMsg('arMsg', `Rang « ${r.value.name} » enregistré.`);
+  accMsg('arMsg', `Rang « ${r.value.name} » enregistré.`);
   delete f.dataset.editId; f.querySelector('summary').textContent = 'Créer un rang'; document.getElementById('arName').value = '';
   renderAcces();
 };
@@ -311,7 +311,7 @@ document.getElementById('mainContent').addEventListener('scroll', e => e.current
 document.querySelectorAll('[data-atg]').forEach(i => i.onchange = async (e) => {
   const g = i.dataset.atg, want = e.target.checked, name = toolsName(g);
   if (want) {
-    const ok = await ask('Activer ' + name + ' ?', 'Ces outils expérimentaux modifient les <b>profils solo</b> de ' + (g === 'ats' ? 'American Truck Simulator' : 'Euro Truck Simulator 2') + '.<ul style="margin:10px 0 0;padding-left:20px"><li>Le jeu doit être fermé pendant une modification.</li><li>Une copie de secours est faite avant chaque changement, avec un bouton « Restaurer ».</li><li>Les profils multijoueur ne sont jamais modifiés.</li></ul>', 'Activer');
+    const ok = await ask('Activer ' + name + ' ?', 'Ces outils expérimentaux modifient les <b>profils solo</b> de ' + (g === 'ats' ? 'American Truck Simulator' : 'Euro Truck Simulator 2') + '.<ul style="margin:10px 0 0;padding-left:20px"><li>Le jeu doit être fermé pendant une modification.</li><li>Une copie de secours est faite avant chaque changement, avec un bouton « Restaurer ».</li><li>Les profils multijoueur ne sont jamais modifiés.</li></ul>', 'Activer');
     if (!ok) { e.target.checked = false; return; }
   }
   atByGame[g] = want;
@@ -442,7 +442,7 @@ if (HAS_APP){
       setText('saveMsg', cleanError(error, 'Enregistrement impossible.'));
     }
   };
-  // Messages d'erreur sans le préfixe technique d'Electron (« Error invoking remote method … »).
+  // Messages d'erreur sans le préfixe technique d'Electron (« Error invoking remote method … »).
   function cleanError(error, fallback) { return String((error && error.message) || fallback).replace(/^Error invoking remote method '[^']*': (\w*Error: )?/, '') || fallback; }
   document.getElementById('btnSteamTest').onclick = async () => {
     const status = document.getElementById('steamStatus');

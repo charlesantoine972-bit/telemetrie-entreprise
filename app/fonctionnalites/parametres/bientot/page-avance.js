@@ -1,6 +1,6 @@
-/* Paramètres « Bientôt disponible » : Avancé (dossier Aide).
+/* Paramètres « Bientôt disponible » : Avancé (dossier Aide).
    Données seulement : la page est construite par bientot.js (appelé depuis app/demarrage.js).
-   Le groupe « Mode développeur » est caché : il s'affiche après 7 clics sur le numéro de version (voir bientot.js).
+   Le groupe « Mode développeur » est caché : il s'affiche après 7 clics sur le numéro de version (voir bientot.js).
    Règle : le mode développeur ne désactive JAMAIS une protection de sécurité (isolation des fenêtres,
    bac à sable, contrôle des liens, vérification des mises à jour). Aucun de ses réglages ne doit y toucher. */
 const PB_PAGE_AVANCE = {

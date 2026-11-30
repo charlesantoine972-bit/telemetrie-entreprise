@@ -32,12 +32,12 @@ async function renderAcces(){
   document.getElementById('arPerms').innerHTML = '<legend>Permissions</legend>' + accPerms.map(([id, lab]) => `<label><input type="checkbox" value="${id}"${mine.includes(id) ? '' : ' disabled'}><span>${escM(lab)}${mine.includes(id) ? '' : ' <span class="muted">(tu ne l’as pas)</span>'}</span></label>`).join('');
   document.querySelectorAll('[data-ar-del]').forEach(b => b.onclick = async () => {
     const r = accRanksList.find(x => x.id === b.dataset.arDel);
-    if (!await ask('Supprimer le rang « ' + escM(r.name) + ' » ?', 'Les membres qui l’ont repassent Membre, et les clés qui le donnent sont désactivées.', 'Supprimer')) return;
+    if (!await ask('Supprimer le rang « ' + escM(r.name) + ' » ?', 'Les membres qui l’ont repassent Membre, et les clés qui le donnent sont désactivées.', 'Supprimer')) return;
     const x = await accCall('deleteRank', r.id); if (!x.ok) accMsg('arMsg', x.error, true); renderAcces();
   });
   document.querySelectorAll('[data-ar-edit]').forEach(b => b.onclick = () => {
     const r = accRanksList.find(x => x.id === b.dataset.arEdit), f = document.getElementById('accRankForm');
-    f.open = true; f.dataset.editId = r.id; f.querySelector('summary').textContent = 'Modifier « ' + r.name + ' »';
+    f.open = true; f.dataset.editId = r.id; f.querySelector('summary').textContent = 'Modifier « ' + r.name + ' »';
     document.getElementById('arName').value = r.name; document.getElementById('arColor').value = r.color; document.getElementById('arLevel').value = r.level;
     document.querySelectorAll('#arPerms input').forEach(i => { i.checked = r.perms.includes(i.value); });
   });

@@ -1,4 +1,4 @@
-/* Paramètres « Bientôt disponible » : Compte (groupes ajoutés à la page Compte & accès existante).
+/* Paramètres « Bientôt disponible » : Compte (groupes ajoutés à la page Compte & accès existante).
    Données seulement : la page est construite par bientot.js (appelé depuis app/demarrage.js).
    Le rang, la clé d'activation et la VTC TruckersMP existent déjà dans la page (aperçu local, fonctionnalites/compte/). */
 const PB_AJOUT_COMPTE = {

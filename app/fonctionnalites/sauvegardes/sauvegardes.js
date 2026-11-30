@@ -53,19 +53,19 @@ async function renderSaves(msg){
         : '<span class="muted" style="font-size:13px">Aucune sauvegarde pour l\'instant.</span>'}
       <div style="display:flex;justify-content:flex-end"><button class="btn danger" style="height:30px;font-size:12px" data-delp="${escM(p.id)}" data-pn="${escM(p.name)}"${p.cloud ? ' disabled title="Profil Steam Cloud : supprime-le depuis le jeu, sinon Steam risque de le remettre"' : ' title="Supprime ce profil du jeu (une copie est gardée pour pouvoir le récupérer)"'}>Supprimer le profil</button></div>
     </div>`).join('')
-    : '<div class="empty" style="grid-column:1/-1">Aucun profil trouvé dans Documents\\Euro Truck Simulator 2 ou American Truck Simulator.<br>Lance le jeu une fois et crée un profil, puis clique sur « Actualiser ».</div>';
+    : '<div class="empty" style="grid-column:1/-1">Aucun profil trouvé dans Documents\\Euro Truck Simulator 2 ou American Truck Simulator.<br>Lance le jeu une fois et crée un profil, puis clique sur « Actualiser ».</div>';
   box.querySelectorAll('[data-an]').forEach(b => b.onclick = () => analyzeProfile(b.dataset.an));
   box.querySelectorAll('[data-dup]').forEach(b => b.onclick = async () => {
     const def = (b.dataset.pn + ' (copie)').slice(0, 30);
     const ok = await ask('Dupliquer ce profil ?', `Crée un second profil, identique à <b>${escM(b.dataset.pn)}</b> (sauvegardes, argent, camions…), que tu pourras choisir dans le jeu pour faire des tests. L'original n'est pas modifié.
       <label class="field" style="margin-top:12px">Nom de la copie<input id="dupName" maxlength="30" value="${escM(def)}"></label>
-      <div class="muted" style="font-size:12px;margin-top:6px">La copie est rangée dans tes profils locaux (pas dans le Steam Cloud). Tu pourras la supprimer ici avec « Supprimer le profil ».</div>`, 'Dupliquer');
+      <div class="muted" style="font-size:12px;margin-top:6px">La copie est rangée dans tes profils locaux (pas dans le Steam Cloud). Tu pourras la supprimer ici avec « Supprimer le profil ».</div>`, 'Dupliquer');
     if (!ok) return;
     const name = (document.getElementById('dupName').value || '').trim();
     b.disabled = true;
     const x = await window.tel.atelier.duplicate(b.dataset.dup, name);
     if (x.ok) announce('Profil dupliqué : ' + x.data.name);
-    renderSaves(x.ok ? `Copie « ${x.data.name} » créée ✓ Choisis-la dans le jeu pour faire tes tests.` : x.error);
+    renderSaves(x.ok ? `Copie « ${x.data.name} » créée ✓ Choisis-la dans le jeu pour faire tes tests.` : x.error);
   });
   box.querySelectorAll('[data-bk]').forEach(b => b.onclick = async () => { b.disabled = true; const x = await window.tel.atelier.backup(b.dataset.bk); renderSaves(x.ok ? 'Sauvegarde faite ✓' : x.error); });
   box.querySelectorAll('[data-rs]').forEach(b => b.onclick = async () => {
@@ -81,12 +81,12 @@ async function renderSaves(msg){
     renderSaves(x.ok ? 'Sauvegarde supprimée ✓' : x.error);
   });
   box.querySelectorAll('[data-delp]').forEach(b => b.onclick = async () => {
-    const ok = await ask('Supprimer ce profil ?', `Le profil <b>${escM(b.dataset.pn)}</b> sera retiré du jeu, avec toutes ses sauvegardes en jeu.<br>Une copie est gardée par le Hub : tu pourras le récupérer plus bas, dans « Profils supprimés ».`, 'Supprimer le profil');
+    const ok = await ask('Supprimer ce profil ?', `Le profil <b>${escM(b.dataset.pn)}</b> sera retiré du jeu, avec toutes ses sauvegardes en jeu.<br>Une copie est gardée par le Hub : tu pourras le récupérer plus bas, dans « Profils supprimés ».`, 'Supprimer le profil');
     if (!ok) return;
     b.disabled = true;
     const x = await window.tel.atelier.deleteProfile(b.dataset.delp);
     if (x.ok) { delete atAnalysis[b.dataset.delp]; announce('Profil supprimé : ' + b.dataset.pn); }
-    renderSaves(x.ok ? `Profil « ${b.dataset.pn} » supprimé ✓ Tu peux encore le récupérer dans « Profils supprimés ».` : x.error);
+    renderSaves(x.ok ? `Profil « ${b.dataset.pn} » supprimé ✓ Tu peux encore le récupérer dans « Profils supprimés ».` : x.error);
   });
   renderDeleted();
 }
@@ -95,7 +95,7 @@ async function renderDeleted(){
   const r = await window.tel.atelier.deletedProfiles();
   if (!r.ok || !r.data.length) { box.innerHTML = ''; return; }
   box.innerHTML = `<h2 style="font-size:16px;margin:24px 0 4px">Profils supprimés</h2>
-    <div class="muted" style="font-size:13px;margin-bottom:12px">Ces profils n'existent plus dans le jeu, mais le Hub en a gardé des copies. « Restaurer » les remet dans le jeu.</div>
+    <div class="muted" style="font-size:13px;margin-bottom:12px">Ces profils n'existent plus dans le jeu, mais le Hub en a gardé des copies. « Restaurer » les remet dans le jeu.</div>
     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:14px">${r.data.map(p => `<div class="panel prof">
       <div class="between" style="align-items:flex-start;flex-wrap:wrap"><div style="min-width:160px;flex:1"><b style="font-size:16px">${escM(p.name)}</b><div class="muted" style="font-size:12px;margin-top:2px">${p.game === 'ets2' ? 'ETS2' : 'ATS'}${p.cloud ? ' · Steam Cloud' : ''} · ${p.backups.length} copie${p.backups.length > 1 ? 's' : ''}</div></div>
         <button class="btn danger" style="height:36px" data-purge="${escM(p.id)}" data-pn="${escM(p.name)}">Effacer définitivement</button></div>
@@ -105,7 +105,7 @@ async function renderDeleted(){
     const ok = await ask('Récupérer ce profil ?', `Le profil <b>${escM(b.dataset.pn)}</b> va revenir dans le jeu, dans son état du <b>${bkLabel(b.dataset.rn)}</b>.`, 'Restaurer');
     if (!ok) return;
     const x = await window.tel.atelier.restore(b.dataset.rs, b.dataset.rn);
-    renderSaves(x.ok ? `Profil « ${b.dataset.pn} » récupéré ✓` : x.error);
+    renderSaves(x.ok ? `Profil « ${b.dataset.pn} » récupéré ✓` : x.error);
   });
   box.querySelectorAll('[data-delb]').forEach(b => b.onclick = async () => {
     const ok = await ask('Supprimer cette sauvegarde ?', `La copie du <b>${bkLabel(b.dataset.rn)}</b> sera effacée définitivement.`, 'Supprimer');
@@ -117,6 +117,6 @@ async function renderDeleted(){
     const ok = await ask('Effacer définitivement ?', `Toutes les copies du profil <b>${escM(b.dataset.pn)}</b> seront effacées. <b>Tu ne pourras plus le récupérer.</b>`, 'Effacer définitivement');
     if (!ok) return;
     const x = await window.tel.atelier.purgeDeleted(b.dataset.purge);
-    renderSaves(x.ok ? `Profil « ${b.dataset.pn} » effacé définitivement.` : x.error);
+    renderSaves(x.ok ? `Profil « ${b.dataset.pn} » effacé définitivement.` : x.error);
   });
 }

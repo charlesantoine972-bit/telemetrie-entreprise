@@ -1,4 +1,4 @@
-/* Page Accueil du Hub : bouton « Lancer le jeu ».
+/* Page Accueil du Hub : bouton « Lancer le jeu ».
    Fonctions et déclarations déplacées telles quelles depuis app/index.html.
    Le branchement au démarrage (boutons, état initial, premiers affichages) est dans app/demarrage.js. */
 

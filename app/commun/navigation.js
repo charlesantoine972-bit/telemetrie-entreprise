@@ -8,7 +8,7 @@ const lastView = { hub: 'accueil', market: 'mk-discover', atelier: 'at-saves' };
 /* Espace Entreprise : même mécanique que l'espace Paramètres (le menu du Hub est remplacé par le sien, avec Retour) */
 const ENT_VIEWS = ['entreprise', 'feuilleRoute', 'flotte', 'garages', 'finances', 'telemetrie'];
 const EN_JEU_VIEWS = ['accueil', 'cartePerso', 'hud'];
-let lastEnJeu = 'accueil';   // page « En jeu » où revenir avec Retour
+let lastEnJeu = 'accueil';   // page « En jeu » où revenir avec Retour
 const inEntreprise = () => state.side === 'hub' && ENT_VIEWS.includes(state.view);
 function setSide(side){
   state.side = side;
@@ -76,10 +76,34 @@ function applyNavMini(mini, save){
   // Menu réduit : le nom de chaque page s’affiche au survol
   document.querySelectorAll('.side .navbtn').forEach(b => {
     const name = (b.querySelector('span') || b).textContent.trim();
-    if (mini) { b.title = name; b.setAttribute('aria-label', name); } else { b.removeAttribute('title'); b.removeAttribute('aria-label'); }
+    // Bulle maison (voir navBulle) plutôt que title : elle s'affiche aussi au clavier, reste visible au survol, Échap la ferme
+    b.removeAttribute('title');
+    if (mini) b.setAttribute('aria-label', name); else b.removeAttribute('aria-label');
   });
+  if (!mini) navBulle(null);
   if (save) store.set('navMini', !!mini);
 }
+/* Menu réduit : nom de la page dans une bulle à droite de l'entrée (WCAG 1.4.13 : visible au survol et au focus,
+   on peut passer la souris dessus, Échap la ferme). Le nom est déjà donné aux lecteurs d'écran par aria-label. */
+function navBulle(b){
+  let t = document.getElementById('navBulle');
+  if (!b) { if (t) t.hidden = true; return; }
+  if (!t) { t = document.createElement('div'); t.id = 'navBulle'; t.className = 'nav-bulle'; t.setAttribute('aria-hidden', 'true'); document.body.appendChild(t); }
+  const r = b.getBoundingClientRect();
+  t.textContent = b.getAttribute('aria-label') || '';
+  t.style.top = Math.round(r.top + r.height / 2) + 'px'; t.style.left = Math.round(r.right + 8) + 'px';
+  t.hidden = false;
+}
+(() => {
+  const cible = e => document.documentElement.dataset.nav === 'mini' && e.target.closest && e.target.closest('.side .navbtn');
+  let quitte = 0;
+  const montre = e => { const b = cible(e); if (b) { clearTimeout(quitte); navBulle(b); } };
+  const cache = e => { if (cible(e)) quitte = setTimeout(() => { const t = document.getElementById('navBulle'); if (!t || !t.matches(':hover')) navBulle(null); }, 150); };
+  document.addEventListener('mouseover', montre); document.addEventListener('focusin', montre);
+  document.addEventListener('mouseout', cache); document.addEventListener('focusout', e => { if (cible(e)) navBulle(null); });
+  document.addEventListener('mouseout', e => { if (e.target.id === 'navBulle') navBulle(null); });
+  document.addEventListener('keydown', e => { const t = document.getElementById('navBulle'); if (e.key === 'Escape' && t && !t.hidden) { navBulle(null); } });
+})();
 function setNavWidth(w, save){
   navWidth = Math.round(Math.min(NAV_MAX, Math.max(NAV_MIN, w)));
   if (document.documentElement.dataset.nav !== 'mini') document.documentElement.style.setProperty('--navw', navWidth + 'px');
@@ -108,7 +132,7 @@ function go(view, rail){
   if (typeof setRail === 'function') setRail(rail || (view === 'support' ? 'support' : 'game'));
   const side = (view === 'reglages' || view === 'support') ? state.side : (view.startsWith('mk-') ? 'market' : view.startsWith('at-') ? 'atelier' : 'hub');
   if (view !== 'reglages' && view !== 'support' && !rail) lastView[side] = view;
-  // Seules les pages « En jeu » servent de retour depuis Entreprise (jamais Paramètres ni Aide : sinon Retour tourne en boucle)
+  // Seules les pages « En jeu » servent de retour depuis Entreprise (jamais Paramètres ni Aide : sinon Retour tourne en boucle)
   if (side === 'hub' && EN_JEU_VIEWS.includes(view)) lastEnJeu = view;
   setSide(side);
   // ouvre la catégorie qui contient la page demandée
@@ -161,7 +185,7 @@ function pageMarks(view){
   const parts = [];
   const RAIL_NAMES = { news: 'News', map: 'Map', support: 'Support', market: 'Marketplace' };
   if (RAIL_NAMES[railTab]) parts.push(RAIL_NAMES[railTab]);
-  else if (view === 'reglages') parts.push(railTab === 'settings' ? 'Settings' : (typeof optMode !== 'undefined' && optMode === 'game' ? 'Paramètres ' + GAMES_UI[activeGame === 'ats' ? 'ats' : 'ets2'].tag : 'Options'));
+  else if (view === 'reglages') parts.push(railTab === 'settings' ? 'Paramètres' : (typeof optMode !== 'undefined' && optMode === 'game' ? 'Paramètres ' + GAMES_UI[activeGame === 'ats' ? 'ats' : 'ets2'].tag : 'Options'));
   else {
     parts.push(SIDE_NAMES[state.side] || '');
     const btn = document.querySelector(`.side .navscroll:not(.hidden) .navbtn.on`);

@@ -1,7 +1,7 @@
 // Notes de version et mises à jour propres à Diamond (fenêtre principale seulement, avant les scripts de la page).
 // - Les notes affichées partout dans l'appli (Paramètres → Mises à jour, Nouveautés, Actus → L'appli) sont celles
 //   de Diamond (NOTES-VERSION.md, converti à la compilation), jamais celles de la version classique.
-// - « Programme bêta » n'a pas de sens dans Diamond (canal à part) : la ligne est masquée.
+// - « Programme bêta » n'a pas de sens dans Diamond (canal à part) : la ligne est masquée.
 (() => {
   'use strict';
   const NOTES = __NOTES_DIAMOND__;

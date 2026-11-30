@@ -10,6 +10,6 @@ function largeurMenu(x, reduit, o){
   if (x < min) return { etat: 'replier', largeur: min };
   return { etat: 'large', largeur: borne(x) };
 }
-// Au relâchement : « replier » devient le menu réduit, le reste ne change pas.
+// Au relâchement : « replier » devient le menu réduit, le reste ne change pas.
 function finGlissement(etat){ return etat === 'replier' || etat === 'reduit' ? 'reduit' : 'large'; }
 if (typeof module !== 'undefined' && module.exports) module.exports = { largeurMenu, finGlissement, NAV_HYST };

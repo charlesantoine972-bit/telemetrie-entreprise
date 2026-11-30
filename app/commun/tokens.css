@@ -131,7 +131,7 @@
   --warn: #6E5A00;
   --danger: #8A2E2E;
   --info: #1F5F99;
-  --loaded: #9B6B3B;
+  --loaded: #8C6034;
   --empty: #2A5A8A;
   --soft-fort: #000000;
   --muted-fort: #333333;
@@ -161,7 +161,7 @@
     --warn: #6E5A00;
     --danger: #8A2E2E;
     --info: #1F5F99;
-    --loaded: #9B6B3B;
+    --loaded: #8C6034;
     --empty: #2A5A8A;
     --soft-fort: #000000;
     --muted-fort: #333333;
@@ -170,10 +170,10 @@
 }
 
 /* ---------- Vision des couleurs (reprise de l'appli actuelle) ---------- */
-:root[data-vision="rg"] { --loaded: #CA9E72; --empty: #79C6EC; --ok: #6B97EC; --danger: #E070A8; --warn: #F0F0F0; }
-:root[data-theme="clair"][data-vision="rg"] { --loaded: #815931; --empty: #1B6BBB; --ok: #2A2AA8; --danger: #7A2D5E; --warn: #000000; }
+:root[data-vision="rg"] { --loaded: #CA9E72; --empty: #5FA8FF; --ok: #6B97EC; --danger: #FFB000; --warn: #F0F0F0; }
+:root[data-theme="clair"][data-vision="rg"] { --loaded: #815931; --empty: #1B6BBB; --ok: #2A2AA8; --danger: #8A5A00; --warn: #000000; }
 :root[data-vision="by"] { --loaded: #D5909C; --empty: #4FCFCF; --ok: #B8CF8E; --danger: #EF7255; --warn: #F0F0F0; }
-:root[data-theme="clair"][data-vision="by"] { --loaded: #7A2E52; --empty: #2E7A7A; --ok: #526827; --danger: #9A2626; --warn: #000000; }
+:root[data-theme="clair"][data-vision="by"] { --loaded: #7A2E52; --empty: #2E7A7A; --ok: #3D6B1F; --danger: #A0003C; --warn: #000000; }
 
 /* ---------- Contraste renforcé (réglage de l'appli ou de Windows) ---------- */
 :root[data-contrast="fort"] {

@@ -1,7 +1,7 @@
 /* Feuille de route : onglets (Trajets, Calendrier, Rapport de la semaine, Rapport du mois, Dépenses : voir depenses.js).
    Données : window.tel.journal() (lecture seule, voir CONTRAT-NOYAU.md) = kilomètres par jour + 300 derniers trajets.
    Règle : rien d'inventé. Un repère n'apparaît que s'il se calcule avec ce qui est enregistré ;
-   « matières dangereuses » n'est pas affiché : le jeu ne le transmet pas à l'appli. */
+   « matières dangereuses » n'est pas affiché : le jeu ne le transmet pas à l'appli. */
 
 const frCalOuverts = new Set(); // trajets dépliés dans le calendrier
 let frDernierFin = null, frJournalCache = null, frOnglet = 'trajets', frMoisVu = null, frJourChoisi = null, frDecalSemaine = 0, frDecalMois = 0;
@@ -202,7 +202,7 @@ function frRenderRapport(type){
     <tbody>${lignes.map(([n, s]) => `<tr><th scope="row">${escM(n)}</th><td>${s.km ? km(s.km) : '—'}</td><td>${s.livraisons || '—'}</td><td>${s.services || '—'}</td><td>${s.carburantConnu && s.carburant ? frLitres(s.carburant) : '—'}</td></tr>`).join('')}</tbody></table></div>`;
   box.innerHTML = nav + `<div class="stats fr-stats">${cartes}</div>
     <div class="fr-copie"><button type="button" class="btn primary" data-fr-act="copier" data-type="${type}">Copier le rapport</button><span class="muted" role="status" id="frCopie-${type}"></span></div>
-    <p class="muted fr-note">${av.trajets || av.km ? 'Les pourcentages comparent avec la période précédente.' : 'Pas de comparaison : rien n’est enregistré sur la période précédente.'} Excès de vitesse = trajets passés en mode « course » (au-delà du seuil réglé dans les Paramètres).</p>
+    <p class="muted fr-note">${av.trajets || av.km ? 'Les pourcentages comparent avec la période précédente.' : 'Pas de comparaison : rien n’est enregistré sur la période précédente.'} Excès de vitesse = trajets passés en mode « course » (au-delà du seuil réglé dans les Paramètres).</p>
     <div class="panel"><h3 class="t-sous">${type === 'semaine' ? 'Jour par jour' : 'Semaine par semaine'}</h3>${tableau}</div>`;
   box.dataset.texte = frTexteRapport(type, debut, fin, st);
 }

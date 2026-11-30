@@ -20,7 +20,7 @@ function hudRender(root, d){
   // Compteurs de l’appli seulement s’ils concernent la mission affichée par le jeu
   const j = d.mission && !d.mission.tracked ? null : d.job, m = q('mode');
   m.className = 'mode ' + (!j ? 'none' : j.mode === 'course' ? 'race' : 'real');
-  m.textContent = !j ? 'SANS MISSION' : j.mode === 'course' ? 'COURSE · ' + fmt(j.overPct, 0) + ' %' : 'RÉEL';
+  m.textContent = !j ? 'SANS MISSION' : j.mode === 'course' ? '⚑ COURSE · ' + fmt(j.overPct, 0) + ' %' : '✓ RÉEL';
   root.classList.toggle('race', !!j && j.mode === 'course');
   q('kLeft').classList.toggle('off', !(L.navDistance > 0));
   q('left').textContent = fmt(U.dist((L.navDistance || 0) / 1000), 0) + ' ' + U.d;

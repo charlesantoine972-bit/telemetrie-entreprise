@@ -1,4 +1,4 @@
-/* Marketplace (en préparation : visible seulement avec Paramètres → Interface → « Pages en préparation »).
+/* Marketplace (en préparation : visible seulement avec Paramètres → Interface → « Pages en préparation »).
    Fonctions et déclarations déplacées telles quelles depuis app/index.html.
    Le branchement au démarrage (boutons, état initial, premiers affichages) est dans app/demarrage.js. */
 
@@ -8,7 +8,7 @@ const MK = [
   { id: 'tablette', name: 'Tablette in-game', author: 'Truck & Coach Hub', cat: 'modules', games: ['ETS2', 'ATS'], version: '1.0 (en préparation)', size: '—',
     desc: 'Mission en cours, collègues en ligne, messages de l\'entreprise, GPS et musique, sur une tablette à ouvrir en jeu.',
     long: 'Une tablette que tu ouvres et refermes en jeu avec une touche. Elle affiche ta mission en cours, les collègues de ton entreprise en ligne, les messages de l\'entreprise et des petites applis. Deux versions : universelle (posée sur l\'écran) ou calée sur l\'écran de ton camion.',
-    feat: ['Mission en cours : trajet, reste, arrivée, dégâts, carburant', 'Kilomètres de la session (chargé / à vide) et ton rang', 'Collègues en ligne et messages de l\'entreprise', 'Applis : GPS, lecteur de musique, et plus tard un « App Store »', 'Version calée sur l\'écran du camion, mémorisée par modèle'] },
+    feat: ['Mission en cours : trajet, reste, arrivée, dégâts, carburant', 'Kilomètres de la session (chargé / à vide) et ton rang', 'Collègues en ligne et messages de l\'entreprise', 'Applis : GPS, lecteur de musique, et plus tard un « App Store »', 'Version calée sur l\'écran du camion, mémorisée par modèle'] },
   { id: 'gps', name: 'Mini-GPS', author: 'Truck & Coach Hub', cat: 'modules', games: ['ETS2', 'ATS'], version: '1.0 (en préparation)', size: '—',
     desc: 'Un petit GPS discret, style TomTom : prochaine direction, distance et temps restants, limitation.',
     long: 'Un petit GPS dans un coin de l\'écran, pour garder l\'essentiel sous les yeux sans ouvrir la carte du jeu. Position, taille et transparence réglables.',
@@ -44,22 +44,22 @@ function renderMkItem(id){
 }
 const MK_FEATURED = ['tablette', 'gps'];
 const MK_NEWS = [
-  { d: '20/11/2026', t: 'Truck & Coach Tools : supprimer une sauvegarde ou un profil', x: 'Dans Truck & Coach Tools → Sauvegardes, chaque copie faite par le Hub a un bouton « Supprimer », et chaque profil un bouton « Supprimer le profil ». Un profil supprimé reste récupérable dans « Profils supprimés » tant que tu n\'effaces pas ses copies.' },
-  { d: '17/11/2026', t: 'Truck & Coach Tools : dupliquer un profil et bilan du profil', x: 'Dans Truck & Coach Tools → Sauvegardes, « Dupliquer » crée une copie de ton profil pour faire des tests sans risque. Dans Truck & Coach Tools → Profil, un bilan en lecture seule montre tes finances, ta flotte et les problèmes à corriger.' },
-  { d: '17/11/2026', t: 'Truck & Coach Tools : analyse des sauvegardes', x: 'Dans Truck & Coach Tools → Sauvegardes, le bouton « Analyser » vérifie si les sauvegardes d\'un profil sont corrompues (fichier vide, tronqué, illisible…) sans rien modifier.' },
+  { d: '20/11/2026', t: 'Truck & Coach Tools : supprimer une sauvegarde ou un profil', x: 'Dans Truck & Coach Tools → Sauvegardes, chaque copie faite par le Hub a un bouton « Supprimer », et chaque profil un bouton « Supprimer le profil ». Un profil supprimé reste récupérable dans « Profils supprimés » tant que tu n\'effaces pas ses copies.' },
+  { d: '17/11/2026', t: 'Truck & Coach Tools : dupliquer un profil et bilan du profil', x: 'Dans Truck & Coach Tools → Sauvegardes, « Dupliquer » crée une copie de ton profil pour faire des tests sans risque. Dans Truck & Coach Tools → Profil, un bilan en lecture seule montre tes finances, ta flotte et les problèmes à corriger.' },
+  { d: '17/11/2026', t: 'Truck & Coach Tools : analyse des sauvegardes', x: 'Dans Truck & Coach Tools → Sauvegardes, le bouton « Analyser » vérifie si les sauvegardes d\'un profil sont corrompues (fichier vide, tronqué, illisible…) sans rien modifier.' },
   { d: '17/11/2026', t: 'Nouvelle couleur et couleur d\'accent au choix', x: 'Le jaune et le bleu laissent place à un orange ambre. Dans Options → Interface, choisis ta couleur d\'accent : pastilles, roue de couleurs ou couleur de Windows.' },
   { d: '17/11/2026', t: 'HUD : seulement quand tu joues', x: 'Le bandeau se cache dans le menu pause, en Alt+Tab, sur le bureau et quand le jeu est réduit. Plugin du jeu mis à jour (1.1.0) : relance le jeu une fois.' },
   { d: '17/11/2026', t: 'Carte en direct', x: 'La vraie carte d\'ETS2 et d\'ATS avec ton camion en direct, ta destination, le tracé de ta session et tes trajets terminés. Hub → Général → Carte.' },
-  { d: '17/11/2026', t: 'Accessibilité revue (WCAG 2.1 AA)', x: 'Navigation complète au clavier, lien « Aller au contenu », lecteurs d\'écran (NVDA, Narrateur), contrastes vérifiés dans tous les thèmes, mode Contraste élevé de Windows, une seule couleur d\'action.' },
+  { d: '17/11/2026', t: 'Accessibilité revue (WCAG 2.1 AA)', x: 'Navigation complète au clavier, lien « Aller au contenu », lecteurs d\'écran (NVDA, Narrateur), contrastes vérifiés dans tous les thèmes, mode Contraste élevé de Windows, une seule couleur d\'action.' },
   { d: '17/11/2026', t: 'Bandeau / HUD en jeu', x: 'Le bandeau par-dessus le jeu est disponible : vitesse, limitation, mode réel / course, distance restante. À activer dans Hub → Entreprise.' },
   { d: '17/11/2026', t: 'Renommer son profil', x: 'Dans Truck & Coach Tools, change le nom de ton profil et de ton entreprise en jeu.' },
   { d: '17/11/2026', t: 'Thèmes et accessibilité', x: 'Thèmes De base, Sombre et Clair, couleurs adaptées au daltonisme, texte agrandi, contraste renforcé.' },
   { d: '17/11/2026', t: 'Coach Tools : carrière car (DLC Coaches)', x: 'XP et compétences car, arrêts de bus, réparation, plein et carte, directement sur tes sauvegardes solo.' },
-  { d: '12/11/2026', t: 'Sortie du DLC Coaches', x: 'Les kilomètres en car sont comptés comme ceux en camion, avec leur propre seuil « course » (110 km/h par défaut).' }
+  { d: '12/11/2026', t: 'Sortie du DLC Coaches', x: 'Les kilomètres en car sont comptés comme ceux en camion, avec leur propre seuil « course » (110 km/h par défaut).' }
 ];
 function renderMkNews(){
   document.getElementById('mkFeatList').innerHTML = MK_FEATURED.map(id => MK.find(x => x.id === id)).filter(Boolean).map(m => `
-    <div class="mkfeat" style="flex-direction:column;align-items:flex-start;gap:10px"><span class="lbl" style="color:var(--accent)">À LA UNE · ${escM(m.author.toUpperCase())}</span>
+    <div class="mkfeat" style="flex-direction:column;align-items:flex-start;gap:10px"><span class="lbl">À LA UNE · ${escM(m.author.toUpperCase())}</span>
       <b style="font-size:22px">${escM(m.name)}</b><span class="soft" style="font-size:14px;line-height:1.6">${escM(m.desc)}</span>
       <div style="display:flex;gap:10px"><button class="btn" data-mk-item="${m.id}">Voir l'aperçu</button><button class="btn primary" disabled style="opacity:.6;cursor:not-allowed">Bientôt</button></div></div>`).join('');
   document.getElementById('mkNewsList').innerHTML = MK_NEWS.map(n => `<div class="panel" style="display:flex;gap:16px;align-items:flex-start;padding:14px 18px">

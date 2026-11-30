@@ -6,7 +6,7 @@ const fmt = n => n.toLocaleString('fr-FR');
 /* ---------- côtés (Hub / Marketplace), catégories dépliables, écran de lancement ---------- */
 const store = { get(k, d){ try { const v = localStorage.getItem('tch.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
                 set(k, v){ try { localStorage.setItem('tch.' + k, JSON.stringify(v)); } catch {} } };
-// Accessibilité : état « appuyé » des boutons de choix, annonces pour les lecteurs d'écran
+// Accessibilité : état « appuyé » des boutons de choix, annonces pour les lecteurs d'écran
 function announce(t){ const r = document.getElementById('srLive'); r.textContent = ''; setTimeout(() => { r.textContent = t; }, 60); }
 function syncPressed(root){ (root || document).querySelectorAll('.seg button, .sideswitch button').forEach(b => b.setAttribute('aria-pressed', b.classList.contains('on') ? 'true' : 'false')); }
 /* ---------- Fenêtre de confirmation ---------- */

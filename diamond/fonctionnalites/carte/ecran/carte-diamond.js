@@ -4,7 +4,7 @@
 //   figées en ETS2 1.49 / ATS 1.48, avec les points des villes) ne revient qu'en secours, si la carte du
 //   jeu ne peut pas démarrer, et la raison est alors affichée en clair.
 // - Page allégée : la carte prend toute la place ; destination, km et temps restants dans un encart ;
-//   la préparation de la carte du jeu en bas de la carte ; « Fichiers du jeu et DLC » passe dans
+//   la préparation de la carte du jeu en bas de la carte ; « Fichiers du jeu et DLC » passe dans
 //   Paramètres → Jeu & plugin.
 (() => {
   'use strict';
@@ -38,7 +38,7 @@ html[data-map-engine="tch"] #v-cartePerso #lmap { display: none !important; }
     style.textContent = CSS;
     document.head.appendChild(style);
 
-    // « Fichiers du jeu et DLC » : réglage du jeu, pas une information de carte.
+    // « Fichiers du jeu et DLC » : réglage du jeu, pas une information de carte.
     const contenu = document.getElementById('contentPanel'), jeu = document.getElementById('oc-jeu');
     if (contenu && jeu) {
       const groupe = document.createElement('div');
