@@ -13,6 +13,7 @@ mod bilan;
 mod config;
 mod copies;
 mod dechiffrer;
+mod edition;
 #[cfg(test)]
 mod essais;
 mod fichiers;
@@ -140,11 +141,6 @@ impl Atelier {
         Ok(json!({ "available": true, "truckSkills": liste(&COMPETENCES_CAMION), "coachSkills": liste(&COMPETENCES_CAR) }))
     }
 
-    /// `atelier.apply(id, slot, edits)` : pas encore porté (voir LISEZ-MOI).
-    pub fn apply(&self, _id: &str, _slot: &str, _edits: &Value) -> Resultat {
-        Err("Pas encore disponible dans Diamond.".into())
-    }
-
     /// Dossier des copies du Hub, créé si besoin (pour `atelier.openBackups`, que la coquille ouvre).
     pub fn dossier_copies(&self) -> Result<PathBuf, String> {
         std::fs::create_dir_all(&self.copies).map_err(|_| "Impossible de créer le dossier des copies.".to_string())?;
@@ -191,6 +187,6 @@ mod tests {
         assert_eq!(i["available"], true);
         assert_eq!(i["truckSkills"][0], json!({ "key": "adr", "label": "ADR (matières dangereuses)", "max": 63, "adr": true }));
         assert_eq!(i["coachSkills"].as_array().unwrap().len(), 6);
-        assert_eq!(atelier().apply("x", "y", &json!({})).unwrap_err(), "Pas encore disponible dans Diamond.");
+        assert_eq!(atelier().apply("x", "y", &json!({})).unwrap_err(), "Profil inconnu.");
     }
 }

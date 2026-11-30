@@ -51,7 +51,7 @@ deux_textes!(atelier_dupliquer(id, name) => duplicate, atelier_restaurer(id, nam
     atelier_supprimer_copie(id, name) => delete_backup, atelier_bilan(id, slot) => summary);
 jeu_et_choix!(atelier_regler_console(on) => set_console, atelier_regler_convoi(big) => set_convoy);
 
-/// `atelier.apply(id, slot, edits)` : édition de sauvegarde, pas encore portée (réponse `{ok:false}`).
+/// `atelier.apply(id, slot, edits)` : modifie une sauvegarde (fonctionnalites/atelier/src/edition.rs), hors du fil principal.
 #[tauri::command]
 pub async fn atelier_modifier(app: AppHandle, id: Value, slot: Value, edits: Value) -> Rep {
     let (i, s) = (texte(&id), texte(&slot));

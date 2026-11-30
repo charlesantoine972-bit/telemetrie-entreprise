@@ -120,7 +120,9 @@ function renderAtPage(view){
 }
 async function atApply(view){
   const S = atSel.summary, e = {}, list = [];
-  const num = id => { const el = document.getElementById(id); return el ? Number(el.value) : null; };
+  // Champ vide ou non numérique : refusé ici (avant : vide = 0, texte = NaN écrit dans la sauvegarde, défaut S10)
+  const bad = [];
+  const num = id => { const el = document.getElementById(id); if (!el) return null; const s = String(el.value).trim(); const n = Number(s.replace(',', '.')); if (!s || !Number.isFinite(n)) { bad.push((el.closest('label') || el).textContent.trim().split('\n')[0] || id); return null; } return n; };
   const chk = id => { const el = document.getElementById(id); return !!(el && el.checked); };
   if (view === 'at-profil') {
     const pn = document.getElementById('eProfName').value.trim(), cn = document.getElementById('eCompName').value.trim();
@@ -135,6 +137,7 @@ async function atApply(view){
   if (chk('eCities')) { e.visitAllCities = true; list.push('Toutes les villes visitées'); }
   if (chk('eFuel')) { e.refuelAll = true; list.push('Plein de tous les véhicules'); }
   if (chk('eRepair')) { e.repairAll = true; list.push('Réparation complète'); }
+  if (bad.length) { atSel.msg = 'Valeur invalide : ' + [...new Set(bad)].join(', ') + '. Écris un nombre.'; announce(atSel.msg); renderAtPage(view); return; }
   if (!list.length) { atSel.msg = 'Aucun changement à appliquer.'; renderAtPage(view); return; }
   const slotLabel = (atSel.slots.find(x => x.slot === atSel.slot) || {}).label || atSel.slot;
   const ok = await ask('Modifier la sauvegarde ?', `<b>${escM(slotLabel)}</b> du profil <b>${escM((atSel.profiles.find(x => x.id === atSel.profileId) || {}).name || '')}</b> :<ul style="margin:8px 0;padding-left:20px">${list.map(x => '<li>' + escM(x) + '</li>').join('')}</ul>Le jeu doit être fermé. Une copie de secours complète du profil est faite juste avant (restaurable dans « Sauvegardes »).`, 'Appliquer');

@@ -18,7 +18,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 | 2 | Corrections du test (Q) | fait (Q14 vérifié au lot 9, N1 passe au lot 4) |
 | 3 | Accessibilité (A) + libellés français (N2) | fait |
 | 4 | Paramètres réunis, composants communs, accroches Diamond (N1, N3 à N5, U1, U3 à U5) | fait (U2 et la fin d'U6 passent au lot 8) |
-| 5 | Édition de sauvegarde avec blocages (F1) | à faire |
+| 5 | Édition de sauvegarde (F1) | fait (blocages : lot 6) |
 | 6 | Modes de jeu + Mode réaliste (F2 à F4) | à faire |
 | 7 | Dépenses « rentabilité » + débrief de fin de mission (F5, F6) | à faire |
 | 8 | Direction artistique unifiée + launcher (D) | à faire |
@@ -31,7 +31,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 - [x] **Q3** · Gênant — Écran de choix du jeu : toujours « Pas de profil trouvé », jamais « Jeu en cours » (`choix-du-jeu.js` lit `st[g]` au lieu de `st.data[g]`). (lot 2)
 - [x] **Q4** · Gênant — « vDiamond 0.5 » dans Mises à jour (et « vDiamond 0.6 disponible »). (lot 2)
 - [x] **Q5** · Gênant — Les notes de Diamond n'apparaissent nulle part dans l'appli (Nouveautés, Support, News → L'appli). (lot 2)
-- [ ] **Q6** · Gênant — « Appliquer à la sauvegarde » confirme puis répond « Pas encore disponible » (→ F1).
+- [x] **Q6** · Gênant — « Appliquer à la sauvegarde » confirme puis répond « Pas encore disponible » (→ F1). (lot 5)
 - [x] **Q7** · Gênant — Boutons `onclick` des outils sans effet dans Diamond (`outils.js` : « +10 000 », « Tout au maximum », préréglages de masse). (lot 2)
 - [x] **Q8** · Mineur — La fenêtre de confirmation (`ask()`) laisse cliquer la barre globale et le launcher (`utilitaires.js`). (lot 2)
 - [x] **Q9** · Mineur — Carte du jeu vide sans message quand WebGL manque ; texte « Paramètres → Jeu » à remplacer par « Paramètres → Jeu & plugin ». (lot 2)
@@ -82,7 +82,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 
 ## Fonctionnalités Diamond 1.0
 
-- [ ] **F1** — Édition de sauvegarde (`atelier.apply`, 22 outils), S10 et S17 corrigés, écriture atomique, comparée au JS sur de vraies sauvegardes ; outils bloqués par le Mode réaliste.
+- [x] **F1** — Édition de sauvegarde (`atelier.apply`, 22 outils), S10 et S17 corrigés, écriture atomique, comparée au JS sur de vraies sauvegardes ; outils bloqués par le Mode réaliste. (lot 5 : `edition.rs`, 15 cas identiques au JS ; essayée dans Diamond sur un profil d'essai ; sur une vraie sauvegarde de Charles : `node tools/edition-reference.cjs --sauvegarde …` puis le test `vraie_sauvegarde`. Le blocage par le Mode réaliste est F3, lot 6.)
 - [ ] **F2** — Panneau « Modes de jeu » (menu « En jeu ») : cartes de réglage, étiquettes « Règles » / « Affichage », état écrit, liste « Bloque » / « Ajoute », confirmation.
 - [ ] **F3** — Mode réaliste : bloque Réparer, Carburant, Argent, XP, Compétences dans Truck & Coach Tools (grisés, cadenas, raison, lien vers le réglage).
 - [ ] **F4** — Mode réaliste, premières règles : chronotachygraphe (conduite / pause / journée, alertes, infractions) et usure de la batterie (modèle de l'appli, remise à neuf à la réparation).

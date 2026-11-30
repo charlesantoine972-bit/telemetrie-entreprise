@@ -30,7 +30,7 @@ Crates et plugins cités : vérifiés sur crates.io le 29 novembre 2026 (version
 | Copies, restauration, duplication, suppression de profil | `src/atelier.js` | `atelier` (copies préparées à côté puis renommées) | ✅ | | ✅ G18, G12 |
 | Console, convoi, caméras, copie des réglages entre profils | `src/atelier.js` | `atelier::config` | ✅ | | ✅ S11 |
 | Jeu ouvert ? (refus des modifications) | `tasklist` | `sysinfo` (feature `system`) | ✅ | plus de commande | ✅ G6 |
-| **Édition de sauvegarde** (`atelier.apply`, 22 outils Truck Tools) | `src/save-tools.js`, `src/save-editor.js` | même crate, à porter | 🟡 | gros volume (≈ 900 lignes) et risque d'abîmer une sauvegarde | ⏳ ≈ 3 jours (avec S10 et S17) |
+| **Édition de sauvegarde** (`atelier.apply`, 22 outils Truck Tools) | `src/save-tools.js`, `src/save-editor.js` | `fonctionnalites/atelier/src/edition.rs` | ✅ | même texte que le JS (15 cas comparés, `tools/edition-reference.cjs`), S10 et S17 corrigés, écriture atomique | ✅ lot 5 de Diamond 1.0 |
 | **Espace Entreprise** (Vue d'ensemble, Flotte, Garages, Finances) | `app/fonctionnalites/entreprise/` | lit `atelier.summary` et `journal()` | ✅ | | ✅ |
 | **Feuille de route** (Trajets, Calendrier, Rapports, Dépenses) | `app/fonctionnalites/feuille-de-route/` | `journal()` de la télémétrie | ✅ | | ✅ |
 | **Plugin du jeu** : trouver ETS2 / ATS, installer la DLL | `src/plugin-installer.js` (`reg query`) | `fonctionnalites/jeu` (`winreg`, libraryfolders.vdf), DLL en ressource | ✅ | | 🔶 à essayer sous Windows avec le jeu |
