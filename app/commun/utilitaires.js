@@ -29,6 +29,16 @@ function ask(title, html, yes = 'Confirmer'){
     const first = m.querySelector('#modalBody input'); if (first) { first.focus(); first.select(); } else no.focus();
   });
 }
+/* ---------- État vide : un seul composant (U5) ----------
+   etatVide(phrase, { titre, action: { texte, id }, compact }) → HTML d'un bloc .empty (role="status").
+   compact : dans une carte ou une liste, sans grand cadre. Une seule phrase par espace vide. */
+/* Chiffre clé : un seul composant (U4). `valeur` est du HTML déjà échappé par l'appelant. */
+function kpi(libelle, valeur){ return `<div class="stat"><span class="muted">${libelle}</span><b>${valeur}</b></div>`; }
+const HORS_APPLI = 'Disponible dans l’appli installée.';
+function etatVide(phrase, o = {}){
+  const e = v => String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  return `<div class="empty${o.compact ? ' compact' : ''}" role="status">${o.titre ? `<b class="empty-titre">${e(o.titre)}</b>` : ''}<span>${e(phrase)}</span>${o.action ? `<button type="button" class="btn" id="${e(o.action.id)}">${e(o.action.texte)}</button>` : ''}</div>`;
+}
 const escM = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /* =================== DONNÉES RÉELLES (plugin) =================== */
 const HAS_APP = !!window.tel;

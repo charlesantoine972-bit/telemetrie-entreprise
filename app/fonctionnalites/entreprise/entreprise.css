@@ -3,8 +3,6 @@
 .ent-choix{display:flex;flex-wrap:wrap;gap:var(--sp-12);align-items:flex-end}
 .ent-choix .field{min-width:200px}
 .ent-tete{display:flex;flex-direction:column;gap:var(--sp-4)}
-.ent-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--sp-12)}
-.ent-stats .stat{display:flex;flex-direction:column;gap:var(--sp-4)}
 .ent-aide{font-size:var(--fs-meta)}
 .ent-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:var(--gap-bloc)}
 .ent-grille .panel,.ent-page>.panel{display:flex;flex-direction:column;gap:var(--sp-12);align-items:flex-start}

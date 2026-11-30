@@ -67,27 +67,22 @@ html[data-map-engine="tch"] #v-cartePerso #lmap { display: none !important; }
       if (ligne) encart.appendChild(ligne);
     }
     lmap.appendChild(encart);
-    const majEncart = () => encart.classList.toggle('dmd-vide', !!titreMission && /Pas de mission/i.test(titreMission.textContent));
-    if (titreMission) new MutationObserver(majEncart).observe(titreMission, { childList: true, characterData: true, subtree: true });
-    majEncart();
+    // Sans mission, l'encart ne garde que son titre (accroche « tch:carte » de carte.js, pas de lecture de texte)
+    encart.classList.add('dmd-vide');
+    document.addEventListener('tch:carte', (e) => { if (e.detail && e.detail.type === 'mission') encart.classList.toggle('dmd-vide', !e.detail.active); });
 
-    // Carte du jeu impossible à démarrer : carte.js passe sur l'ancienne carte (secours) et écrit la raison
-    // dans #mapNote, que l'ancienne carte réécrit ensuite. On la garde ici, visible, pour pouvoir réparer.
+    // Carte du jeu impossible à démarrer : carte.js passe sur l'ancienne carte (secours) et envoie la raison
+    // (événement « tch:carte », type « secours ») : on la garde ici, visible, pour pouvoir réparer.
     const erreur = document.createElement('div');
     erreur.className = 'dmd-erreur';
     erreur.setAttribute('role', 'alert');
     erreur.hidden = true;
     lmap.appendChild(erreur);
-    const note = document.getElementById('mapNote');
-    if (note) {
-      new MutationObserver(() => {
-        const t = note.textContent || '';
-        if (/^Nouvelle carte indisponible/.test(t)) {
-          erreur.textContent = 'Carte du jeu indisponible : ' + t.replace(/^Nouvelle carte indisponible : /, '') + ' Carte de secours affichée.';
-          erreur.hidden = false;
-        }
-      }).observe(note, { childList: true, characterData: true, subtree: true });
-    }
+    document.addEventListener('tch:carte', (e) => {
+      if (!e.detail || e.detail.type !== 'secours') return;
+      erreur.textContent = 'Carte du jeu indisponible : ' + e.detail.raison + ' Carte de secours affichée.';
+      erreur.hidden = false;
+    });
     // La carte du jeu revient (nouvel essai réussi) : plus de message.
     new MutationObserver(() => { if (document.documentElement.dataset.mapEngine === 'tch') erreur.hidden = true; })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['data-map-engine'] });

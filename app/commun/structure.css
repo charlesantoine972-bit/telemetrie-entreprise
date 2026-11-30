@@ -1,6 +1,12 @@
 /* Structure : pages en préparation, page, menu latéral, interrupteurs, bandeau d’accueil, raccourcis, volets dépliables
    (déplacé tel quel depuis app/index.html ; l'ordre de chargement des feuilles compte : voir app/LISEZ-MOI.md) */
   [data-hide-soon] .is-soon{display:none!important}
+  /* Accroches d'édition : html[data-edition="diamond"] (posé par Diamond) montre ce qui lui est propre.
+     Marketplace : dans le menu principal et la barre globale, plus dans le menu des espaces. */
+  html:not([data-edition="diamond"]) .seulement-diamond{display:none!important}
+  html[data-edition="diamond"] .seulement-classique{display:none!important}
+  html[data-edition="diamond"] [data-side-btn="market"]{display:none!important}
+  html[data-edition="diamond"] .railbtn[data-rail="market"].is-soon{display:flex!important}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
     font-family:var(--font);}

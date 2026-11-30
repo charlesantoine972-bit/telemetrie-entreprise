@@ -38,7 +38,7 @@ const bkRows = (p, list) => list.map(b => `<div class="bk"><span class="grow">${
 const bkLabel = n => { const m = n.match(/^(\d{4})-(\d\d)-(\d\d)_(\d\d)-(\d\d)/); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : n; };
 async function renderSaves(msg){
   const box = document.getElementById('atProfiles');
-  if (!HAS_APP) { box.innerHTML = '<div class="empty">Disponible dans l\'appli installée.</div>'; return; }
+  if (!HAS_APP) { box.innerHTML = etatVide(HORS_APPLI); return; }
   const st = await window.tel.atelier.status();
   if (st.ok) document.getElementById('atGames').innerHTML = Object.entries(st.data).map(([g, v]) => `<span class="chip" style="margin:0"><span class="d" style="background:${!v.installed ? 'var(--muted)' : v.running ? 'var(--race)' : 'var(--ok)'}"></span>${g === 'ets2' ? 'ETS2' : 'ATS'} : ${!v.installed ? 'non trouvé' : v.running ? 'ouvert (ferme-le pour restaurer)' : 'fermé'}</span>`).join('');
   const r = await window.tel.atelier.profiles();

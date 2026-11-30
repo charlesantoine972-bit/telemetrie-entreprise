@@ -14,7 +14,7 @@ function autoOpenTelemetry(connected){
   showLauncher(false);
   go('telemetrie');
   // Changement de page sans action du joueur : on le dit aux lecteurs d'écran (remplace « Page … » de go())
-  announce('Jeu détecté : la page Télémétrie s\'est ouverte toute seule. Ce réglage se change dans Paramètres.');
+  announce('Jeu détecté : la page Suivi de flotte s\'est ouverte toute seule. Ce réglage se change dans Paramètres.');
 }
 const DAYS = ['Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.','Dim.'];
 const pct1 = v => (v * 100).toFixed(v < 0.1 ? 1 : 0).replace('.', ',') + ' %';
@@ -152,7 +152,7 @@ function renderWear(L, connected, vehicleType, job){
   const box = document.getElementById('wearBody');
   const W = connected && L && L.wear;
   if (!W){
-    const msg = connected ? 'Mets à jour le plugin du jeu (Options → Jeu &amp; plugin) pour afficher les dégâts.' : 'Les dégâts s\'affichent quand le jeu est connecté.';
+    const msg = connected ? 'Mets à jour le plugin du jeu (Paramètres → Jeu &amp; plugin) pour afficher les dégâts.' : 'Les dégâts s\'affichent quand le jeu est connecté.';
     if (wearSig !== msg){ wearSig = msg; box.innerHTML = `<div class="soft">${msg}</div>`; }
     return;
   }

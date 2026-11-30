@@ -1,6 +1,7 @@
 /* Carte : TCH Map (programme séparé), préparation de la carte du jeu, carte Leaflet.
    Fonctions et déclarations déplacées telles quelles depuis app/index.html.
    Le branchement au démarrage (boutons, état initial, premiers affichages) est dans app/demarrage.js. */
+let carteMissionActive = null;   // dernier état envoyé par l'accroche « tch:carte » (mission)
 
 const hasTch = () => !!(window.tel && window.tel.tchMap);
 const toHex = (c) => { c = String(c || '').trim(); if (/^#[0-9a-f]{3,8}$/i.test(c)) return c; const m = c.match(/\d+(\.\d+)?/g); return m && m.length >= 3 ? '#' + m.slice(0, 3).map(v => Math.round(+v).toString(16).padStart(2, '0')).join('') : null; };
@@ -18,7 +19,9 @@ async function syncMapEngine(){
   if (!hasTch()) return;
   if (!on || state.view !== 'cartePerso') { window.tel.tchMap.visible(false); return; }
   const r = await window.tel.tchMap.start();
-  if (!r.ok) { mapEngine = 'old'; syncMapEngine(); const n = document.getElementById('mapNote'); n.textContent = 'Nouvelle carte indisponible : ' + r.error; n.classList.remove('hidden'); return; }
+  if (!r.ok) { mapEngine = 'old'; syncMapEngine(); const n = document.getElementById('mapNote'); n.textContent = 'Nouvelle carte indisponible : ' + r.error; n.classList.remove('hidden');
+    // Accroche (Diamond et autres écrans) : la carte du jeu n'a pas démarré, avec la raison
+    document.dispatchEvent(new CustomEvent('tch:carte', { detail: { type: 'secours', raison: String(r.error || '') } })); return; }
   if (f.dataset.src !== r.url) { f.dataset.src = r.url; f.src = r.url; }
   window.tel.tchMap.theme(tchTheme());
   window.tel.tchMap.visible(true, { game: (typeof M !== 'undefined' && M.game) || activeGame || 'ets2', follow: typeof M !== 'undefined' ? M.follow : true });
@@ -278,6 +281,8 @@ function updateMap(sn){
   // Mission et destination
   const j = sn.job;
   setText('mapJobTitle', j ? `${j.from || '?'} → ${j.to || '?'}` : 'Pas de mission');
+  // Accroche : mission en cours ou non (seulement quand ça change)
+  if (!!j !== carteMissionActive) { carteMissionActive = !!j; document.dispatchEvent(new CustomEvent('tch:carte', { detail: { type: 'mission', active: !!j } })); }
   setText('mapDest', j ? `${j.to || '?'}${j.toCompany ? ' · ' + j.toCompany : ''}` : '—');
   setText('mapLeft', s && s.navDistance > 0 ? mapKm(s.navDistance / 1000) + ' km' : '—');
   const sec = s && s.navTime > 0 ? s.navTime : 0;

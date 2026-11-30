@@ -44,7 +44,7 @@ document.getElementById('rail').addEventListener('click', e => {
   if (t === 'news') go('news', 'news');
   else if (t === 'map') go('cartePerso', 'map');
   else if (t === 'market') openMarketplace();
-  else if (t === 'settings') { settingsFrom = wasSel ? 'game' : railTab; openOptCat(lastOptCat.general); go('reglages', 'settings'); }
+  else if (t === 'settings') ouvrirParametres(lastOptCat.general, wasSel ? 'game' : railTab);
   else if (t === 'support') go('support', 'support');
 });
 document.getElementById('rail').addEventListener('keydown', e => {
@@ -52,7 +52,7 @@ document.getElementById('rail').addEventListener('keydown', e => {
   const bs = [...document.querySelectorAll('.railbtn')].filter(x => x.offsetParent !== null), i = bs.indexOf(document.activeElement); if (i < 0) return;
   e.preventDefault(); bs[(i + (e.key === 'ArrowDown' ? 1 : bs.length - 1)) % bs.length].focus();
 });
-document.getElementById('lfNotes').onclick = () => { showLauncher(false); openOptCat('maj'); go('reglages', 'settings'); };
+document.getElementById('lfNotes').onclick = () => { showLauncher(false); ouvrirParametres('maj', 'game'); };
 document.getElementById('lfAbout').onclick = () => { showLauncher(false); go('support', 'support'); };
 new MutationObserver(muts => { for (const m of muts) { const t = m.target; if (t.matches && t.matches('.seg button, .sideswitch button')) t.setAttribute('aria-pressed', t.classList.contains('on') ? 'true' : 'false'); else if (m.type === 'childList') syncPressed(t); } })
   .observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'], childList: true });
@@ -138,7 +138,8 @@ document.getElementById('optNav').addEventListener('keydown', e => {
       if (settingsFrom === 'news') return go('news', 'news');
       if (settingsFrom === 'map') return go('cartePerso', 'map');
       if (settingsFrom === 'support') return go('support', 'support');
-      return showLauncher(true);       // ouvert depuis la page Game
+      if (settingsFrom === 'hub') return go(lastView[state.side] || 'accueil');   // ouvert depuis une page du jeu
+      return showLauncher(true);       // ouvert depuis la page Jeux
     }
     go(lastView[state.side] || 'accueil');
   };
@@ -152,6 +153,8 @@ document.getElementById('entBack').onclick = () => {
 document.addEventListener('keydown', e => {
   if (e.altKey && e.key === 'ArrowLeft' && inEntreprise() && railTab === 'game') { e.preventDefault(); document.getElementById('entBack').click(); }
 });
+// Dernière catégorie ouverte par dossier (lue par openOptCat, donc déclarée avant le premier appel)
+const lastOptCat = Object.assign({ general: 'general', game: 'jeu' }, store.get('lastOptCat', {}));
 openOptCat(optCat);
 
 /* ===== Navigation — voir commun/navigation.js ===== */
@@ -161,17 +164,7 @@ document.getElementById('mainContent').addEventListener('input', e => { if (e.ta
 document.getElementById('mainContent').addEventListener('change', e => { if (e.target.closest('#v-at-profil .atbody, #v-at-coach .atbody')) atDirty = true; });
 
 /* ===== Paramètres — voir fonctionnalites/parametres/parametres.js ===== */
-const lastOptCat = Object.assign({ general: 'general', game: 'jeu' }, store.get('lastOptCat', {}));
-const openOptCatBase = openOptCat;
-openOptCat = function (cat) { openOptCatBase(cat); syncOptMode(); };
 document.getElementById('navOptBtn').onclick = openGameSettings;
-(() => {
-  const b = document.createElement('button');
-  b.className = 'navbtn optmode'; b.id = 'optSwitchMode';
-  b.innerHTML = '<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h11l-3-3M17 17H6l3 3"/></svg><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>';
-  b.onclick = () => { openOptCat(optMode === 'game' ? lastOptCat.general : lastOptCat.game); document.querySelector('main').scrollTop = 0; };
-  document.getElementById('navOptions').append(b);
-})();
 document.querySelectorAll('#unitsSeg [data-units]').forEach(b => b.onclick = async () => {
   if (!HAS_APP) { UNITS.set(b.dataset.units); syncUnitsUI(); return; }
   const st = await window.tel.setSettings({ units: b.dataset.units });
@@ -246,8 +239,6 @@ document.addEventListener('keydown', e => {
   document.getElementById('optQuery').addEventListener('input', runOptSearch);
   document.getElementById('optQuery').addEventListener('keydown', e => { if (e.key === 'Enter') { const f = res.querySelector('button'); if (f) f.click(); } if (e.key === 'ArrowDown') { const f = res.querySelector('button'); if (f) { e.preventDefault(); f.focus(); } } });
 })();
-const openOptCatRail = openOptCat;
-openOptCat = function (cat) { openOptCatRail(cat); const f = folderOf(cat); lastOptCat['f_' + f] = cat; syncSettingsRail(); };
 const setRailBase = setRail;
 setRail = function (t) { setRailBase(t); if (typeof syncSettingsRail === 'function') syncSettingsRail(); };
 
@@ -296,10 +287,10 @@ if (window.tel && window.tel.mods) {
 
 /* ===== Page News — voir fonctionnalites/news/news.js ===== */
 document.querySelectorAll('#newsSeg [data-news]').forEach(b => b.onclick = () => { newsTab = b.dataset.news; renderNewsPage(); });
-document.getElementById('waitOpenPlugin').onclick = () => { openOptCat('jeu'); go('reglages'); };
-document.getElementById('supHelp').onclick = () => { settingsFrom = 'support'; openOptCat('aide'); go('reglages', 'settings'); };
-document.getElementById('supNotes').onclick = () => { settingsFrom = 'support'; openOptCat('maj'); go('reglages', 'settings'); };
-document.getElementById('hudOpenOptions').onclick = () => { openOptCat('hud'); go('reglages'); };
+document.getElementById('waitOpenPlugin').onclick = () => ouvrirParametres('jeu', 'hub');
+document.getElementById('supHelp').onclick = () => ouvrirParametres('aide', 'support');
+document.getElementById('supNotes').onclick = () => ouvrirParametres('maj', 'support');
+document.getElementById('hudOpenOptions').onclick = () => ouvrirParametres('hud', 'hub');
 
 /* ===== Navigation — voir commun/navigation.js ===== */
 const revealObs = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
@@ -375,6 +366,9 @@ if (window.tel) window.tel.getSettings().then(st => {
 
 /* ===== Marketplace — voir fonctionnalites/marketplace/marketplace.js ===== */
 document.getElementById('mkBack').onclick = () => go(mkFrom);
+// Accroches Diamond (cachées ailleurs) : Marketplace depuis le menu principal, et retour au menu principal
+document.getElementById('navMarketBtn').onclick = () => document.querySelector('#spacePanel [data-side-btn="market"]').click();
+document.getElementById('mkRetourAccueil').onclick = () => go('accueil');
 document.getElementById('mkSearch').oninput = renderMk;
 bindMkPreview(document.getElementById('v-mk-discover'));
 document.querySelectorAll('#mkGame [data-g]').forEach(b => b.onclick = () => { mkGame = b.dataset.g; document.querySelectorAll('#mkGame [data-g]').forEach(x => x.classList.toggle('on', x === b)); renderMk(); });
@@ -483,7 +477,7 @@ if (HAS_APP){
     renderPlugin(r.status || await window.tel.pluginStatus().catch(() => []), r.ok ? 'Dossier ajouté.' : (r.error || 'Aucun dossier choisi : rien n\'a changé.'));
   };
   window.tel.pluginStatus().then(l => renderPlugin(l));
-  const poll = async () => { try { const sn = await window.tel.snapshot(); autoOpenTelemetry(!!sn.connected); renderLive(sn); if (state.view === 'hud' || state.view === 'reglages') { const t = sn.connected ? `Profil actif : ${sn.vehicleType === 'car' ? 'bus / car' : 'camion'}` : 'En attente du jeu'; setText('hudVehicleDetected', t); setText('hudVehicleDetectedOpt', t); } if (state.view === 'reglages') renderCoachDiag(); if (state.view === 'accueil') renderAccueilResume(sn); if (state.view === 'feuilleRoute') { renderRoadmap(sn); renderHistory(sn); if (sn.jobs && sn.jobs.length && sn.jobs[0].ended !== frDernierFin) { frDernierFin = sn.jobs[0].ended; if (frOnglet !== 'trajets') frChargerJournal().then(frRendreOnglet); } } if (state.view === 'cartePerso') updateMap(sn); if (state.view === 'hud' && !hudDemo) hudPreview(sn.connected ? sn : hudStatic); } catch(e) {} };
+  const poll = async () => { try { const sn = await window.tel.snapshot(); autoOpenTelemetry(!!sn.connected); renderLive(sn); if (state.view === 'hud' || state.view === 'reglages') { const t = sn.connected ? `Profil actif : ${sn.vehicleType === 'car' ? 'car' : 'camion'}` : 'En attente du jeu'; setText('hudVehicleDetected', t); setText('hudVehicleDetectedOpt', t); } if (state.view === 'reglages') renderCoachDiag(); if (state.view === 'accueil') renderAccueilResume(sn); if (state.view === 'feuilleRoute') { renderRoadmap(sn); renderHistory(sn); if (sn.jobs && sn.jobs.length && sn.jobs[0].ended !== frDernierFin) { frDernierFin = sn.jobs[0].ended; if (frOnglet !== 'trajets') frChargerJournal().then(frRendreOnglet); } } if (state.view === 'cartePerso') updateMap(sn); if (state.view === 'hud' && !hudDemo) hudPreview(sn.connected ? sn : hudStatic); } catch(e) {} };
   setInterval(poll, 250); poll();
   document.getElementById('routeTabs').addEventListener('click', e => {
     const b = e.target.closest('button[data-rt]'); if (!b) return;

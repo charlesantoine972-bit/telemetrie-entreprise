@@ -55,7 +55,7 @@ function hudMission(root, d) {
   panel.querySelector('[data-mission=route] span').textContent = coach ? 'Service' : 'Itinéraire de livraison';
   panel.querySelector('[data-mission=game] span').textContent = coach ? 'Prochain arrêt GPS · jeu' : 'Destination GPS · jeu';
   panel.querySelector('[data-mission=real] span').textContent = coach ? 'Temps jusqu’au prochain arrêt' : 'Temps jusqu’à destination';
-  panel.querySelector('[data-mission=remaining] span').textContent = coach ? 'Prochain arrêt · GPS' : 'Distance restante · GPS';
+  panel.querySelector('[data-mission=remaining] span').textContent = coach ? 'Prochain arrêt (GPS)' : 'Distance restante (GPS)';
   panel.querySelector('[data-mission=deadlineReal] span').textContent = t.deadlineRealSeconds == null
     ? 'Temps avant livraison · jeu' : 'Temps avant livraison · réel estimé';
   panel.title = coach ? 'Affichage car basé sur les données du GPS du jeu. Les horaires et détails de ligne ne sont pas fournis par la télémétrie disponible.'

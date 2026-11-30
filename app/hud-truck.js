@@ -5,7 +5,7 @@
 // Toutes les valeurs viennent du jeu en direct (d.mission = configuration « job » du SDK, d.live = canaux).
 // Une information que le jeu ne fournit pas est masquée : rien n'est inventé.
 const TRUCK_HUD_BOXES = [
-  ['route', 'Route', 'Distance GPS restante et temps de trajet'],
+  ['route', 'Route', 'Distance restante (GPS) et temps restant'],
   ['livraison', 'Livraison', 'Heure limite de livraison et temps restant'],
   ['cargo', 'Marchandise', 'Marchandise, poids et dégâts'],
   ['carburant', 'Carburant', 'Niveau du réservoir et autonomie'],

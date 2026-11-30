@@ -27,7 +27,7 @@ const PB_PAGE_AVANCE = {
       reglages: [
         { titre: 'Afficher les identifiants internes', desc: 'Montre le nom technique de chaque réglage et de chaque page, pour les rapports de bug.', ctl: { type: 'switch' } },
         { titre: 'Journal très détaillé', desc: 'Enregistre aussi chaque message reçu du jeu (fichiers plus gros).', ctl: { type: 'switch' } },
-        { titre: 'Données de démonstration', desc: 'Remplit la Télémétrie et le HUD avec un trajet simulé, sans lancer le jeu.', ctl: { type: 'switch' } },
+        { titre: 'Données de démonstration', desc: 'Remplit le Suivi de flotte et le HUD avec un trajet simulé, sans lancer le jeu.', ctl: { type: 'switch' } },
         { titre: 'Recharger l’interface', desc: 'Recharge la fenêtre sans fermer l’appli.', ctl: { type: 'bouton', label: 'Recharger' } },
         { titre: 'Masquer le mode développeur', desc: 'Cache à nouveau ce groupe. Il revient après 7 clics sur le numéro de version.', ctl: { type: 'bouton', label: 'Masquer', actif: true, id: 'pbDevMasquer' } },
       ] },

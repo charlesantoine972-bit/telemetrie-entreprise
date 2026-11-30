@@ -225,6 +225,20 @@ Respecte les règles suivantes :
 
 La navigation principale, la navigation secondaire et les actions contextuelles doivent être visuellement distinctes.
 
+### 9.1. Glossaire : un seul libellé par donnée
+
+Une même donnée porte le même nom partout (Accueil, Télémétrie, HUD, Feuille de route, carte, aide).
+
+| Donnée | Libellé | À ne plus écrire |
+|---|---|---|
+| Distance jusqu'à la destination, selon le GPS du jeu | Distance restante (GPS) | Distance GPS, Distance restante · GPS, km restants |
+| Distance jusqu'au prochain arrêt (car) | Prochain arrêt (GPS) | Distance GPS jusqu'au prochain arrêt |
+| Temps de trajet jusqu'à la destination | Temps restant | Temps restant estimé, durée restante |
+| Véhicule de transport de voyageurs | car | bus / car, autocar, bus (sauf « Road Trip » propre à ATS) |
+| Réglages de l'appli et du jeu | Paramètres | Options, Settings, Paramètres généraux, Paramètres ETS2 |
+| Barre globale | Jeux, Actus, Marketplace, Carte, Paramètres, Aide | Game, News, Market, Map, Settings, Support |
+| Suivi en direct du camion (Entreprise) | Suivi de flotte | Télémétrie (dans le menu Entreprise) |
+
 ## 10. Accessibilité numérique
 
 L'accessibilité doit être intégrée dès la conception et non ajoutée à la fin du développement.

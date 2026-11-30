@@ -63,12 +63,12 @@ function bilanHtml(b){
     ${b.alerts.length ? `<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">${b.alerts.map(a => `<li style="display:flex;gap:10px;align-items:center;font-size:14px">${ico(a.level, 18)}<span class="grow">${escM(a.text)}</span>${a.page ? `<button class="btn" style="height:30px;font-size:12px" data-gopage="${a.page}">Ouvrir ${AT_PAGE_NAMES[a.page]}</button>` : ''}</li>`).join('')}</ul>` : ''}
   </div>`;
 }
-function statBox(l, v){ return `<div class="stat"><span class="muted">${l}</span><b>${v}</b></div>`; }
+const statBox = (l, v) => kpi(l, v);   // ancien nom, voir kpi() dans commun/utilitaires.js
 function renderAtPage(view){
   if (!AT_PAGES.includes(view)) return;
   document.querySelectorAll('.atbody').forEach(b => { if (b.dataset.page !== view) b.innerHTML = ''; });
   const sec = document.getElementById('v-' + view); const sel = document.getElementById('atFloat'), body = sec.querySelector('.atbody');
-  if (!HAS_APP) { sel.innerHTML = ''; body.innerHTML = '<div class="empty">Disponible dans l\'appli installée.</div>'; return; }
+  if (!HAS_APP) { sel.innerHTML = ''; body.innerHTML = etatVide(HORS_APPLI); return; }
   if (atSel.info && !atSel.info.available) { sel.innerHTML = ''; body.innerHTML = '<div class="empty">L\'outil de lecture des sauvegardes est introuvable. Réinstalle l\'appli ou fais la dernière mise à jour.</div>'; return; }
   if (!atSel.profiles.length) { sel.innerHTML = ''; body.innerHTML = '<div class="empty">Aucun profil trouvé. Lance le jeu une fois et crée un profil.</div>'; return; }
   sel.innerHTML = atSelHtml(); atFloatShow(true);

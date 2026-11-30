@@ -106,7 +106,7 @@ function entMoisHtml(){
   if (!J || typeof frStatsPeriode !== 'function') return '<p class="muted">Ouvre la Feuille de route une fois pour charger tes trajets du mois.</p>';
   const d = new Date(), debut = new Date(d.getFullYear(), d.getMonth(), 1).getTime(), fin = new Date(d.getFullYear(), d.getMonth() + 1, 1).getTime();
   const st = frStatsPeriode(J, debut, fin);
-  if (!st.trajets) return '<p class="muted">Aucun trajet enregistré ce mois-ci.</p>';
+  if (!st.trajets) return etatVide('Aucun trajet enregistré ce mois-ci.', { compact: true });
   return `<div class="stats ent-stats">${entChiffre('Kilomètres', km(st.km))}${entChiffre('Livraisons', fmt(st.livraisons))}${st.services ? entChiffre('Services en car', fmt(st.services)) : ''}${entChiffre('Trajets', fmt(st.trajets))}</div>
     <button class="btn" data-ent-go="feuilleRoute">Ouvrir la Feuille de route</button>`;
 }

@@ -75,7 +75,7 @@ function hudCoach(root, d) {
   // Prochain arrêt, sinon distance GPS
   const gps = ok(live.navDistance) && live.navDistance > 0 ? n(U.dist(live.navDistance / 1000), 1) + ' ' + U.d : null;
   set('nextStop', c.nextStop || (gps ? 'GPS · ' + gps : '—'));
-  q('nextStop').title = c.nextStop && gps ? 'Distance GPS : ' + gps : '';
+  q('nextStop').title = c.nextStop && gps ? 'Distance restante (GPS) : ' + gps : '';
 
   // Horaire : avance / retard à l'arrêt suivant ; sinon temps de trajet GPS restant
   const box = q('timerBox');

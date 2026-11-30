@@ -34,7 +34,7 @@ function renderRoadmap(sn){
       <div class="k"><span>Véhicule</span><span>${escM(j.truck || '—')}</span></div>
       ${j.missionType === 'bus' ? `<div class="k"><span>Prochain arrêt${j.stageCount ? ` · étape ${j.stageCurrent + 1}/${j.stageCount}` : ''}</span><span>${escM(j.nextStop || '—')}</span></div>` : ''}
       <div class="k"><span>Distance parcourue</span><span>${km(j.distance)}</span></div>
-      <div class="k"><span>${j.missionType === 'bus' ? 'Distance GPS jusqu’au prochain arrêt' : 'Distance restante · GPS'}</span><span>${Number.isFinite(live.navDistance) && live.navDistance >= 0 ? km(live.navDistance/1000) : '—'}</span></div>
+      <div class="k"><span>${j.missionType === 'bus' ? 'Prochain arrêt (GPS)' : 'Distance restante (GPS)'}</span><span>${Number.isFinite(live.navDistance) && live.navDistance >= 0 ? km(live.navDistance/1000) : '—'}</span></div>
       <div class="k"><span>Revenu prévu</span><span>${money(j.income)}</span></div>
     </div>` : `<div><h2 style="margin:0 0 6px">Aucune mission en cours</h2><span class="soft">${sn.connected ? 'Les détails de ta prochaine mission apparaîtront ici dès que le jeu la transmettra.' : 'Lance ETS2 ou ATS avec le plugin pour suivre ta prochaine mission en direct.'}</span></div>`;
   const currentFuel = Number.isFinite(live.fuel) ? liters(live.fuel) : '—';
@@ -52,11 +52,11 @@ function renderRoadmap(sn){
   const expenses = j && Array.isArray(j.expenseItems) ? j.expenseItems : [];
   document.getElementById('routeExpenses').innerHTML = expenses.length ? expenses.slice().reverse().map(e =>
     `<div class="between" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><span>${escM(e.type)} · ${dateTime(e.at)}</span><b>${money(e.amount)}</b></div>`
-  ).join('') : '<span class="soft">Aucune dépense reçue pour cette mission.</span>';
+  ).join('') : etatVide('Aucune dépense reçue pour cette mission.', { compact: true });
   const fuelStops = j && Array.isArray(j.fuelStops) ? j.fuelStops : [];
   document.getElementById('routeFuelStops').innerHTML = fuelStops.length ? fuelStops.slice().reverse().map(stop =>
     `<div class="between" style="gap:12px;padding:8px 0;border-top:1px solid var(--line)"><span>Plein détecté · ${dateTime(stop.at)}</span><b>${liters(stop.liters)}</b></div>`
-  ).join('') : '<span class="soft">Aucun plein détecté pour cette mission.</span>';
+  ).join('') : etatVide('Aucun plein détecté pour cette mission.', { compact: true });
   renderRouteHistory(Array.isArray(sn.jobs) ? sn.jobs : []);
 }
 // ---- Feuille de route : trajets récents séparés camion / car, avec le détail du parcours
@@ -109,7 +109,7 @@ function renderRouteHistory(all){
   const sig = routeTab + ':' + all.length + ':' + (all[0] ? all[0].ended : '');
   if (sig === routeSig) return; routeSig = sig;
   const box = document.getElementById('routeHistory');
-  if (!list.length) { box.innerHTML = `<span class="soft" style="display:block;padding:12px 0;border-top:1px solid var(--line)">${routeTab === 'all' ? 'Aucun trajet terminé pour l’instant.' : routeTab === 'bus' ? 'Aucun service en car terminé pour l’instant.' : 'Aucune livraison en camion terminée pour l’instant.'}</span>`; return; }
+  if (!list.length) { box.innerHTML = etatVide(routeTab === 'all' ? 'Aucun trajet terminé pour l’instant.' : routeTab === 'bus' ? 'Aucun service en car terminé pour l’instant.' : 'Aucune livraison en camion terminée pour l’instant.', { compact: true }); return; }
   box.innerHTML = list.map(entry => routeItemHtml(entry, routeOpen.has(String(entry.ended)))).join('');
 }
 // Un trajet terminé, repliable : en-tête (date, parcours, km, état, dépenses, revenu, solde) puis le déroulé

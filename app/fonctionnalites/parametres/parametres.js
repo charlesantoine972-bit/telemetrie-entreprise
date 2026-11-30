@@ -9,7 +9,19 @@ function openOptCat(cat){
   document.querySelectorAll('#navOptions [data-oc]').forEach(b => { const on = b.dataset.oc === cat; b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.optcat').forEach(c => c.classList.toggle('on', c.id === 'oc-' + cat));
   if (cat === 'hud') setTimeout(() => renderHudPage(), 0); // hudSt est prêt après le chargement
+  // Une seule fonction (avant : enveloppée trois fois dans demarrage.js) : mode du jeu, dossier ouvert, repères
+  syncOptMode();
+  lastOptCat['f_' + folderOf(cat)] = cat; store.set('lastOptCat', lastOptCat);
+  syncSettingsRail();
   if (typeof state !== 'undefined' && state.view === 'reglages') setTimeout(() => { pageMarks('reglages'); }, 0);
+}
+/* Paramètres : une seule entrée, une seule présentation (barre globale, dossiers Compte / Appli / Jeu / Liens /
+   Données / Aide), d'où qu'on vienne. `depuis` dit où Retour ramène : 'hub' (page du jeu), 'game' (choix du jeu),
+   'news', 'map', 'support'. */
+function ouvrirParametres(cat, depuis){
+  settingsFrom = depuis || 'hub';
+  openOptCat(cat || lastOptCat.general);
+  go('reglages', 'settings');
 }
 /* ---------- Bêta : paramètres généraux et paramètres du jeu ---------- */
 const OPT_GAME = ['jeu', 'conduite', 'hud'];
@@ -20,14 +32,12 @@ function syncOptMode(){
   lastOptCat[optMode] = optCat; store.set('lastOptCat', lastOptCat);
   document.querySelectorAll('#optNav [data-oc], #navOptions [data-oc]').forEach(b => b.classList.toggle('hidden', OPT_GAME.includes(b.dataset.oc) !== (optMode === 'game')));
   const g = activeGame === 'ats' ? 'ats' : 'ets2', u = GAMES_UI[g], o = GAMES_UI[g === 'ats' ? 'ets2' : 'ats'];
-  const h = document.querySelector('#v-reglages > h1'); if (h) h.textContent = optMode === 'game' ? 'Paramètres ' + u.tag : 'Paramètres généraux';
+  const h = document.querySelector('#v-reglages > h1'); if (h) h.textContent = 'Paramètres';
   document.getElementById('optGameBar').classList.toggle('hidden', optMode !== 'game');
   setText('optGameTag', u.tag); setText('optGameName', u.name); setText('optCopyGame', 'Copier depuis ' + o.tag);
-  const sw = document.getElementById('optSwitchMode');
-  if (sw) sw.querySelector('span').textContent = optMode === 'game' ? 'Paramètres généraux' : 'Paramètres ' + u.tag;
-  if (typeof state !== 'undefined' && state.view === 'reglages') setText('spaceTitle', optMode === 'game' ? 'PARAMÈTRES ' + u.tag : 'PARAMÈTRES');
+  if (typeof state !== 'undefined' && state.view === 'reglages') setText('spaceTitle', 'PARAMÈTRES');
 }
-function openGameSettings(){ openOptCat(lastOptCat.game); go('reglages'); }
+function openGameSettings(){ ouvrirParametres(lastOptCat.game || 'jeu', 'hub'); }
 // Réglages du jeu choisi : chargés côté appli (HUD, seuils, unités), puis l'interface suit
 async function loadGameSettings(g){
   applyGameLabels(g);
@@ -85,15 +95,9 @@ function syncSettingsRail(){
     b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
     if (SET_FOLDERS[b.dataset.srail]) b.classList.toggle('hidden', !SET_FOLDERS[b.dataset.srail].some(catVisible));
   });
-  if (!inRail) {
-    // Hors du mode « Settings » : on remet ce que ce mode avait changé (lien Paramètres généraux, titre de dossier)
-    const sw = document.getElementById('optSwitchMode'); if (sw) sw.classList.remove('hidden');
-    const t = document.getElementById('optFolderTitle'); if (t) t.textContent = '';
-    return;
-  }
+  if (!inRail) { const t = document.getElementById('optFolderTitle'); if (t) t.textContent = ''; return; }
   // Dans le mode Paramètres : seulement les catégories du dossier ouvert
   document.querySelectorAll('#navOptions [data-oc]').forEach(b => b.classList.toggle('hidden', !SET_FOLDERS[f].includes(b.dataset.oc)));
-  const sw = document.getElementById('optSwitchMode'); if (sw) sw.classList.add('hidden');
   const t = document.getElementById('optFolderTitle'); if (t) t.textContent = ({ compte: 'Compte', appli: 'Appli', jeu: 'Jeu · ' + GAMES_UI[activeGame === 'ats' ? 'ats' : 'ets2'].tag, connexions: 'Liens', donnees: 'Données', aide: 'Aide' })[f];
 }
 function openFolder(f){
@@ -149,7 +153,7 @@ function runOptSearch(){
 }
 function renderPlugin(list, msg){
   const el = document.getElementById('pluginList');
-  if (!HAS_APP){ el.innerHTML = '<div class="soft">Disponible dans l\'application installée.</div>'; return; }
+  if (!HAS_APP){ el.innerHTML = etatVide(HORS_APPLI, { compact: true }); return; }
   el.innerHTML = list.length ? list.map(g => `<div class="item" style="cursor:default">
       <span style="font-size:20px;color:${g.status==='ok'?'var(--ok)':'var(--race)'}">${g.status==='ok'?'✓':'!'}</span>
       <div class="grow"><b>${g.name}</b><div class="muted" style="font-size:12px;overflow:hidden;text-overflow:ellipsis">${g.bin}</div></div>

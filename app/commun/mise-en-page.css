@@ -14,4 +14,8 @@
   .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
   .stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:4px}
   .stat b{font-size:var(--fs-sous)}
+  /* Chiffre clé : un seul composant (.stat, créé par kpi() dans commun/utilitaires.js), rangé dans une grille .kpis.
+     .ent-stats et .fr-stats sont d'anciens noms de la même grille. */
+  .kpis, .ent-stats, .fr-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:var(--sp-12)}
+  .kpis .stat b, .ent-stats .stat b, .fr-stats .stat b{display:block}
   .lbl{font-size:var(--fs-meta);font-weight:var(--fw-gras);letter-spacing:.03em}

@@ -67,7 +67,8 @@ test('la feuille de route sépare camion / car et détaille frais, revenu et sol
     fmt: value => String(value),
     km: value => `${value} km`,
     dur: min => `${Math.round(min)} min`,
-    escM: value => String(value == null ? '' : value).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+    escM: value => String(value == null ? '' : value).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])),
+    etatVide: phrase => `<div class="empty compact" role="status"><span>${phrase}</span></div>`
   };
   vm.runInNewContext(html.slice(start, end), context);
   const finished = {

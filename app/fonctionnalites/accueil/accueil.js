@@ -32,7 +32,7 @@ function renderAccueilResume(sn){
   const sig = JSON.stringify([!!(sn && sn.connected), j && [j.from, j.to, j.cargo, j.missionType], reste, dernier && dernier.ended, hudOn, S && [S.companyName, S.money]]);
   if (sig === accSig) return; accSig = sig;
   document.getElementById('hHud').innerHTML = `<span class="d" style="background:${hudOn ? 'var(--ok)' : 'var(--muted)'}"></span>HUD : ${hudOn ? 'activé' : 'désactivé'}`;
-  const liens = '<div class="acc-liens"><button class="btn" data-goto="cartePerso">Carte</button><button class="btn" data-goto="telemetrie">Télémétrie</button></div>';
+  const liens = '<div class="acc-liens"><button class="btn" data-goto="cartePerso">Carte</button><button class="btn" data-goto="telemetrie">Suivi de flotte</button></div>';
   let enCours;
   if (sn && sn.connected && j) enCours = `<h2 class="t-sous">En cours</h2>
     <div class="acc-route">${escM(j.from || '—')} → ${escM(j.to || '—')}</div>
@@ -43,7 +43,7 @@ function renderAccueilResume(sn){
   document.getElementById('accEnCours').innerHTML = enCours;
   document.getElementById('accDernier').innerHTML = `<h2 class="t-sous">Dernier trajet</h2>` + (dernier
     ? `<div class="acc-route">${escM(dernier.from || '—')} → ${escM(dernier.to || '—')}</div><div class="muted">${new Date(dernier.ended).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} · ${km(dernier.distance)} · ${escM(routeStatus(dernier).label)}</div>`
-    : '<p class="soft">Aucun trajet terminé pour l’instant.</p>') + '<div class="acc-liens"><button class="btn" data-goto="feuilleRoute">Feuille de route</button></div>';
+    : etatVide('Aucun trajet terminé pour l’instant.', { compact: true })) + '<div class="acc-liens"><button class="btn" data-goto="feuilleRoute">Feuille de route</button></div>';
   document.getElementById('accEntreprise').innerHTML = `<h2 class="t-sous">Mon entreprise</h2>` + (S
     ? `<div class="acc-route">${escM(S.companyName || S.profileName || 'Mon entreprise')}</div><div class="muted">${S.bilan && S.bilan.trucks != null ? `${S.bilan.trucks} camion(s) · ${S.bilan.garages} garage(s)` : ''}</div>`
     : '<p class="soft">Lis la sauvegarde de ton profil pour voir ton entreprise.</p>') + '<div class="acc-liens"><button class="btn" data-goto="entreprise">Vue d’ensemble</button></div>';

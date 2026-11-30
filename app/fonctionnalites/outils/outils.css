@@ -17,7 +17,6 @@
   .anl .iss{color:var(--soft);font-size:var(--fs-meta);margin-top:2px}
   .prof .bk{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:var(--fs-second)}
   .atbody .panel{border-color:color-mix(in srgb,var(--accent) 24%,var(--line));box-shadow:0 10px 26px rgba(0,0,0,.12)}
-  .atbody .stat{border-radius:14px;transition:border-color .16s ease,transform .16s ease}
   /* Truck Tools : cartes d'outils, véhicule actuel, plaques */
   .atfloat{position:fixed;z-index:40;bottom:18px;right:26px;left:calc(var(--navw, 264px) + 26px);margin:0 auto;max-width:980px;display:flex;align-items:center;gap:12px;padding:10px 12px 10px 14px;
     background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--accent) 40%,var(--line));border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
@@ -68,7 +67,6 @@
   .tradio input{accent-color:var(--accent);margin-top:3px}.tradio span{display:flex;flex-direction:column;gap:2px}.tradio small{color:var(--muted);font-size:var(--fs-meta)}
   .tform input[type=range]{width:100%;accent-color:var(--accent)}
   .tmsg{margin-top:16px;padding:12px 14px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:var(--accent-soft);font-size:var(--fs-second)}
-  .atbody .stat:hover{border-color:var(--accent);transform:translateY(-1px)}
   [data-theme="clair"] .hero{background:linear-gradient(180deg,#FFFFFF 0%,#F3F3F3 100%)}
   .optrow{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--line)}
   .optrow > div:first-child{display:flex;flex-direction:column;gap:3px;max-width:560px;font-size:var(--fs-second)}

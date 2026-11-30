@@ -20,7 +20,7 @@ function syncAtelierSwitches(st){
 const fmtDate = ms => ms ? new Date(ms).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }) : '–';
 async function renderConsole(msg){
   const box = document.getElementById('atConsole');
-  if (!HAS_APP) { box.innerHTML = '<div class="empty">Disponible dans l\'appli installée.</div>'; return; }
+  if (!HAS_APP) { box.innerHTML = etatVide(HORS_APPLI); return; }
   const rows = [];
   for (const g of ['ets2', 'ats']) {
     const r = await window.tel.atelier.consoleState(g);

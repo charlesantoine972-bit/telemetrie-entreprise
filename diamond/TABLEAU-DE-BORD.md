@@ -17,7 +17,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 | 1 | Tableau de bord, notes regroupées | fait |
 | 2 | Corrections du test (Q) | fait (Q14 vérifié au lot 9, N1 passe au lot 4) |
 | 3 | Accessibilité (A) + libellés français (N2) | fait |
-| 4 | Paramètres réunis, composants communs, accroches Diamond (U, N, T) | à faire |
+| 4 | Paramètres réunis, composants communs, accroches Diamond (N1, N3 à N5, U1, U3 à U5) | fait (U2 et la fin d'U6 passent au lot 8) |
 | 5 | Édition de sauvegarde avec blocages (F1) | à faire |
 | 6 | Modes de jeu + Mode réaliste (F2 à F4) | à faire |
 | 7 | Dépenses « rentabilité » + débrief de fin de mission (F5, F6) | à faire |
@@ -44,21 +44,21 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 
 ## Interface (front-end)
 
-- [ ] **U1** · Haute — Titres de page collés au bloc suivant (`.tch-typo h1{margin:0}`) : en-tête de page commun `.page-tete` avec un espace en token.
-- [ ] **U2** · Haute — Règle « tokens uniquement » étendue à `fonctionnalites/` (269 `style=""` dans `index.html`, 19 arrondis, 21 `font-size:13px`) : migration page par page + test.
-- [ ] **U3** · Moyenne — Écrans Diamond (`carte-diamond.js`, `marketplace-diamond.js`) : remplacer les déplacements de nœuds et les recherches de textes par des points d'accroche (`data-edition="diamond"`, événements `tch:*`).
-- [ ] **U4** · Moyenne — Un seul composant « chiffre clé » (`.kpi`) au lieu de cinq (`.stat`, `.fr-stats`, `.ent-stats`, `.atbody .stat`, `statBox()`).
-- [ ] **U5** · Moyenne — Un seul composant « état vide » (icône, titre, phrase, action), un seul message par espace.
-- [ ] **U6** · Basse — `demarrage.js` : `openOptCat` enveloppé 3 fois ; gabarits de 700 caractères dans `outils.js`.
+- [x] **U1** · Haute — Titres de page collés au bloc suivant (`.tch-typo h1{margin:0}`) : en-tête de page commun `.page-tete` avec un espace en token. (lot 4 : espace `--sp-20` sous le titre de chaque page, classe `.page-tete`)
+- [ ] **U2** · Haute (lot 8, avec la direction artistique) — Règle « tokens uniquement » étendue à `fonctionnalites/` (269 `style=""` dans `index.html`, 19 arrondis, 21 `font-size:13px`) : migration page par page + test.
+- [x] **U3** · Moyenne — Écrans Diamond (`carte-diamond.js`, `marketplace-diamond.js`) : remplacer les déplacements de nœuds et les recherches de textes par des points d'accroche (`data-edition="diamond"`, événements `tch:*`). (lot 4 : `html[data-edition="diamond"]` + `.seulement-diamond` pour la Marketplace, événement `tch:carte` pour la carte ; plus aucune recherche de texte. Les blocs de la carte restent déplacés par leur id.)
+- [x] **U4** · Moyenne — Un seul composant « chiffre clé » (`.kpi`) au lieu de cinq (`.stat`, `.fr-stats`, `.ent-stats`, `.atbody .stat`, `statBox()`). (lot 4 : `.stat` + grille `.kpis`, fonction `kpi()`)
+- [x] **U5** · Moyenne — Un seul composant « état vide » (icône, titre, phrase, action), un seul message par espace. (lot 4 : `etatVide()` et `.empty` / `.empty.compact`)
+- [ ] **U6** · Basse — `demarrage.js` : `openOptCat` enveloppé 3 fois (corrigé, lot 4) ; gabarits de 700 caractères dans `outils.js` (lot 8).
 - [ ] **U7** · Basse — Launcher : reprendre `tokens.css` et `typographie.css` de l'appli (police, accent, focus, case à cocher).
 
 ## Navigation et textes
 
-- [ ] **N1** · Haute — Paramètres : une seule entrée « Paramètres », deux groupes (Appli, Jeu ETS2 / ATS), même nom partout (fini Options / Settings / Paramètres ETS2).
+- [x] **N1** · Haute — Paramètres : une seule entrée « Paramètres », deux groupes (Appli, Jeu ETS2 / ATS), même nom partout (fini Options / Settings / Paramètres ETS2). (lot 4 : une seule présentation, dossiers de la barre globale, `ouvrirParametres()` ; Retour ramène d'où l'on vient)
 - [x] **N2** · Moyenne — Libellés de la barre globale en français : Jeux, Actus, Marketplace, Carte, Paramètres, Aide. (lot 3)
-- [ ] **N3** · Moyenne — Glossaire (`REFERENTIEL-UI.md`) : un seul libellé par donnée (« Distance restante (GPS) », « Temps restant », « car »).
-- [ ] **N4** · Moyenne — Marketplace : « Bientôt » visible alors que « Pages en préparation » est désactivé ; description de cette option à mettre à jour ; « Changer d'espace » parle encore de « Carrière ».
-- [ ] **N5** · Décision de Charles — Télémétrie reste dans Entreprise, renommée « Suivi de flotte ».
+- [x] **N3** · Moyenne — Glossaire (`REFERENTIEL-UI.md`) : un seul libellé par donnée (« Distance restante (GPS) », « Temps restant », « car »). (lot 4 : glossaire §9.1 du référentiel, libellés alignés)
+- [x] **N4** · Moyenne — Marketplace : « Bientôt » visible alors que « Pages en préparation » est désactivé ; description de cette option à mettre à jour ; « Changer d'espace » parle encore de « Carrière ». (lot 4 : « À venir » pour les contenus, description de l'option, menu des espaces sans « Carrière »)
+- [x] **N5** · Décision de Charles — Télémétrie reste dans Entreprise, renommée « Suivi de flotte ». (lot 4)
 
 ## Direction artistique
 

@@ -74,6 +74,9 @@
 .tch-typo h1 { font-size: var(--fs-titre);   font-weight: var(--fw-demi); line-height: var(--lh-titre); color: var(--text); margin: 0; }
 .tch-typo h2 { font-size: var(--fs-section); font-weight: var(--fw-demi); line-height: var(--lh-titre); color: var(--text); margin: 0; }
 .tch-typo h3 { font-size: var(--fs-sous);    font-weight: var(--fw-demi); line-height: var(--lh-titre); color: var(--text); margin: 0; }
+/* En-tête de page commun : le titre de chaque page (h1 direct d'une section de <main>, ou .page-tete) est séparé
+   du bloc suivant par un espace fixe. Les en-têtes avec un sur-titre (.lbl) le gardent juste au-dessus. */
+.tch-typo main > section > h1, .tch-typo .page-tete { margin: 0 0 var(--sp-20); }
 .tch-typo strong, .tch-typo b { font-weight: var(--fw-demi); }
 
 /* Chiffres alignés : télémétrie, tableaux, rapports */

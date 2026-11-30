@@ -31,7 +31,7 @@ function hudPreview(d, profile){
   }
   hudRender(document.querySelector(`[data-hud-preview="${profile}"]`), data);
   if (!hudDemo) setText(profile === 'bus' ? 'hudStageTagBus' : 'hudStageTagTruck',
-    source.connected ? 'APERÇU · DONNÉES DU JEU' : isBus ? 'APERÇU BUS / CAR · EXEMPLE' : 'APERÇU CAMION · EXEMPLE');
+    source.connected ? 'APERÇU · DONNÉES DU JEU' : isBus ? 'APERÇU CAR · EXEMPLE' : 'APERÇU CAMION · EXEMPLE');
 }
 // Diagnostic : champs bus_job et véhicule reçus du plugin
 let coachDiagText = '';
@@ -45,7 +45,7 @@ async function renderCoachDiag(){
   const rows = list => list.length ? `<table style="width:100%;border-collapse:collapse;font-size:12px">${list.map(f => `<tr><td style="padding:3px 8px 3px 0;white-space:nowrap;vertical-align:top"><code>${esc(f.name)}</code></td><td style="padding:3px 0;word-break:break-word">${esc(f.value)}</td></tr>`).join('')}</table>` : '<p class="muted">Rien reçu.</p>';
   const co = c.coach || {};
   const found = [['Ligne', co.lineNumber], ['Terminus', co.lineName], ['Prochain arrêt', co.nextStop], ['Avance / retard (min)', co.scheduleMarginMinutes], ['Passagers', co.passengers], ['Places', co.capacity], ['Temp. extérieure', co.outsideTemp], ['Temp. cabine', co.cabinTemp]];
-  body.innerHTML = `<p style="margin:6px 0"><b>Véhicule :</b> ${esc(c.vehicleName || '—')} <code>${esc(c.vehicleId || '')}</code> · ${c.coachVehicle ? 'reconnu comme car' : 'non reconnu comme car'} · profil affiché : ${c.vehicleType === 'car' ? 'bus / car' : 'camion'} · plugin ${esc(c.plugin || '?')}${c.mandatoryBreak ? ' · pause obligatoire reçue' : ''}</p>
+  body.innerHTML = `<p style="margin:6px 0"><b>Véhicule :</b> ${esc(c.vehicleName || '—')} <code>${esc(c.vehicleId || '')}</code> · ${c.coachVehicle ? 'reconnu comme car' : 'non reconnu comme car'} · profil affiché : ${c.vehicleType === 'car' ? 'car' : 'camion'} · plugin ${esc(c.plugin || '?')}${c.mandatoryBreak ? ' · pause obligatoire reçue' : ''}</p>
     <p style="margin:6px 0"><b>Lu par l’appli :</b> ${found.map(([k, v]) => `${k} : ${v == null || v === '' ? '<span class="muted">—</span>' : esc(v)}`).join(' · ')}</p>
     <h3 style="margin:12px 0 4px;font-size:14px">Service car (bus_job)${c.busJob ? '' : ' : aucun service en cours'}</h3>${rows(c.busJobFields || [])}
     <h3 style="margin:12px 0 4px;font-size:14px">Véhicule (truck)</h3>${rows(c.truckFields || [])}
