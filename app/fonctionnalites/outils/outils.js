@@ -109,6 +109,7 @@ function renderAtPage(view){
     html = vheroHtml('trailer', T.attached) + toolGrid('at-remorque', S) + fleetTable('trailer', S) + msgRow();
   }
   body.innerHTML = html;
+  verrouillerProfil(view);
   body.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => openTool(b.dataset.tool));
   body.querySelectorAll('[data-gopage]').forEach(b => b.onclick = () => go(b.dataset.gopage));
   body.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { const i = document.getElementById(b.dataset.lvl); i.value = Math.max(Number(i.value) || 0, Number(b.dataset.v)); });
@@ -117,6 +118,23 @@ function renderAtPage(view){
   const skMax = document.getElementById('skMax'); if (skMax) skMax.onclick = () => mx('sk_', atSel.info.truckSkills);
   const ckMax = document.getElementById('ckMax'); if (ckMax) ckMax.onclick = () => mx('ck_', atSel.info.coachSkills);
   const ap = document.getElementById('atApply'); if (ap) ap.onclick = () => atApply(view);
+}
+/* Mode réaliste : argent, XP et compétences du profil grisés, avec la raison (outils bloqués : toolCard) */
+// Jeu du profil choisi dans Truck & Coach Tools (le Mode réaliste se règle par jeu)
+const jeuAtelier = () => String(atSel.profileId || '').split('/')[0] || undefined;
+function verrouillerProfil(view){
+  if (view !== 'at-profil' || typeof modeRealiste !== 'function' || !modeRealiste(jeuAtelier())) return;
+  const champs = ['eMoney', 'eXp', 'skMax', ...((atSel.info && atSel.info.truckSkills) || []).map(k => 'sk_' + k.key)];
+  champs.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = true; });
+  document.querySelectorAll('#v-at-profil .atbody [data-add], #v-at-profil .atbody [data-lvl]').forEach(b => { b.disabled = true; });
+  ['eFuel', 'eRepair'].forEach(id => { const el = document.getElementById(id); if (el) { el.checked = false; el.disabled = true; } });
+  const m = document.getElementById('eMoney'); const ligne = m && m.closest('.row');
+  if (ligne && !document.getElementById('verrouNote')) {
+    const n = document.createElement('div'); n.className = 'verrou-note'; n.id = 'verrouNote'; n.setAttribute('role', 'note');
+    n.innerHTML = `<span aria-hidden="true">🔒</span><span>Argent, XP et compétences : ${escM(RAISON_REALISTE)} ${lienModes()}</span>`;
+    ligne.before(n);
+    n.querySelector('[data-gopage]').onclick = () => go('modes');
+  }
 }
 async function atApply(view){
   const S = atSel.summary, e = {}, list = [];
@@ -137,6 +155,7 @@ async function atApply(view){
   if (chk('eCities')) { e.visitAllCities = true; list.push('Toutes les villes visitées'); }
   if (chk('eFuel')) { e.refuelAll = true; list.push('Plein de tous les véhicules'); }
   if (chk('eRepair')) { e.repairAll = true; list.push('Réparation complète'); }
+  if (typeof clesBloquees === 'function' && clesBloquees(e, jeuAtelier()).length) { atSel.msg = RAISON_REALISTE; announce(atSel.msg); renderAtPage(view); return; }
   if (bad.length) { atSel.msg = 'Valeur invalide : ' + [...new Set(bad)].join(', ') + '. Écris un nombre.'; announce(atSel.msg); renderAtPage(view); return; }
   if (!list.length) { atSel.msg = 'Aucun changement à appliquer.'; renderAtPage(view); return; }
   const slotLabel = (atSel.slots.find(x => x.slot === atSel.slot) || {}).label || atSel.slot;
@@ -194,6 +213,11 @@ function vheroHtml(kind, v){
     <div class="vh-gauges">${gauges}</div></div>`;
 }
 function toolCard(t, S){
+  // Mode réaliste (fonctionnalites/modes/modes.js) : outil grisé, cadenas, raison et lien vers le réglage
+  const verrou = typeof verrouRealiste === 'function' ? verrouRealiste(t.id, jeuAtelier()) : null;
+  if (verrou) return `<article class="tcard off verrou" aria-disabled="true"><div class="tart">${tIcon(t.icon, 46)}</div>
+    <div class="tcard-b"><h3>🔒 ${escM(t.title)}</h3><p>${escM(t.desc)}</p></div>
+    <div class="tcard-f"><span class="muted" style="font-size:12px">${escM(RAISON_REALISTE)}</span>${lienModes()}</div></article>`;
   const off = t.off ? t.off(S) : '';
   return `<article class="tcard${off ? ' off' : ''}"><div class="tart${window.ILLU && ILLU[t.id] ? ' il-on' : ''}">${(window.ILLU && ILLU[t.id]) || tIcon(t.icon, 46)}</div>
     <div class="tcard-b"><h3>${escM(t.title)}</h3><p>${escM(t.desc)}</p>${t.meta ? `<div class="tmeta">${t.meta(S)}</div>` : ''}</div>
@@ -358,6 +382,8 @@ async function openTool(id){
   await atSend(c.e, state.view);
 }
 async function atSend(e, view){
+  const bloque = typeof clesBloquees === 'function' ? clesBloquees(e, jeuAtelier()) : [];
+  if (bloque.length) { atSel.msg = RAISON_REALISTE; announce(atSel.msg); renderAtPage(view); return; }
   atSel.msg = 'Modification en cours…'; renderAtPage(view);
   const r = await window.tel.atelier.apply(atSel.profileId, atSel.slot, e);
   if (!r.ok) { atSel.msg = r.error; announce('Erreur : ' + r.error); renderAtPage(view); return; }

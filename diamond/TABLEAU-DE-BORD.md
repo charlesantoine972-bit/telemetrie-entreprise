@@ -19,7 +19,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 | 3 | Accessibilité (A) + libellés français (N2) | fait |
 | 4 | Paramètres réunis, composants communs, accroches Diamond (N1, N3 à N5, U1, U3 à U5) | fait (U2 et la fin d'U6 passent au lot 8) |
 | 5 | Édition de sauvegarde (F1) | fait (blocages : lot 6) |
-| 6 | Modes de jeu + Mode réaliste (F2 à F4) | à faire |
+| 6 | Modes de jeu + Mode réaliste (F2 à F4) | fait |
 | 7 | Dépenses « rentabilité » + débrief de fin de mission (F5, F6) | à faire |
 | 8 | Direction artistique unifiée + launcher (D) | à faire |
 | 9 | Contrôle final de toutes les pages, Diamond 1.0 | à faire |
@@ -83,9 +83,9 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 ## Fonctionnalités Diamond 1.0
 
 - [x] **F1** — Édition de sauvegarde (`atelier.apply`, 22 outils), S10 et S17 corrigés, écriture atomique, comparée au JS sur de vraies sauvegardes ; outils bloqués par le Mode réaliste. (lot 5 : `edition.rs`, 15 cas identiques au JS ; essayée dans Diamond sur un profil d'essai ; sur une vraie sauvegarde de Charles : `node tools/edition-reference.cjs --sauvegarde …` puis le test `vraie_sauvegarde`. Le blocage par le Mode réaliste est F3, lot 6.)
-- [ ] **F2** — Panneau « Modes de jeu » (menu « En jeu ») : cartes de réglage, étiquettes « Règles » / « Affichage », état écrit, liste « Bloque » / « Ajoute », confirmation.
-- [ ] **F3** — Mode réaliste : bloque Réparer, Carburant, Argent, XP, Compétences dans Truck & Coach Tools (grisés, cadenas, raison, lien vers le réglage).
-- [ ] **F4** — Mode réaliste, premières règles : chronotachygraphe (conduite / pause / journée, alertes, infractions) et usure de la batterie (modèle de l'appli, remise à neuf à la réparation).
+- [x] **F2** — Panneau « Modes de jeu » (menu « En jeu ») : cartes de réglage, étiquettes « Règles » / « Affichage », état écrit, liste « Bloque » / « Ajoute », confirmation. (lot 6 : `fonctionnalites/modes/`, réglage par jeu ; une seule carte pour l'instant, « Règles »)
+- [x] **F3** — Mode réaliste : bloque Réparer, Carburant, Argent, XP, Compétences dans Truck & Coach Tools (grisés, cadenas, raison, lien vers le réglage). (lot 6 : cartes d'outils et champs du profil, refus aussi à l'envoi ; essayé dans Diamond)
+- [x] **F4** — Mode réaliste, premières règles : chronotachygraphe (conduite / pause / journée, alertes, infractions) et usure de la batterie (modèle de l'appli, remise à neuf à la réparation). (lot 6 : 4 h 30 / 45 min / 9 h / repos 9 h en temps du jeu, alertes à 15 min, annonces lecteur d'écran ; batterie 0,0005 %/km + 0,01 %/démarrage, neuve quand l'usure du moteur baisse ; testés dans `tools/verify.test.js`. À régler en vrai jeu avec Charles.)
 - [ ] **F5** — Dépenses « rentabilité » : bénéfice par mission, coût au km, consommation, amendes par type et par pays.
 - [ ] **F6** — Débrief de fin de mission : note de conduite, bénéfice, trajet.
 

@@ -246,7 +246,7 @@ test('refonte (bêta 5) : menu En jeu / Entreprise, espace Entreprise sur le mod
   const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
   const hub = html.slice(html.indexOf('id="navHub"'), html.indexOf('id="navEntreprise"'));
   const vues = [...hub.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(vues, ['accueil', 'cartePerso', 'hud', 'entreprise'], 'Hub : Accueil, Carte, HUD puis une seule entrée Entreprise');
+  assert.deepEqual(vues, ['accueil', 'cartePerso', 'hud', 'modes', 'entreprise'], 'Hub : Accueil, Carte, HUD, Modes de jeu (Diamond 1.0) puis une seule entrée Entreprise');
   assert.match(hub, />En jeu</);
   const ent = html.slice(html.indexOf('id="navEntreprise"'), html.indexOf('</nav>', html.indexOf('id="navEntreprise"')));
   assert.match(ent, /id="entBack"/);
@@ -1335,4 +1335,46 @@ test('bêta 6 : Entreprise lit seule la dernière sauvegarde du profil le plus r
   assert.equal(appels.length, 1, 'essai quand même : une sauvegarde en texte clair se lit sans l’outil');
   assert.match(box.innerHTML, /outil de déchiffrement des sauvegardes \(decrypt_truck\) est introuvable/);
   assert.doesNotMatch(src, /atelier\.apply|atelier\.save\b/, 'lecture seule');
+});
+
+test('Diamond 1.0 (F2 à F4) : Mode réaliste — blocages, chronotachygraphe et batterie', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'app', 'fonctionnalites', 'modes', 'modes.js'), 'utf8');
+  const memoire = {};
+  const ctx = { store: { get: (k, d) => (k in memoire ? JSON.parse(memoire[k]) : d), set: (k, v) => { memoire[k] = JSON.stringify(v); } },
+    activeGame: 'ets2', announce: () => {}, state: { view: 'accueil' } };
+  vm.runInNewContext(src + '\nthis.api = { chronoAvancer, batterieAvancer, verrouRealiste, clesBloquees, changerModes, modesDe };', ctx);
+  const A = ctx.api;
+  // Blocages : rien tant que le mode est désactivé, puis Réparer, Carburant, Argent, XP, Compétences
+  assert.strictEqual(A.verrouRealiste('truckRepair'), null);
+  A.changerModes({ realiste: true });
+  for (const k of ['truckRepair', 'trailerRepair', 'busRepair', 'repairAll', 'truckFuel', 'busFuel', 'refuelAll', 'money', 'xp', 'busXp', 'coachXp', 'skills', 'coachSkills']) assert.ok(A.verrouRealiste(k), k);
+  for (const k of ['truckPlate', 'garages', 'teleport', 'profileName', 'truckKm']) assert.strictEqual(A.verrouRealiste(k), null, k);
+  assert.deepStrictEqual([...A.clesBloquees({ money: 5, truckPlate: {} })], ['money']);
+  assert.strictEqual(A.modesDe('ats').realiste, false, 'réglage séparé par jeu');
+  // Chronotachygraphe : 4 h 30 de conduite → alerte puis infraction ; pause de 45 min → remis à zéro
+  let e = null; const evs = [];
+  const pas = (t, kmh) => { const r = A.chronoAvancer(e, { gameTime: t, speed: kmh / 3.6, paused: false }); e = r.e; evs.push(...r.evenements); };
+  let t = 600; pas(t, 80);
+  for (let i = 0; i < 28; i++) { t += 10; pas(t, 80); }          // 4 h 40 de conduite
+  assert.strictEqual(e.continu, 280); assert.strictEqual(e.jour, 280);
+  assert.ok(evs.some(x => x.niveau === 'alerte' && /15 min/.test(x.texte)));
+  assert.strictEqual(e.infractions.length, 1); assert.strictEqual(e.infractions[0].type, 'continu');
+  t += 45; pas(t, 0);                                            // pause de 45 min
+  assert.strictEqual(e.continu, 0); assert.strictEqual(e.jour, 280);
+  for (let i = 0; i < 27; i++) { t += 10; pas(t, 80); }          // 4 h 30 de plus : 9 h 10 dans la journée
+  assert.strictEqual(e.jour, 550);
+  assert.deepStrictEqual([...e.infractions.map(x => x.type)], ['continu', 'jour']);
+  t += 600; pas(t, 0);                                           // repos de 10 h : nouvelle journée
+  assert.strictEqual(e.jour, 0);
+  const pause = A.chronoAvancer(e, { gameTime: t + 100, speed: 20, paused: true }); assert.strictEqual(pause.e.t, t, 'jeu en pause : rien ne compte');
+  const autre = A.chronoAvancer(e, { gameTime: 5, speed: 20 }); assert.strictEqual(autre.e.jour, 0); assert.strictEqual(autre.e.infractions.length, 2, 'autre sauvegarde : temps remis à zéro, infractions gardées');
+  // Batterie : usure au km et au démarrage, remise à neuf quand l'usure du moteur baisse (réparation)
+  let b = null; const ev2 = [];
+  const rel = (odo, rpm, usure) => { const r = A.batterieAvancer(b, { odometer: odo, rpm, wear: { engine: usure } }); b = r.b; ev2.push(...r.evenements); };
+  rel(1000, 0, 0.2); rel(1000, 800, 0.2);                        // un démarrage
+  for (let km = 1010; km <= 2000; km += 10) rel(km, 800, 0.2);   // 1 000 km
+  assert.ok(Math.abs(b.sante - (100 - 0.01 - 0.5)) < 1e-9, String(b.sante)); assert.strictEqual(b.demarrages, 1);
+  rel(5000, 800, 0.2); assert.ok(Math.abs(b.sante - 99.49) < 1e-9, 'saut de compteur ignoré');
+  rel(5010, 800, 0.05); assert.ok(Math.abs(b.sante - (100 - 10 * 0.0005)) < 1e-9, 'réparation : batterie neuve (puis 10 km roulés)');
+  assert.ok(ev2.some(x => /batterie neuve/.test(x.texte)));
 });

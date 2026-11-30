@@ -7,7 +7,7 @@ let state = { side:'hub', view:'accueil', metric:'total', period:'mois', profile
 const lastView = { hub: 'accueil', market: 'mk-discover', atelier: 'at-saves' };
 /* Espace Entreprise : même mécanique que l'espace Paramètres (le menu du Hub est remplacé par le sien, avec Retour) */
 const ENT_VIEWS = ['entreprise', 'feuilleRoute', 'flotte', 'garages', 'finances', 'telemetrie'];
-const EN_JEU_VIEWS = ['accueil', 'cartePerso', 'hud'];
+const EN_JEU_VIEWS = ['accueil', 'cartePerso', 'hud', 'modes'];
 let lastEnJeu = 'accueil';   // page « En jeu » où revenir avec Retour
 const inEntreprise = () => state.side === 'hub' && ENT_VIEWS.includes(state.view);
 function setSide(side){
@@ -147,6 +147,7 @@ function go(view, rail){
   if (view === 'mk-news') renderMkNews();
   if (view === 'news') renderNewsPage();
   if (view === 'hud') renderHudPage();
+  if (view === 'modes') renderModes();
   if (view === 'feuilleRoute') frOuvrirOnglet(frOnglet);
   if (['entreprise', 'flotte', 'garages', 'finances'].includes(view)) renderEntreprise(view);
   if (view === 'cartePerso') openMap();

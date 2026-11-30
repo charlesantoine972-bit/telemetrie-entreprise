@@ -13,6 +13,8 @@
   .kv .k span:last-child{font-size:var(--fs-sous)}
   .steps{margin:0;padding-left:20px;line-height:1.9;color:var(--soft)}
   .btn{height:42px;padding:0 16px;border-radius:10px;border:1px solid var(--ctl);background:var(--panel);color:var(--text);font-weight:var(--fw-demi);font-size:var(--fs-second)}
+  /* Bouton inactif : visiblement grisé (le curseur dit aussi qu'on ne peut pas cliquer) */
+  .btn:disabled{opacity:.55;cursor:not-allowed}
   .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
   .btn.danger{color:var(--race);border-color:color-mix(in srgb,var(--race) 55%,var(--ctl))}
   .btn.danger:disabled{opacity:.45;cursor:not-allowed}
