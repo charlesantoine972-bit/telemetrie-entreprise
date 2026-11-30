@@ -85,7 +85,12 @@ function syncSettingsRail(){
     b.classList.toggle('on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
     if (SET_FOLDERS[b.dataset.srail]) b.classList.toggle('hidden', !SET_FOLDERS[b.dataset.srail].some(catVisible));
   });
-  if (!inRail) return;
+  if (!inRail) {
+    // Hors du mode « Settings » : on remet ce que ce mode avait changé (lien Paramètres généraux, titre de dossier)
+    const sw = document.getElementById('optSwitchMode'); if (sw) sw.classList.remove('hidden');
+    const t = document.getElementById('optFolderTitle'); if (t) t.textContent = '';
+    return;
+  }
   // Dans le mode Paramètres : seulement les catégories du dossier ouvert
   document.querySelectorAll('#navOptions [data-oc]').forEach(b => b.classList.toggle('hidden', !SET_FOLDERS[f].includes(b.dataset.oc)));
   const sw = document.getElementById('optSwitchMode'); if (sw) sw.classList.add('hidden');
@@ -93,7 +98,8 @@ function syncSettingsRail(){
 }
 function openFolder(f){
   const cats = SET_FOLDERS[f].filter(catVisible);
-  const pick = cats.includes(lastOptCat['f_' + f]) ? lastOptCat['f_' + f] : cats[0];
+  // Un dossier s'ouvre toujours sur sa première catégorie (Appli → Général) : plus prévisible que la dernière vue
+  const pick = cats[0];
   if (pick) openOptCat(pick);
   document.querySelector('main').scrollTop = 0;
 }

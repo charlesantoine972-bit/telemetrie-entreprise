@@ -28,6 +28,14 @@ const ROUTES = ['match', ['get', 'r'], 'freeway', '#9a9da2', 'divided', '#83878c
 const ROUTES_BORD = ['match', ['get', 'r'], 'freeway', '#2d3034', '#24272b'];
 const LARGEUR = ['interpolate', ['exponential', 1.5], ['zoom'], 3, ['match', ['get', 'r'], 'freeway', 0.6, 0.35], 6, ['match', ['get', 'r'], 'freeway', 1.2, 0.7], 9, 2.4, 12, 7, 14, 22];
 
+// Sans WebGL (pilote graphique trop ancien ou désactivé), la carte ne peut pas se dessiner : on le dit au lieu
+// d'afficher un fond vide.
+const glOk = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+if (!glOk) {
+  note('La carte ne peut pas s\'afficher : ton PC ne donne pas accès à WebGL (accélération graphique). Mets à jour le pilote de ta carte graphique, puis relance l\'appli.');
+  throw new Error('WebGL indisponible');
+}
+
 const map = new maplibregl.Map({
   container: 'carte',
   attributionControl: false,

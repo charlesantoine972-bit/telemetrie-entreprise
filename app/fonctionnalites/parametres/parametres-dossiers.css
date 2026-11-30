@@ -26,3 +26,4 @@
   .setrow.flash,.optgroup.flash{animation:optFlash 2.2s ease-out}
   @keyframes optFlash{0%,35%{background:var(--accent-soft);box-shadow:inset 4px 0 0 var(--accent)}100%{background:transparent;box-shadow:none}}
   .optfolder{font-size:var(--fs-meta);font-weight:var(--fw-gras);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:6px 12px 4px}
+  .optfolder:empty{display:none}

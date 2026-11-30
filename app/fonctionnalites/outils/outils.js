@@ -209,12 +209,12 @@ const TOOLS = {
   truckFuel: { page: 'at-camion', icon: 'fuel', title: 'Carburant', desc: 'Fais le plein, ou passe à un réservoir géant pour rouler presque sans fin.',
     meta: S => { const c = S.tools.trucks.find(t => t.current); return `Réservoir : <b>${c ? pct(c.fuel) : '–'}</b>`; },
     form: () => radio('tgt', [['current', 'Mon camion'], ['all', 'Toute la flotte']], 'current') +
-      `<label class="field" style="margin-top:12px"><span>Niveau : <b id="fuelOut">100 %</b></span><input type="range" id="fuelLvl" min="0" max="1000" step="10" value="100" oninput="document.getElementById('fuelOut').textContent=this.value+' %'+(this.value>100?' (réservoir géant)':'')"></label>
+      `<label class="field" style="margin-top:12px"><span>Niveau : <b id="fuelOut">100 %</b></span><input type="range" id="fuelLvl" min="0" max="1000" step="10" value="100" data-act="fuel-out"></label>
       <div class="muted" style="font-size:12px">100 % = plein. Au-delà (jusqu'à 1 000 %), le réservoir contient plus que sa capacité : le carburant dure beaucoup plus longtemps.</div>`,
     collect: () => { const l = Number(mv('fuelLvl')) / 100; return { e: { truckFuel: { target: rval('tgt'), level: l } }, list: [`Carburant à ${Math.round(l * 100)} % (${rval('tgt') === 'all' ? 'toute la flotte' : 'mon camion'})`] }; } },
   truckKm: { page: 'at-camion', icon: 'gauge', title: 'Kilométrage', desc: 'Change le compteur kilométrique de ton camion.',
     meta: S => { const c = S.tools.trucks.find(t => t.current); return c ? `Compteur : <b>${nf(c.odometer)} km</b>` : ''; }, off: S => S.tools.trucks.some(t => t.current) ? '' : 'Aucun camion attribué',
-    form: S => `<label class="field">Nouveau kilométrage (km)<input id="kmV" type="number" min="0" max="9999999" step="1" value="${(S.tools.trucks.find(t => t.current) || {}).odometer || 0}"></label><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn" onclick="document.getElementById('kmV').value=0">Neuf (0 km)</button></div>`,
+    form: S => `<label class="field">Nouveau kilométrage (km)<input id="kmV" type="number" min="0" max="9999999" step="1" value="${(S.tools.trucks.find(t => t.current) || {}).odometer || 0}"></label><div class="row" style="gap:8px;margin-top:8px"><button type="button" class="btn" data-set="kmV" data-val="0">Neuf (0 km)</button></div>`,
     collect: () => ({ e: { truckKm: Number(mv('kmV')) }, list: ['Compteur à ' + nf(mv('kmV')) + ' km'] }) },
   truckPlate: { page: 'at-camion', icon: 'plate', title: 'Plaque d\'immatriculation', desc: 'Ton propre texte et sa couleur, sur ton camion.',
     meta: S => { const c = S.tools.trucks.find(t => t.current); return c && c.plate ? `<span class="tplate sm">${escM(c.plate)}</span>` : ''; }, off: S => S.tools.trucks.some(t => t.current) ? '' : 'Aucun camion attribué',
@@ -251,14 +251,14 @@ const TOOLS = {
   coachXp: { page: 'at-coach', icon: 'bus', title: 'Expérience car', desc: 'Change l\'XP de ta carrière car, ou passe directement au niveau qui débloque tout.',
     meta: S => `<b>${nf(S.busXp)}</b> XP · niveau ${lvlCoach(S.busXp)}`,
     form: S => `<label class="field">Expérience car (XP)<input id="cxV" type="number" min="0" step="1" value="${S.busXp}"></label>
-      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" onclick="const i=document.getElementById('cxV');i.value=(+i.value||0)+10000">+10 000</button><button type="button" class="btn" onclick="const i=document.getElementById('cxV');i.value=(+i.value||0)+100000">+100 000</button><button type="button" class="btn" onclick="const i=document.getElementById('cxV');i.value=Math.max(+i.value||0,75000)">Niveau 25 · tout débloquer</button><button type="button" class="btn" onclick="const i=document.getElementById('cxV');i.value=Math.max(+i.value||0,150000)">Niveau 36 et plus</button></div>
+      <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn" data-add="cxV" data-val="10000">+10 000</button><button type="button" class="btn" data-add="cxV" data-val="100000">+100 000</button><button type="button" class="btn" data-min="cxV" data-val="75000">Niveau 25 · tout débloquer</button><button type="button" class="btn" data-min="cxV" data-val="150000">Niveau 36 et plus</button></div>
       <div class="muted" style="font-size:12px;margin-top:8px;line-height:1.6">SCS n'a pas publié tout le barème car : les boutons de niveau prennent une marge.</div>`,
     collect: () => { const v = Math.round(Number(mv('cxV'))); if (!Number.isFinite(v) || v < 0) throw new Error('XP invalide.'); return { e: { busXp: v }, list: ['XP car : ' + nf(atSel.summary.busXp) + ' → ' + nf(v)] }; } },
   coachSkills: { page: 'at-coach', icon: 'bus', title: 'Compétences car', desc: 'Règle les compétences du DLC Coaches (3 rangs chacune).',
     meta: S => S.coachSkills ? `<b>${Object.values(S.coachSkills).reduce((a, b) => a + b, 0)} / ${atSel.info.coachSkills.reduce((a, k) => a + k.max, 0)}</b> rangs débloqués` : '',
     off: S => S.coachSkills ? '' : 'Compétences car absentes de cette sauvegarde',
     form: S => `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">${atSel.info.coachSkills.map(k => skillSel('ck_' + k.key, k, S.coachSkills[k.key])).join('')}</div>
-      <div style="margin-top:10px"><button type="button" class="btn" onclick="document.querySelectorAll('#modalBody select[id^=ck_]').forEach(s=>s.value=s.options[s.options.length-1].value)">Tout au maximum</button></div>`,
+      <div style="margin-top:10px"><button type="button" class="btn" data-act="ck-max">Tout au maximum</button></div>`,
     collect: () => { const ck = {}; atSel.info.coachSkills.forEach(k => { ck[k.key] = Number(mv('ck_' + k.key)); }); return { e: { coachSkills: ck }, list: ['Compétences car'] }; } },
   busStops: { page: 'at-coach', icon: 'pin', title: 'Arrêts de bus', desc: 'Découvre tous les arrêts de la carte pour tes lignes de car.',
     meta: S => `<b>${S.busStopsDiscovered} / ${S.busStops}</b> découverts`, off: S => !S.busStops ? 'Aucun arrêt dans cette sauvegarde' : S.busStopsDiscovered >= S.busStops ? 'Déjà tous découverts' : '',
@@ -273,7 +273,7 @@ const TOOLS = {
     meta: S => { const c = (S.tools.buses || []).find(t => t.current); return c ? `Réservoir : <b>${pct(c.fuel)}</b>` : ''; },
     off: S => (S.tools.buses || []).length ? '' : 'Aucun car dans ta flotte',
     form: S => radio('tgt', [['current', 'Mon car'], ['all', 'Tous mes cars']], (S.tools.buses || []).some(t => t.current) ? 'current' : 'all') +
-      `<label class="field" style="margin-top:12px"><span>Niveau : <b id="fuelOut">100 %</b></span><input type="range" id="fuelLvl" min="0" max="1000" step="10" value="100" oninput="document.getElementById('fuelOut').textContent=this.value+' %'+(this.value>100?' (réservoir géant)':'')"></label>`,
+      `<label class="field" style="margin-top:12px"><span>Niveau : <b id="fuelOut">100 %</b></span><input type="range" id="fuelLvl" min="0" max="1000" step="10" value="100" data-act="fuel-out"></label>`,
     collect: () => { const l = Number(mv('fuelLvl')) / 100; return { e: { busFuel: { target: rval('tgt'), level: l } }, list: [`Carburant à ${Math.round(l * 100)} % (${rval('tgt') === 'all' ? 'tous mes cars' : 'mon car'})`] }; } },
   busKm: { page: 'at-coach', icon: 'gauge', title: 'Kilométrage', desc: 'Change le compteur kilométrique du car que tu conduis.',
     meta: S => { const c = (S.tools.buses || []).find(t => t.current); return c ? `Compteur : <b>${nf(c.odometer)} km</b>` : ''; }, off: S => (S.tools.buses || []).some(t => t.current) ? '' : 'Tu ne conduis pas un de tes cars',
@@ -289,7 +289,7 @@ const TOOLS = {
     meta: S => S.tools.attached ? `Actuel : <b>${S.tools.attached.cargoMass.map(m => nf(m) + ' kg').join(' + ')}</b>` : '',
     form: S => radio('cmW', [['attached', 'Remorque attelée', S.tools.attached ? 'Celle que tu tires' : 'Aucune remorque attelée'], ['all', 'Toutes les remorques chargées', 'Missions disponibles et remorques de la sauvegarde']], S.tools.attached ? 'attached' : 'all') +
       `<label class="field" style="margin-top:12px">Poids par remorque (kg)<input id="cmV" type="number" min="0" max="200000" step="100" value="${S.tools.attached ? S.tools.attached.cargoMass[0] : 20000}"></label>
-      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${[[0, 'Vide'], [1000, '1 t'], [20000, '20 t'], [40000, '40 t']].map(([v, l]) => `<button type="button" class="btn" onclick="document.getElementById('cmV').value=${v}">${l}</button>`).join('')}</div>
+      <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${[[0, 'Vide'], [1000, '1 t'], [20000, '20 t'], [40000, '40 t']].map(([v, l]) => `<button type="button" class="btn" data-set="cmV" data-val="${v}">${l}</button>`).join('')}</div>
       ${S.tools.attached && S.tools.attached.parts > 1 ? `<label class="row" style="gap:10px;margin-top:12px;font-size:14px"><input type="checkbox" id="cmS" checked> Appliquer aussi aux ${S.tools.attached.parts - 1} autre(s) remorque(s) de l'attelage</label>` : ''}`,
     collect: () => ({ e: { cargoMass: { mass: Number(mv('cmV')), slaves: mv('cmS') !== false, everywhere: rval('cmW') === 'all' } }, list: ['Cargaison à ' + nf(mv('cmV')) + ' kg ' + (rval('cmW') === 'all' ? 'sur toutes les remorques chargées' : 'par remorque attelée')] }) },
   trailerDefMass: { page: 'at-remorque', icon: 'scale', title: 'Poids à vide', desc: 'Change le poids de la caisse et du châssis de la remorque attelée.',
@@ -373,3 +373,25 @@ function fleetTable(kind, S){
     <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">${list.map(v => `<div class="item" style="cursor:default;gap:12px">${tIcon(kind === 'trailer' ? 'trailer' : kind, 22)}<b class="grow">${escM(vName(v, kind))}${v.current ? ' <span class="chip" style="margin-left:6px">Actuel</span>' : ''}</b>${v.plate ? `<span class="tplate sm">${escM(v.plate)}</span>` : ''}<span class="muted" style="font-size:13px;min-width:90px">${escM(cityName(v.garage))}</span><span class="muted" style="font-size:13px;min-width:90px">Usure ${pct(v.wear)}</span>${kind !== 'trailer' ? `<span class="muted" style="font-size:13px;min-width:80px">${pct(v.fuel)} carb.</span>` : ''}</div>`).join('')}</div></details>`;
 }
 const msgRow = () => atSel.msg ? `<div class="tmsg" role="status">${escM(atSel.msg)}</div>` : '';
+
+// Petits boutons des fenêtres d'outils (préréglages, « Tout au maximum », jauge de carburant) : un seul gestionnaire
+// pour toute la page, pas de code dans le HTML (bloqué par la politique de sécurité de Diamond, et plus sûr partout).
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-set], [data-add], [data-min], [data-act="ck-max"]');
+  if (!b) return;
+  if (b.dataset.act === 'ck-max') {
+    document.querySelectorAll('#modalBody select[id^=ck_]').forEach(s => { s.value = s.options[s.options.length - 1].value; });
+    return;
+  }
+  const champ = document.getElementById(b.dataset.set || b.dataset.add || b.dataset.min);
+  if (!champ) return;
+  const v = Number(b.dataset.val) || 0, actuel = Number(champ.value) || 0;
+  champ.value = b.dataset.set != null ? v : b.dataset.add != null ? actuel + v : Math.max(actuel, v);
+  champ.dispatchEvent(new Event('input', { bubbles: true }));
+});
+document.addEventListener('input', (e) => {
+  const r = e.target.closest && e.target.closest('[data-act="fuel-out"]');
+  if (!r) return;
+  const out = document.getElementById('fuelOut');
+  if (out) out.textContent = r.value + ' %' + (r.value > 100 ? ' (réservoir géant)' : '');
+});

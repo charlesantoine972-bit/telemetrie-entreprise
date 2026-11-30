@@ -477,8 +477,10 @@ if (HAS_APP){
   };
   document.getElementById('btnInstall').onclick = async () => renderPlugin(await window.tel.installPlugin(), 'Vérification terminée.');
   document.getElementById('btnChoose').onclick = async () => {
-    const r = await window.tel.chooseGameFolder();
-    renderPlugin(r.status, r.ok ? 'Dossier ajouté.' : (r.error || ''));
+    let r;
+    try { r = await window.tel.chooseGameFolder(); } catch (e) { r = { ok: false, error: cleanError(e, 'La fenêtre de choix du dossier ne s\'est pas ouverte.') }; }
+    r = r || { ok: false };
+    renderPlugin(r.status || await window.tel.pluginStatus().catch(() => []), r.ok ? 'Dossier ajouté.' : (r.error || 'Aucun dossier choisi : rien n\'a changé.'));
   };
   window.tel.pluginStatus().then(l => renderPlugin(l));
   const poll = async () => { try { const sn = await window.tel.snapshot(); autoOpenTelemetry(!!sn.connected); renderLive(sn); if (state.view === 'hud' || state.view === 'reglages') { const t = sn.connected ? `Profil actif : ${sn.vehicleType === 'car' ? 'bus / car' : 'camion'}` : 'En attente du jeu'; setText('hudVehicleDetected', t); setText('hudVehicleDetectedOpt', t); } if (state.view === 'reglages') renderCoachDiag(); if (state.view === 'accueil') renderAccueilResume(sn); if (state.view === 'feuilleRoute') { renderRoadmap(sn); renderHistory(sn); if (sn.jobs && sn.jobs.length && sn.jobs[0].ended !== frDernierFin) { frDernierFin = sn.jobs[0].ended; if (frOnglet !== 'trajets') frChargerJournal().then(frRendreOnglet); } } if (state.view === 'cartePerso') updateMap(sn); if (state.view === 'hud' && !hudDemo) hudPreview(sn.connected ? sn : hudStatic); } catch(e) {} };
@@ -514,7 +516,7 @@ document.querySelectorAll('#notesSeg [data-notes]').forEach(b => b.onclick = () 
 
 /* ===== Paramètres — voir fonctionnalites/parametres/parametres.js ===== */
 document.getElementById('betaSwitch').onchange = e => { store.set('betaProgram', e.target.checked); notesTab = e.target.checked ? notesTab : 'officielle'; applyBeta(); };
-document.getElementById('betaDl').onclick = () => window.open('https://github.com/charlesantoine972-bit/telemetrie-entreprise/releases');
+document.getElementById('betaDl').onclick = () => window.open('https://github.com/charlesantoine972-bit/telemetrie-entreprise/releases?q=beta&expanded=true');
 applyBeta();
 
 /* ===== Navigation — voir commun/navigation.js ===== */

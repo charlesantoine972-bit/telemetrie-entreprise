@@ -30,7 +30,9 @@ function applyGame(g){
 function openGame(g){ applyGame(g); showLauncher(false); go(lastView[state.side] || 'accueil'); }
 function refreshGames(){
   if (!window.tel || !window.tel.atelier || !window.tel.atelier.status) return;
-  Promise.all([window.tel.atelier.status().catch(() => null), window.tel.pluginStatus().catch(() => [])]).then(([st, pl]) => {
+  Promise.all([window.tel.atelier.status().catch(() => null), window.tel.pluginStatus().catch(() => [])]).then(([r, pl]) => {
+    // atelier.status() répond { ok, data: { ets2: {installed, running}, ats: {…} } } (contrat du noyau)
+    const st = r && r.ok ? r.data : null;
     for (const g of ['ets2', 'ats']) {
       const el = document.getElementById('gs-' + g); if (!el) continue;
       const inst = st && st[g] && st[g].installed, run = st && st[g] && st[g].running;

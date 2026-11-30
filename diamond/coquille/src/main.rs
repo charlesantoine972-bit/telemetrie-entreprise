@@ -19,6 +19,9 @@ pub(crate) const PONT: &str = include_str!("pont.js");
 const ECRAN_CARTE: &str = include_str!("../../fonctionnalites/carte/ecran/carte-diamond.js");
 /// Marketplace dans le menu principal (plus dans le burger) : fenêtre principale seulement.
 const ECRAN_MARKETPLACE: &str = include_str!("../../fonctionnalites/marketplace/ecran/marketplace-diamond.js");
+/// Notes de version de Diamond et réglages de mise à jour propres à Diamond.
+const ECRAN_MAJ: &str = include_str!("../../fonctionnalites/mises-a-jour/ecran/mises-a-jour-diamond.js");
+const NOTES_DIAMOND: &str = include_str!(concat!(env!("OUT_DIR"), "/notes-diamond.json"));
 
 /// Seules les pages de l'appli elle-même peuvent s'afficher dans une fenêtre (S18).
 pub(crate) fn page_interne(url: &tauri::Url) -> bool {
@@ -72,6 +75,7 @@ fn main() {
                 .initialization_script(PONT)
                 .initialization_script(ECRAN_CARTE)
                 .initialization_script(ECRAN_MARKETPLACE)
+                .initialization_script(ECRAN_MAJ.replace("__NOTES_DIAMOND__", NOTES_DIAMOND))
                 .on_navigation(page_interne);
             if let Some(c) = fond(&reglages) { fenetre = fenetre.background_color(c); }
             fenetre.build()?;

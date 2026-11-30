@@ -7,6 +7,7 @@ let state = { side:'hub', view:'accueil', metric:'total', period:'mois', profile
 const lastView = { hub: 'accueil', market: 'mk-discover', atelier: 'at-saves' };
 /* Espace Entreprise : même mécanique que l'espace Paramètres (le menu du Hub est remplacé par le sien, avec Retour) */
 const ENT_VIEWS = ['entreprise', 'feuilleRoute', 'flotte', 'garages', 'finances', 'telemetrie'];
+const EN_JEU_VIEWS = ['accueil', 'cartePerso', 'hud'];
 let lastEnJeu = 'accueil';   // page « En jeu » où revenir avec Retour
 const inEntreprise = () => state.side === 'hub' && ENT_VIEWS.includes(state.view);
 function setSide(side){
@@ -107,7 +108,8 @@ function go(view, rail){
   if (typeof setRail === 'function') setRail(rail || (view === 'support' ? 'support' : 'game'));
   const side = (view === 'reglages' || view === 'support') ? state.side : (view.startsWith('mk-') ? 'market' : view.startsWith('at-') ? 'atelier' : 'hub');
   if (view !== 'reglages' && view !== 'support' && !rail) lastView[side] = view;
-  if (side === 'hub' && !ENT_VIEWS.includes(view)) lastEnJeu = view;
+  // Seules les pages « En jeu » servent de retour depuis Entreprise (jamais Paramètres ni Aide : sinon Retour tourne en boucle)
+  if (side === 'hub' && EN_JEU_VIEWS.includes(view)) lastEnJeu = view;
   setSide(side);
   // ouvre la catégorie qui contient la page demandée
   for (const k of Object.keys(catState)) { const g = document.getElementById('cat-' + k); if (g && g.querySelector(`[data-view="${view}"]`) && !catState[k]) { catState[k] = true; applyCats(); } }

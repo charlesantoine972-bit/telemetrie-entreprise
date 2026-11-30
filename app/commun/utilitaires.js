@@ -13,14 +13,17 @@ function syncPressed(root){ (root || document).querySelectorAll('.seg button, .s
 function ask(title, html, yes = 'Confirmer'){
   return new Promise(res => {
     setText('modalTitle', title); document.getElementById('modalBody').innerHTML = html; setText('modalYes', yes);
-    const m = document.getElementById('modal'), back = document.activeElement, app = document.querySelector('.app'), wasInert = app.inert;
-    m.classList.remove('hidden'); app.inert = true;
+    const m = document.getElementById('modal'), back = document.activeElement;
+    // Tout ce qui n'est pas la fenêtre (appli, barre globale, launcher…) devient inactif pendant la question
+    let top = m; while (top.parentElement && top.parentElement !== document.body) top = top.parentElement;
+    const figes = [...document.body.children].filter(x => x !== top && !x.inert && !/^(SCRIPT|STYLE|TEMPLATE)$/.test(x.tagName));
+    m.classList.remove('hidden'); figes.forEach(x => { x.inert = true; });
     const no = document.getElementById('modalNo'), yesB = document.getElementById('modalYes');
     const key = e => { if (e.key === 'Escape') { e.preventDefault(); done(false); }
       else if (e.key === 'Tab') { e.preventDefault(); const f = [...m.querySelectorAll('input,select,textarea,button')].filter(x => !x.disabled);
         const i = f.indexOf(document.activeElement); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
       else if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); done(true); } };
-    const done = v => { m.classList.add('hidden'); app.inert = wasInert; document.removeEventListener('keydown', key, true); setTimeout(() => { if (back && back.focus) back.focus(); }, 0); res(v); };
+    const done = v => { m.classList.add('hidden'); figes.forEach(x => { x.inert = false; }); document.removeEventListener('keydown', key, true); setTimeout(() => { if (back && back.focus) back.focus(); }, 0); res(v); };
     document.addEventListener('keydown', key, true);
     yesB.onclick = () => done(true); no.onclick = () => done(false);
     const first = m.querySelector('#modalBody input'); if (first) { first.focus(); first.select(); } else no.focus();

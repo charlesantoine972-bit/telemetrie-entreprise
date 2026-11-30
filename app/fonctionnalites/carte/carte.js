@@ -77,7 +77,7 @@ function tchPrepAfficher(st) {
   const v = st.version ? ` (version ${st.version})` : '';
   if (st.etat === 'a-jour') { txt.textContent = `${nom} — à jour${v}, toutes tes DLC comprises.`; btn.textContent = 'Refaire'; btn.hidden = false; btn.classList.remove('on'); return; }
   if (st.etat === 'perimee') { txt.textContent = `${nom} — le jeu ou tes DLC ont changé depuis la dernière préparation${v}. Elle se refait toute seule au prochain lancement.`; btn.textContent = 'Mettre à jour maintenant'; btn.hidden = false; btn.classList.add('on'); return; }
-  if (st.etat === 'sans-jeu') { txt.textContent = `${nom} — jeu introuvable : indique son dossier dans Paramètres → Jeu.`; return; }
+  if (st.etat === 'sans-jeu') { txt.textContent = `${nom} — jeu introuvable : indique son dossier dans Paramètres → Jeu & plugin.`; return; }
   txt.textContent = `${nom} — pas encore préparée. L’appli lit la carte dans tes fichiers du jeu, en arrière-plan et en lecture seule (environ 1 à 2 minutes, une fois par version du jeu).`;
   btn.textContent = 'Préparer la carte'; btn.hidden = false; btn.classList.add('on');
 }

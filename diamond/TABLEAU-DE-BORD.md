@@ -15,7 +15,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 | Lot | Contenu | État |
 |---|---|---|
 | 1 | Tableau de bord, notes regroupées | fait |
-| 2 | Corrections du test (Q) + navigation (N1) | à faire |
+| 2 | Corrections du test (Q) | fait (Q14 vérifié au lot 9, N1 passe au lot 4) |
 | 3 | Accessibilité (A) | à faire |
 | 4 | Paramètres réunis, composants communs, accroches Diamond (U, N, T) | à faire |
 | 5 | Édition de sauvegarde avec blocages (F1) | à faire |
@@ -26,20 +26,20 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 
 ## Test (QA)
 
-- [ ] **Q1** · Gênant — Entreprise → Retour peut ouvrir Paramètres, en boucle (`app/commun/navigation.js`, `lastEnJeu` mis à `reglages`).
-- [ ] **Q2** · Gênant — Paramètres : le lien « Paramètres généraux » disparaît après Settings → Données → Mises à jour → Retour, jusqu'au redémarrage.
-- [ ] **Q3** · Gênant — Écran de choix du jeu : toujours « Pas de profil trouvé », jamais « Jeu en cours » (`choix-du-jeu.js` lit `st[g]` au lieu de `st.data[g]`).
-- [ ] **Q4** · Gênant — « vDiamond 0.5 » dans Mises à jour (et « vDiamond 0.6 disponible »).
-- [ ] **Q5** · Gênant — Les notes de Diamond n'apparaissent nulle part dans l'appli (Nouveautés, Support, News → L'appli).
+- [x] **Q1** · Gênant — Entreprise → Retour peut ouvrir Paramètres, en boucle (`app/commun/navigation.js`, `lastEnJeu` mis à `reglages`). (lot 2)
+- [x] **Q2** · Gênant — Paramètres : le lien « Paramètres généraux » disparaît après Settings → Données → Mises à jour → Retour, jusqu'au redémarrage. (lot 2)
+- [x] **Q3** · Gênant — Écran de choix du jeu : toujours « Pas de profil trouvé », jamais « Jeu en cours » (`choix-du-jeu.js` lit `st[g]` au lieu de `st.data[g]`). (lot 2)
+- [x] **Q4** · Gênant — « vDiamond 0.5 » dans Mises à jour (et « vDiamond 0.6 disponible »). (lot 2)
+- [x] **Q5** · Gênant — Les notes de Diamond n'apparaissent nulle part dans l'appli (Nouveautés, Support, News → L'appli). (lot 2)
 - [ ] **Q6** · Gênant — « Appliquer à la sauvegarde » confirme puis répond « Pas encore disponible » (→ F1).
-- [ ] **Q7** · Gênant — Boutons `onclick` des outils sans effet dans Diamond (`outils.js` : « +10 000 », « Tout au maximum », préréglages de masse).
-- [ ] **Q8** · Mineur — La fenêtre de confirmation (`ask()`) laisse cliquer la barre globale et le launcher (`utilitaires.js`).
-- [ ] **Q9** · Mineur — Carte du jeu vide sans message quand WebGL manque ; texte « Paramètres → Jeu » à remplacer par « Paramètres → Jeu & plugin ».
-- [ ] **Q10** · Mineur — « Choisir le dossier du jeu » : aucun message si la fenêtre ne s'ouvre pas ou est annulée.
-- [ ] **Q11** · Mineur — Pseudo invisible sur l'écran de choix du jeu en thème clair (`#profileChip`, `all:unset`).
-- [ ] **Q12** · Mineur — « Programme bêta » renvoie vers la dernière pré-version, qui peut être une Release Diamond.
-- [ ] **Q13** · Mineur — Paramètres → « Appli » ouvre Notifications au lieu de Général.
-- [ ] **Q14** · Mineur — Carburant d'un même trajet affiché avec trois valeurs (à vérifier avec un seul simulateur).
+- [x] **Q7** · Gênant — Boutons `onclick` des outils sans effet dans Diamond (`outils.js` : « +10 000 », « Tout au maximum », préréglages de masse). (lot 2)
+- [x] **Q8** · Mineur — La fenêtre de confirmation (`ask()`) laisse cliquer la barre globale et le launcher (`utilitaires.js`). (lot 2)
+- [x] **Q9** · Mineur — Carte du jeu vide sans message quand WebGL manque ; texte « Paramètres → Jeu » à remplacer par « Paramètres → Jeu & plugin ». (lot 2)
+- [x] **Q10** · Mineur — « Choisir le dossier du jeu » : aucun message si la fenêtre ne s'ouvre pas ou est annulée. (lot 2)
+- [x] **Q11** · Mineur — Pseudo invisible sur l'écran de choix du jeu en thème clair (`#profileChip`, `all:unset`). (lot 2)
+- [x] **Q12** · Mineur — « Programme bêta » renvoie vers la dernière pré-version, qui peut être une Release Diamond. (lot 2)
+- [x] **Q13** · Mineur — Paramètres → « Appli » ouvre Notifications au lieu de Général. (lot 2)
+- [ ] **Q14** · Mineur — Carburant d'un même trajet affiché avec trois valeurs (à vérifier avec un seul simulateur ; reporté au contrôle final, lot 9).
 - [x] **Q15** · Mineur — `INVENTAIRE.md` dit encore « Diamond 0.2 ». (lot 1)
 
 ## Interface (front-end)
@@ -74,7 +74,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 ## Accessibilité (WCAG 2.2 AA)
 
 - [ ] **A1** · Haute — Contrastes réels : texte indicatif (2,12:1), km chargés de l'Accueil (4,15:1), cartes d'outils désactivées (~3,4:1), bordures du launcher ; étendre `tools/contrastes.mjs` à ces cas.
-- [ ] **A2** · Haute — Fenêtre de confirmation complète (= Q8).
+- [x] **A2** · Haute — Fenêtre de confirmation complète (= Q8). (lot 2)
 - [ ] **A3** · Moyenne — Modes vision : forme en plus de la couleur (✓ réel, drapeau course, hachures à vide, ⚠ alertes), palette rouge-vert recalculée (ΔE ≥ 40).
 - [ ] **A4** · Moyenne — Libellés anglais dans une page `lang="fr"` (= N2).
 - [ ] **A5** · Moyenne — Ouverture automatique de la Télémétrie annoncée dans `#srLive`.
