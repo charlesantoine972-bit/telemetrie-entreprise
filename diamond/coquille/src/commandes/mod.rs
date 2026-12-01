@@ -8,6 +8,7 @@ pub mod integrations;
 pub mod jeu;
 pub mod mise_a_jour;
 pub mod mods;
+pub mod parametres_locaux;
 
 /// Vrai / faux comme `!!valeur` en JavaScript (l'interface envoie parfois 1 / 0).
 pub fn vrai(v: &serde_json::Value) -> bool {

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-exporter"
+description = "Enables the locaux_exporter command without any pre-configured scope."
+commands.allow = ["locaux_exporter"]
+
+[[permission]]
+identifier = "deny-locaux-exporter"
+description = "Denies the locaux_exporter command without any pre-configured scope."
+commands.deny = ["locaux_exporter"]

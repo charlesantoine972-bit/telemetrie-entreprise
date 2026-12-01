@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-copies"
+description = "Enables the locaux_copies command without any pre-configured scope."
+commands.allow = ["locaux_copies"]
+
+[[permission]]
+identifier = "deny-locaux-copies"
+description = "Denies the locaux_copies command without any pre-configured scope."
+commands.deny = ["locaux_copies"]

@@ -1,0 +1,13 @@
+[package]
+name = "tch-parametres-locaux"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+# Écriture atomique et liste des réglages acceptés (une seule source).
+tch-parametres = { path = "../parametres" }
+# Date et heure locales du journal et des copies (déjà dans l'arbre de Tauri).
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

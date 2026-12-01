@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-alerte-hud"
+description = "Enables the locaux_alerte_hud command without any pre-configured scope."
+commands.allow = ["locaux_alerte_hud"]
+
+[[permission]]
+identifier = "deny-locaux-alerte-hud"
+description = "Denies the locaux_alerte_hud command without any pre-configured scope."
+commands.deny = ["locaux_alerte_hud"]

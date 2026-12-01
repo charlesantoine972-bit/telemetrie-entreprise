@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-notifier"
+description = "Enables the locaux_notifier command without any pre-configured scope."
+commands.allow = ["locaux_notifier"]
+
+[[permission]]
+identifier = "deny-locaux-notifier"
+description = "Denies the locaux_notifier command without any pre-configured scope."
+commands.deny = ["locaux_notifier"]

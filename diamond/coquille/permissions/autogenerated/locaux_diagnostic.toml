@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-diagnostic"
+description = "Enables the locaux_diagnostic command without any pre-configured scope."
+commands.allow = ["locaux_diagnostic"]
+
+[[permission]]
+identifier = "deny-locaux-diagnostic"
+description = "Denies the locaux_diagnostic command without any pre-configured scope."
+commands.deny = ["locaux_diagnostic"]

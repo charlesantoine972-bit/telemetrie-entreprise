@@ -54,7 +54,9 @@ pub fn tic(app: &AppHandle) {
         }
         None => match creer(app, b) { Ok(f) => { *crate::noyau::verrou(&PLACE) = Some(b); f } Err(e) => { eprintln!("HUD : {e}"); return; } },
     };
-    let d = tch_hud::donnees(&instantane, &reglages, n.telemetrie.frais(), test);
+    let mut d = tch_hud::donnees(&instantane, &reglages, n.telemetrie.frais(), test);
+    // Alerte des Paramètres → Notifications (« Afficher les alertes dans le bandeau »), le temps choisi.
+    if let Some(a) = crate::locaux::alerte_active(app) { d["alerte"] = a; }
     if d["show"] == true {
         if !f.is_visible().unwrap_or(false) {
             let _ = f.show();

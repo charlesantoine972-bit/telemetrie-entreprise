@@ -1,0 +1,6 @@
+/* Paramètres locaux (pages devenues fonctionnelles) : seulement ce que bientot.css n'a pas.
+   Variables de commun/tokens.css uniquement. */
+  .pl-groupe .pb-curseur input[type=range]{height:var(--target-min)}
+  .pl-groupe .pb-info:empty{display:none}
+  /* Option impossible ici (autre version de l'appli, système) : grisée comme les options « Bientôt ». */
+  .pl-groupe .setrow :is(input,select,button):disabled,.pl-groupe .setrow .switch:has(input:disabled){cursor:not-allowed;opacity:.55}

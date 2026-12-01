@@ -156,6 +156,24 @@ impl Telemetrie {
         })
     }
 
+    /// Copie complète de l'historique (contenu de donnees.json), pour l'export et les copies de tes données.
+    pub fn donnees(&self) -> Value { self.avec(|e| Value::Object(e.donnees.clone())) }
+
+    /// Remplace l'historique par celui d'un export ou d'une copie (même forme que donnees.json), puis
+    /// l'enregistre tout de suite. Refusé si la forme n'est pas la bonne (rien ne change alors) ; une erreur
+    /// d'écriture du disque est renvoyée telle quelle.
+    pub fn remplacer_donnees(&self, lu: &Value) -> Result<(), String> {
+        let octets = serde_json::to_vec(lu).map_err(|_| "Historique illisible.".to_string())?;
+        let propre = historique::lire_json(&octets).map_err(|e| format!("Historique refusé : {e}."))?;
+        let r: Option<Result<(), String>> = self.avec(|e| {
+            e.donnees = historique::fusionner(propre);
+            e.sale = true;
+            e.sauver();
+            Some(match &e.erreur_sauvegarde { Some(err) => Err(err.clone()), None => Ok(()) })
+        });
+        r.unwrap_or_else(|| Err("Historique occupé : réessaie.".into()))
+    }
+
     /// Jeu connecté (un message reçu il y a moins de 3 s).
     pub fn connecte(&self) -> bool { self.avec(|e| e.connecte(Instant::now())) }
 
@@ -196,6 +214,20 @@ mod tests {
         assert_eq!(s["jobs"], json!([]));
         assert_eq!(t.journal(), json!({ "days": {}, "jobs": [] }));
         assert!(t.dernier_paquet().is_none());
+    }
+
+    #[test]
+    fn historique_remplace_par_un_import() {
+        let d = historique::tests::dossier("import");
+        let t = Telemetrie::demarrer_avec_sur(Some(d.clone()), 47_395);
+        assert!(t.remplacer_donnees(&json!({ "jobs": "pas une liste" })).is_err());
+        assert_eq!(t.donnees()["jobs"], json!([]), "refusé : rien ne change");
+        t.remplacer_donnees(&json!({ "jobs": [{ "from": "Paris" }], "days": {}, "totals": { "loaded": 12 } })).unwrap();
+        assert_eq!(t.journal()["jobs"][0]["from"], "Paris");
+        assert_eq!(t.donnees()["totals"]["deliveries"], 0, "totaux complétés");
+        let lu: Value = serde_json::from_slice(&std::fs::read(d.join("donnees.json")).unwrap()).unwrap();
+        assert_eq!(lu["totals"]["loaded"], 12, "enregistré tout de suite");
+        t.arreter();
     }
 
     #[test]

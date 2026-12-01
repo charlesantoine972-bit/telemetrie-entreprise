@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-copie-restaurer"
+description = "Enables the locaux_copie_restaurer command without any pre-configured scope."
+commands.allow = ["locaux_copie_restaurer"]
+
+[[permission]]
+identifier = "deny-locaux-copie-restaurer"
+description = "Denies the locaux_copie_restaurer command without any pre-configured scope."
+commands.deny = ["locaux_copie_restaurer"]

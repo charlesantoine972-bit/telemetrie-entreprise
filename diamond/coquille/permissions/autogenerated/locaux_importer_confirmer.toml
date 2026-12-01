@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-importer-confirmer"
+description = "Enables the locaux_importer_confirmer command without any pre-configured scope."
+commands.allow = ["locaux_importer_confirmer"]
+
+[[permission]]
+identifier = "deny-locaux-importer-confirmer"
+description = "Denies the locaux_importer_confirmer command without any pre-configured scope."
+commands.deny = ["locaux_importer_confirmer"]

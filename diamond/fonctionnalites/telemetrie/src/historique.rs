@@ -31,7 +31,7 @@ pub fn fusionner(lu: Map<String, Value>) -> Map<String, Value> {
 
 /// Contenu utilisable : un objet dont `jobs` est une liste, `days` un objet, `totals` un objet (ou rien).
 /// La version classique planterait plus tard sur un fichier d'une autre forme : on le traite comme abîmé.
-fn lire_json(octets: &[u8]) -> Result<Map<String, Value>, String> {
+pub(crate) fn lire_json(octets: &[u8]) -> Result<Map<String, Value>, String> {
     let texte = String::from_utf8_lossy(octets);
     let v: Value = serde_json::from_str(&texte).map_err(|e| e.to_string())?;
     let Value::Object(o) = v else { return Err("le contenu n'est pas un objet".into()) };
