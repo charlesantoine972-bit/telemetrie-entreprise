@@ -66,6 +66,7 @@ function bilanHtml(b){
 const statBox = (l, v) => kpi(l, v);   // ancien nom, voir kpi() dans commun/utilitaires.js
 function renderAtPage(view){
   if (!AT_PAGES.includes(view)) return;
+  if (typeof majMenuRealiste === 'function' && majMenuRealiste()) return;   // Mode réaliste du profil choisi : Camions / Coach Tools retirés
   document.querySelectorAll('.atbody').forEach(b => { if (b.dataset.page !== view) b.innerHTML = ''; });
   const sec = document.getElementById('v-' + view); const sel = document.getElementById('atFloat'), body = sec.querySelector('.atbody');
   if (!HAS_APP) { sel.innerHTML = ''; body.innerHTML = etatVide(HORS_APPLI); return; }

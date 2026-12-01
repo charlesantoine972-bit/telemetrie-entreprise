@@ -126,6 +126,8 @@ function resetSpaces(){
   state.side = 'hub';
 }
 function go(view, rail){
+  // Mode réaliste : Camions et Coach Tools retirés de Truck & Coach Tools (fonctionnalites/modes/modes.js)
+  if (typeof pageMasqueeRealiste === 'function' && pageMasqueeRealiste(view)) view = 'at-saves';
   if (view !== 'cartePerso' && window.tel && window.tel.tchMap) window.tel.tchMap.visible(false);
   state.view = view;
   // Onglet de la barre globale : celui demandé, sinon Settings pour les Options, Support, ou Game (espaces du jeu)
@@ -135,9 +137,10 @@ function go(view, rail){
   // Seules les pages « En jeu » servent de retour depuis Entreprise (jamais Paramètres ni Aide : sinon Retour tourne en boucle)
   if (side === 'hub' && EN_JEU_VIEWS.includes(view)) lastEnJeu = view;
   setSide(side);
+  if (side === 'atelier' && typeof majMenuRealiste === 'function') majMenuRealiste();
   // ouvre la catégorie qui contient la page demandée
   for (const k of Object.keys(catState)) { const g = document.getElementById('cat-' + k); if (g && g.querySelector(`[data-view="${view}"]`) && !catState[k]) { catState[k] = true; applyCats(); } }
-  const navView = view.startsWith('mk-item:') ? mkFrom : view;
+  const navView = view.startsWith('mk-item:') ? mkFrom : view === 'hud' ? 'modes' : view;   // HUD : ouvert depuis la carte des Modes de jeu
   document.querySelectorAll('.navbtn').forEach(b => b.classList.toggle('on', b.dataset.view === navView));
   const secId = view.startsWith('mk-cat:') ? 'mk-cat' : view.startsWith('mk-item:') ? 'mk-item' : view;
   document.querySelectorAll('main > section').forEach(sec => sec.classList.toggle('hidden', sec.id !== 'v-' + secId));

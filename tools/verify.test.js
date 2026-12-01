@@ -197,7 +197,7 @@ test('barre globale Game / News / Map / Settings / Support et page de choix du j
   assert.match(html, /const APP = \{ name: /);                // nom de l'appli centralisé
   assert.match(html, /id="v-support"/);
   assert.match(html, /html\.in-space \.rail\{display:none\}/);   // pas de barre globale dans les espaces
-  assert.match(html, /id="navToggle"/); assert.match(html, /id="hudNavDot"/);
+  assert.match(html, /id="navToggle"/); assert.match(html, /id="hudOnNav"/);   // interrupteur du HUD : carte HUD des Modes de jeu
   assert.doesNotMatch(html, />Truck Tools</);
 });
 
@@ -246,7 +246,7 @@ test('refonte (bêta 5) : menu En jeu / Entreprise, espace Entreprise sur le mod
   const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
   const hub = html.slice(html.indexOf('id="navHub"'), html.indexOf('id="navEntreprise"'));
   const vues = [...hub.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(vues, ['accueil', 'cartePerso', 'hud', 'modes', 'entreprise'], 'Hub : Accueil, Carte, HUD, Modes de jeu (Diamond 1.0) puis une seule entrée Entreprise');
+  assert.deepEqual(vues, ['accueil', 'cartePerso', 'modes', 'entreprise'], 'Hub : Accueil, Carte, Modes de jeu (le HUD est une carte de cette page) puis une seule entrée Entreprise');
   assert.match(hub, />En jeu</);
   const ent = html.slice(html.indexOf('id="navEntreprise"'), html.indexOf('</nav>', html.indexOf('id="navEntreprise"')));
   assert.match(ent, /id="entBack"/);
@@ -1338,7 +1338,7 @@ test('bêta 6 : Entreprise lit seule la dernière sauvegarde du profil le plus r
 });
 
 test('Diamond 1.0 (F2 à F4) : Mode réaliste — blocages, chronotachygraphe et batterie', () => {
-  const src = fs.readFileSync(path.join(__dirname, '..', 'app', 'fonctionnalites', 'modes', 'modes.js'), 'utf8');
+  const src = ['modes.js', 'chrono.js', 'regles.js'].map(f => fs.readFileSync(path.join(__dirname, '..', 'app', 'fonctionnalites', 'modes', f), 'utf8')).join('\n');
   const memoire = {};
   const ctx = { store: { get: (k, d) => (k in memoire ? JSON.parse(memoire[k]) : d), set: (k, v) => { memoire[k] = JSON.stringify(v); } },
     activeGame: 'ets2', announce: () => {}, state: { view: 'accueil' } };
@@ -1363,11 +1363,12 @@ test('Diamond 1.0 (F2 à F4) : Mode réaliste — blocages, chronotachygraphe et
   assert.strictEqual(e.continu, 0); assert.strictEqual(e.jour, 280);
   for (let i = 0; i < 27; i++) { t += 10; pas(t, 80); }          // 4 h 30 de plus : 9 h 10 dans la journée
   assert.strictEqual(e.jour, 550);
-  assert.deepStrictEqual([...e.infractions.map(x => x.type)], ['continu', 'jour']);
+  assert.deepStrictEqual([...e.infractions.map(x => x.type)], ['continu'], 'chronotachygraphe complet : 9 h 10 dans la journée = journée prolongée à 10 h, pas une infraction');
+  assert.strictEqual(e.jourLong, true); assert.strictEqual(e.longs, 1);
   t += 600; pas(t, 0);                                           // repos de 10 h : nouvelle journée
   assert.strictEqual(e.jour, 0);
   const pause = A.chronoAvancer(e, { gameTime: t + 100, speed: 20, paused: true }); assert.strictEqual(pause.e.t, t, 'jeu en pause : rien ne compte');
-  const autre = A.chronoAvancer(e, { gameTime: 5, speed: 20 }); assert.strictEqual(autre.e.jour, 0); assert.strictEqual(autre.e.infractions.length, 2, 'autre sauvegarde : temps remis à zéro, infractions gardées');
+  const autre = A.chronoAvancer(e, { gameTime: 5, speed: 20 }); assert.strictEqual(autre.e.jour, 0); assert.strictEqual(autre.e.infractions.length, 1, 'autre sauvegarde : temps remis à zéro, infractions gardées');
   // Batterie : usure au km et au démarrage, remise à neuf quand l'usure du moteur baisse (réparation)
   let b = null; const ev2 = [];
   const rel = (odo, rpm, usure) => { const r = A.batterieAvancer(b, { odometer: odo, rpm, wear: { engine: usure } }); b = r.b; ev2.push(...r.evenements); };

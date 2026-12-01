@@ -2,7 +2,8 @@
    Fonctions et déclarations déplacées telles quelles depuis app/index.html.
    Le branchement au démarrage (boutons, état initial, premiers affichages) est dans app/demarrage.js. */
 
-function syncHudDot(){ const on = document.getElementById('hudOnNav').checked, d = document.getElementById('hudNavDot'); d.classList.toggle('on', on); d.closest('.navbtn').dataset.state = on ? 'HUD activé' : 'HUD désactivé'; }
+// L'interrupteur #hudOnNav est dans la carte HUD de la page Modes de jeu (plus dans le menu) : on met à jour son état écrit.
+function syncHudDot(){ if (typeof syncHudCarte === 'function') syncHudCarte(); }
 /* ---------- Bandeau / HUD ---------- */
 const HUD_PROFILE_DEFAULTS = {
   truck: { style: 'navigation', position: 'haut', logo: true, opacity: 82, scale: 100, boxes: { ...TRUCK_HUD_DEFAULT_BOXES } },

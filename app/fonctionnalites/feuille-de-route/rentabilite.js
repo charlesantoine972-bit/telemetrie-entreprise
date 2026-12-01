@@ -98,6 +98,7 @@ function rentaHtml(jobs, mission){
     return `<section class="panel renta" aria-label="Rentabilité${suffixe}"><h3 class="t-sous">Rentabilité${suffixe}</h3>
       <div class="kpis">${kpi(mission ? 'Bénéfice de la mission' : 'Bénéfice moyen par mission', rentaArgent(mission ? t.benefice : t.beneficeMoyen, g))}${kpi('Revenu au km', rentaAuKm(t.revenuKm, g))}${kpi('Frais au km', rentaAuKm(t.fraisKm, g))}${kpi('Consommation', rentaConso(t.litres100))}</div>
       ${types.length ? `<div class="renta-amendes">${liste(types, 'Amendes par type')}${liste(lieux, 'Amendes par lieu (ville la plus proche)')}</div>` : '<p class="muted">Aucune amende sur ce choix.</p>'}
+      ${typeof modesRentaHtml === 'function' ? modesRentaHtml(mission ? [mission] : jobs, g) : ''}
       <p class="muted">Frais = péages, ferries, trains, amendes et pénalités reçus du jeu. Le carburant et les réparations ne sont pas comptés : le jeu ne donne pas leur prix.</p></section>`;
   }).join('');
 }
@@ -109,7 +110,7 @@ function debriefHtml(j){
   return `<div class="debrief" role="group" aria-label="Débrief de la mission">
     <div class="debrief-note note-${d.note}" aria-label="Note de conduite ${d.note}, ${d.points} sur 100"><b>${d.note}</b><span>${d.points}/100</span></div>
     <div class="debrief-corps"><b>${escM(t.de)} → ${escM(t.a)}</b><span class="muted">${t.km != null ? km(t.km) : '—'}${duree} · bénéfice ${rentaArgent(d.benefice, d.jeu)}</span>
-      <ul>${d.raisons.map(r => `<li>${escM(r)}</li>`).join('')}</ul></div></div>`;
+      <ul>${d.raisons.map(r => `<li>${escM(r)}</li>`).join('')}</ul>${typeof modesDebriefHtml === 'function' ? modesDebriefHtml(j) : ''}</div></div>`;
 }
 
 /* Fin de mission pendant que l'appli est ouverte : annonce du débrief (lecteurs d'écran) */

@@ -84,10 +84,12 @@ async function renderEntreprise(view){
   if (!entAutoTentee && !atSel.summary && (typeof HAS_APP === 'undefined' || HAS_APP)) { await entLectureAuto(view); return; }
   const vide = entEtatVide();
   // Finances : les missions terminées viennent du journal local, elles s'affichent même sans sauvegarde lue.
-  if (vide) { box.innerHTML = entSelecteur() + `<div class="empty" role="status">${vide}</div>` + (view === 'finances' ? entMissionsHtml() : ''); entBrancherSelecteur(view); box.querySelectorAll('[data-ent-go]').forEach(b => b.onclick = () => go(b.dataset.entGo)); return; }
+  // Finances : bloc « Comptabilité du mois » de la carte Carrière (Modes de jeu), seulement si elle est activée
+  const compta = view === 'finances' && typeof comptaHtml === 'function' ? comptaHtml(undefined, true) : '';
+  if (vide) { box.innerHTML = entSelecteur() + `<div class="empty" role="status">${vide}</div>` + (view === 'finances' ? entMissionsHtml() + compta : ''); entBrancherSelecteur(view); box.querySelectorAll('[data-ent-go]').forEach(b => b.onclick = () => go(b.dataset.entGo)); return; }
   const S = atSel.summary, B = S.bilan || {}, T = S.tools || {}, jeu = entJeuProfil();
   const html = { entreprise: entVueHtml, flotte: entFlotteHtml, garages: entGaragesHtml, finances: entFinancesHtml }[view](S, B, T, jeu);
-  box.innerHTML = entSelecteur() + html;
+  box.innerHTML = entSelecteur() + html + compta;
   entBrancherSelecteur(view);
   box.querySelectorAll('[data-ent-go]').forEach(b => b.onclick = () => go(b.dataset.entGo));
 }
