@@ -2,21 +2,15 @@
 
 Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dans celles de la version classique. Rubriques, dans cet ordre : Nouveautés, Améliorations, Changements, Corrections.
 
-Numérotation : un numéro = une vraie étape ; les retouches prennent un troisième chiffre (0.8.1, 0.8.2…). Les préversions 0.1 à 0.7 sont regroupées ci-dessous en une seule note.
+Numérotation : un numéro = une vraie étape ; les retouches prennent un troisième chiffre (1.0.1, 1.0.2…).
 
-## Diamond 0.8 — en préparation
+## Diamond 1.1 — en préparation
 
-- La Marketplace est seulement dans la barre de gauche (Market), plus dans le menu ☰ ni dans le menu de l'espace du jeu.
-- L'espace « Hub » s'appelle « Espace ETS2 » ou « Espace ATS » selon le jeu.
-- Annonces vocales pour le car : « Prochain arrêt : … » à chaque arrêt, « Terminus : … » au dernier.
+Direction artistique unifiée, launcher aux couleurs de l'appli, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
 
-## Diamond 1.0 — en préparation
+## Diamond 1.0 — 1er décembre 2026 · Première version
 
-La première vraie version de Diamond : direction artistique unifiée et contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
-
-## Diamond 0.1 à 0.7 — 1er décembre 2026 · Préversions
-
-Sept préversions de test, publiées du 28 novembre au 1er décembre 2026, regroupées ici. Elles forment la base de Diamond : une appli à part, en Rust (Tauri), qui s'installe à côté de la version normale et de la bêta, avec ses propres données.
+La première version de Diamond : une appli à part, en Rust (Tauri), qui s'installe à côté de la version normale et de la bêta, avec ses propres données. Elle reprend tout ce qui a été fait pendant les préversions.
 
 **Nouveautés**
 
@@ -36,7 +30,9 @@ Sept préversions de test, publiées du 28 novembre au 1er décembre 2026, regro
 - Carte tirée des fichiers de ton jeu, avec ses DLC ; l'ancienne carte revient en secours si elle ne peut pas démarrer, avec la raison affichée.
 - Plugin du jeu installé tout seul, bouton « Lancer » par Steam.
 - News Steam, profil Steam, Discord, TruckersMP et compte (aperçu).
-- Marketplace (aperçu).
+- Marketplace (aperçu), seulement dans la barre de gauche (Market).
+- L'espace du jeu s'appelle « Espace ETS2 » ou « Espace ATS ».
+- Annonces vocales pour le car : « Prochain arrêt : … » à chaque arrêt, « Terminus : … » au dernier.
 - Mise à jour automatique depuis GitHub, sur un canal à part : Diamond ne prend jamais une version officielle ou bêta, et l'inverse non plus.
 - Au premier lancement, l'historique de tes trajets est repris de la bêta (sinon de la version normale), sans toucher au fichier d'origine.
 - Launcher à part (`Truck-and-Coach-Hub-Launcher.exe`) : les trois versions installées et leur test de vitesse.
@@ -66,3 +62,7 @@ Sept préversions de test, publiées du 28 novembre au 1er décembre 2026, regro
 - Message clair quand la carte ne peut pas s'afficher, et quand le choix du dossier du jeu est annulé.
 - État des mises à jour de nouveau affiché dans Settings → Mises à jour.
 - Marketplace revenue par erreur dans le menu ☰ sous Windows.
+
+**Préversions**
+
+- Préversions 0.1 à 0.7, du 28 novembre au 1er décembre 2026 : tout ce qui est listé ci-dessus a d'abord été essayé dans ces sept préversions de test.

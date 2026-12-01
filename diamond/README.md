@@ -2,7 +2,7 @@
 
 **Diamond** est la future version de Truck & Coach Hub, construite **en parallèle** de la version classique (Electron), fonctionnalité par fonctionnalité, en **Tauri 2 / Rust**. Elle vit uniquement sur la branche `diamond`, dans ce dossier.
 
-- **Numéro actuel : Diamond 0.6** (1er décembre 2026, préversion). Historique : `NOTES-VERSION.md`. Prochaine étape : Diamond 1.0.
+- **Numéro actuel : Diamond 1.0** (1er décembre 2026). Elle regroupe les préversions 0.1 à 0.7 (28 novembre – 1er décembre). Retouches : 1.0.1, 1.0.2… ; prochaine étape : Diamond 1.1. Historique : `NOTES-VERSION.md`.
 - **Tableau de bord jusqu'à la 1.0** (refonte, audits, fonctionnalités, avancement par lot) : `TABLEAU-DE-BORD.md`.
 - **Inventaire complet** (chaque fonctionnalité, son équivalent Rust / Tauri, son état) : `INVENTAIRE.md`.
 - **Numérotation** : propre à Diamond, jamais celle de la version classique. Une étape hebdomadaire = un numéro : Diamond 0.1, 0.2, 0.3… Numéro technique dans `Cargo.toml`, `package.json` et `coquille/tauri.conf.json` (`0.5.0` → affiché « Diamond 0.5 »).
@@ -79,7 +79,7 @@ WCAG 2.2 AA visé : contrastes vérifiés automatiquement (couleurs et pages ré
 
 ## État du projet : audit et tableau de bord
 
-Le 29 novembre 2026, deux audits ont été faits : un test complet de l'appli (QA) et une revue interface / direction artistique / accessibilité. Leurs points, avec les fonctionnalités décidées avec Charles, forment le chemin jusqu'à **Diamond 1.0**, suivi dans **`TABLEAU-DE-BORD.md`** (une case par point, cochée avec le lot qui l'a fait).
+Le 29 novembre 2026, deux audits ont été faits : un test complet de l'appli (QA) et une revue interface / direction artistique / accessibilité. Leurs points, avec les fonctionnalités décidées avec Charles, forment le chemin jusqu'à Diamond 1.0 puis **1.1**, suivi dans **`TABLEAU-DE-BORD.md`** (une case par point, cochée avec le lot qui l'a fait).
 
 | Lot | Contenu | État |
 |---|---|---|
@@ -90,8 +90,8 @@ Le 29 novembre 2026, deux audits ont été faits : un test complet de l'appli (Q
 | 5 | Modification des sauvegardes | fait |
 | 6 | Modes de jeu et Mode réaliste | fait |
 | 7 | Rentabilité et débrief de fin de mission | fait |
-| 8 | Direction artistique unifiée, styles en tokens, launcher | à faire |
-| 9 | Contrôle final de toutes les pages, Diamond 1.0 | à faire |
+| 8 | Direction artistique unifiée, styles en tokens, launcher (Diamond 1.1) | à faire |
+| 9 | Contrôle final de toutes les pages (Diamond 1.1) | à faire |
 
 **À vérifier avec le vrai jeu** : seuils du Mode réaliste, carburant d'un trajet, modification d'une vraie sauvegarde (`node tools/edition-reference.cjs --sauvegarde …` puis le test `vraie_sauvegarde`), côtes de la carte.
 

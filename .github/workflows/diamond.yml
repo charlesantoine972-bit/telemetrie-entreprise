@@ -150,7 +150,8 @@ jobs:
           $exe = Get-ChildItem target/release/bundle/nsis/*.exe | Select-Object -First 1
           $nom = "Truck-and-Coach-Hub-Diamond-Setup-$($tag.TrimStart('v')).exe"
           Copy-Item $exe.FullName $nom
-          $titre = "Truck & Coach Hub Diamond " + ($tag -replace '^v(\d+)\.(\d+)\..*$', '$1.$2') + " (prototype)"
+          $titre = "Truck & Coach Hub Diamond " + ($tag -replace '^v(\d+)\.(\d+)\..*$', '$1.$2')
+          if ($tag -match '^v0\.') { $titre += " (prototype)" }
           # Le numéro de l'étiquette doit être celui du programme construit, sinon la mise à jour tournerait en boucle.
           $version = $tag -replace '^v(\d+\.\d+\.\d+)-diamond\.\d+$', '$1'
           $construit = (Get-Content coquille/tauri.conf.json -Raw | ConvertFrom-Json).version

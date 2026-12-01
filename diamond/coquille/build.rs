@@ -51,6 +51,7 @@ fn notes_diamond() -> String {
                 "**Améliorations**" => rubrique = "ameliore",
                 "**Changements**" => rubrique = "change",
                 "**Corrections**" => rubrique = "corrige",
+                "**Préversions**" => rubrique = "preversion",
                 _ if l.starts_with("**") => rubrique = "",
                 _ => if let (Some(t), false) = (l.strip_prefix("- "), rubrique.is_empty()) {
                     notes.push(serde_json::json!([rubrique, propre(t)]));

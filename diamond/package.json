@@ -1,7 +1,7 @@
 {
   "name": "truck-coach-hub-diamond",
   "private": true,
-  "version": "0.7.0",
+  "version": "1.0.0",
   "description": "Truck & Coach Hub Diamond : prototype Tauri / Rust (étape 2)",
   "scripts": {
     "dev": "tauri dev",

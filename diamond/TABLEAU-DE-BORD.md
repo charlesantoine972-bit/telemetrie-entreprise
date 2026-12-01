@@ -12,6 +12,8 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 - Corrections faites dans `app/` (interface partagée) : à reporter ensuite dans la version classique (bêta), elles la concernent aussi.
 - Repères : **Q** = test (QA), **U** = interface (front-end), **D** = direction artistique, **A** = accessibilité, **N** = navigation et textes, **F** = fonctionnalité, **T** = technique Diamond.
 
+Décision de Charles (1er décembre) : tout ce qui est fait jusqu'ici, préversions 0.1 à 0.7 comprises, est publié comme **Diamond 1.0** ; les lots 8 et 9 deviennent Diamond 1.1.
+
 ## Avancement
 
 | Lot | Contenu | État |
@@ -23,8 +25,8 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 | 5 | Édition de sauvegarde (F1) | fait (blocages : lot 6) |
 | 6 | Modes de jeu + Mode réaliste (F2 à F4) | fait |
 | 7 | Dépenses « rentabilité » + débrief de fin de mission (F5, F6) | fait |
-| 8 | Direction artistique unifiée + launcher (D) | à faire |
-| 9 | Contrôle final de toutes les pages, Diamond 1.0 | à faire |
+| 8 | Direction artistique unifiée + launcher (D) — Diamond 1.1 | à faire |
+| 9 | Contrôle final de toutes les pages — Diamond 1.1 | à faire |
 
 ## Test (QA)
 

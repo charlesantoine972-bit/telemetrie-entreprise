@@ -4,8 +4,8 @@
 
 // Numéro de version montré à l'utilisateur (ex. 0.13.25 technique → 0.13.24.1 affiché)
 function shownVer(x){ return x && typeof window.versionAffichee === 'function' ? window.versionAffichee(x) : x; }
-const RUBS = window.NOTES_RUBRIQUES || [['nouveau', 'Nouveautés'], ['ameliore', 'Améliorations'], ['change', 'Changements'], ['corrige', 'Corrections']];
-const RUB_TAG = { nouveau: 'Nouveau', ameliore: 'Amélioré', change: 'Changé', corrige: 'Corrigé' };
+const RUBS = window.NOTES_RUBRIQUES || [['nouveau', 'Nouveautés'], ['ameliore', 'Améliorations'], ['change', 'Changements'], ['corrige', 'Corrections'], ['preversion', 'Préversions']];
+const RUB_TAG = { nouveau: 'Nouveau', ameliore: 'Amélioré', change: 'Changé', corrige: 'Corrigé', preversion: 'Préversion' };
 const notesFmt = d => { try { return new Date(d + 'T12:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return d; } };
 const sortNotes = notes => RUBS.flatMap(([k]) => notes.filter(([t]) => t === k)).concat(notes.filter(([t]) => !RUB_LAB[t]));
 function rubHtml(notes) {
