@@ -338,7 +338,8 @@ class Telemetry extends EventEmitter {
     } else if (e.id === 'player.fined') {
       const amount = e.data && e.data['fine.amount'];
       t.fines++; t.finesAmount += Number.isFinite(amount) ? amount : 0;
-      this.recordExpense('amende', amount, { offence: e.data && typeof e.data['fine.offence'] === 'string' ? e.data['fine.offence'] : null });
+      const pos = k => (this.live && Number.isFinite(this.live[k]) ? Math.round(this.live[k] * 10) / 10 : null);   // ville la plus proche (Dépenses)
+      this.recordExpense('amende', amount, { offence: e.data && typeof e.data['fine.offence'] === 'string' ? e.data['fine.offence'] : null, x: pos('x'), z: pos('z') });
       this.dirty = true;
     } else if (e.id === 'player.tollgate.paid') this.recordExpense('péage', e.data && e.data['pay.amount']);
     else if (e.id === 'player.use.ferry' || e.id === 'player.use.train') {

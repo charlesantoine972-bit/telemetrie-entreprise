@@ -222,7 +222,8 @@ fn details_des_depenses_beta_6() {
     assert_eq!(types(e), ["péage", "ferry", "amende"]);
     assert_eq!((&e["expenseItems"][1]["from"], &e["expenseItems"][1]["to"]), (&json!("Calais"), &json!("Dover")));
     assert_eq!(e["expenseItems"][2]["offence"], "speeding");
-    assert!(e["expenseItems"][0].get("offence").is_none(), "aucun champ vide ajouté");
+    assert_eq!((&e["expenseItems"][2]["x"], &e["expenseItems"][2]["z"]), (&json!(1.0), &json!(1.0)), "position de l'amende (ville la plus proche)");
+    assert!(e["expenseItems"][0].get("offence").is_none() && e["expenseItems"][0].get("x").is_none(), "aucun champ vide ajouté");
     assert_eq!(e["damage"], 0.02);
 }
 

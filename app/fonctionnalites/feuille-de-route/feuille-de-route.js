@@ -148,6 +148,7 @@ function routeItemHtml(entry, open){
         <div><div class="lbl" style="margin-bottom:10px">${bus ? 'PARCOURS ET ARRÊTS' : 'TRAJET'}</div>${routeTimeline(entry, stat)}</div>
         <div>
           <div class="lbl" style="margin-bottom:8px">BILAN</div>
+          ${typeof debriefHtml === 'function' ? debriefHtml(entry) : ''}
           <div class="rt-kv">
             ${cargoRow}
             <div class="k"><span>Véhicule</span><span>${escM(entry.truck || '—')}</span></div>

@@ -110,7 +110,8 @@ function frRenderDepenses(){
       <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Détail</th>${mission ? '' : '<th scope="col">Mission</th>'}<th scope="col" class="dep-num">Montant</th></tr></thead>
       <tbody>${lignes.map(l => `<tr><td>${escM(new Date(l.at).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }))}</td><th scope="row">${escM(depLibelle(l.type))}</th><td>${escM(depDetail(l)) || '<span class="muted">—</span>'}</td>${mission ? '' : `<td>${escM(depNomMission(l.mission))}</td>`}<td class="dep-num">${depMontant(l.amount, l.jeu)}</td></tr>`).join('')}</tbody></table></div>`
     : `<div class="empty">Aucune dépense reçue du jeu pour ce choix${mission && Number.isFinite(mission.expenses) && mission.expenses > 0 && !Array.isArray(mission.expenseItems) ? ' (détail non enregistré pour cette ancienne mission)' : ''}.</div>`;
-  box.innerHTML = choix + entete + (cartes ? `<div class="stats fr-stats" role="list" aria-label="Totaux par type">${cartes}</div>` : '') + `<div class="panel"><h3 class="t-sous">Détail</h3>${tableau}</div>`;
+  const renta = typeof rentaHtml === 'function' ? rentaHtml(jobs, mission) : '';
+  box.innerHTML = choix + entete + renta + (cartes ? `<div class="stats fr-stats" role="list" aria-label="Totaux par type">${cartes}</div>` : '') + `<div class="panel"><h3 class="t-sous">Détail</h3>${tableau}</div>`;
 }
 function frBrancherDepenses(){
   const box = document.getElementById('frDep'); if (!box) return;

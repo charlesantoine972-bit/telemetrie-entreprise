@@ -41,7 +41,11 @@ impl Etat {
                     ajouter(tot, "finesAmount", fini(montant).unwrap_or(0.0));
                 }
                 let infraction = attr("fine.offence").and_then(Value::as_str).map(|s| json!(s));
-                self.depense("amende", montant, &[("offence", infraction)]);
+                // Position du camion au moment de l'amende (le jeu ne donne pas le pays) : l'appli en déduit la
+                // ville la plus proche (Dépenses « rentabilité »)
+                let pos = |k: &str| self.live.as_ref().and_then(|l| fini(l.get(k))).map(|n| json!((n * 10.0).round() / 10.0));
+                let (x, z) = (pos("x"), pos("z"));
+                self.depense("amende", montant, &[("offence", infraction), ("x", x), ("z", z)]);
                 self.sale = true;
             }
             "player.tollgate.paid" => self.depense("péage", attr("pay.amount"), &[]),

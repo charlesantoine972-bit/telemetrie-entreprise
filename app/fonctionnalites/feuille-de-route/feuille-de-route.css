@@ -80,3 +80,18 @@
 .dep-mission p{margin:0;font-size:var(--fs-second)}
 .dep-note{font-size:var(--fs-meta);margin:0}
 .dep-num,.fr-table .dep-num{text-align:right}
+
+/* Diamond 1.0 : rentabilité (rentabilite.js) et débrief de fin de mission — tokens uniquement */
+.renta{display:flex;flex-direction:column;gap:var(--sp-12);margin-bottom:var(--sp-16)}
+.renta-amendes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--sp-16)}
+.renta-liste{margin:var(--sp-8) 0 0;padding:0;list-style:none}
+.renta-liste li{display:flex;justify-content:space-between;gap:var(--sp-12);padding:var(--sp-8) 0;border-top:1px solid var(--line)}
+.debrief{display:flex;gap:var(--sp-12);align-items:flex-start;margin-bottom:var(--sp-12)}
+.debrief-note{flex:none;width:56px;height:56px;border-radius:var(--radius-md);border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.debrief-note b{font-size:var(--fs-section)}
+.debrief-note span{font-size:var(--fs-meta);color:var(--muted)}
+.debrief-note.note-A, .debrief-note.note-B{border-color:var(--ok)}
+.debrief-note.note-C{border-color:var(--warn)}
+.debrief-note.note-D, .debrief-note.note-E{border-color:var(--danger)}
+.debrief-corps{display:flex;flex-direction:column;gap:var(--sp-4);min-width:0}
+.debrief-corps ul{margin:var(--sp-4) 0 0;padding-left:var(--sp-16)}

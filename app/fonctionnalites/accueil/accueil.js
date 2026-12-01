@@ -42,7 +42,7 @@ function renderAccueilResume(sn){
   else enCours = `<h2 class="t-sous">En cours</h2><p class="soft">Le jeu n’est pas lancé. Utilise le bouton ci-dessus pour le lancer : ta mission s’affichera ici.</p>`;
   document.getElementById('accEnCours').innerHTML = enCours;
   document.getElementById('accDernier').innerHTML = `<h2 class="t-sous">Dernier trajet</h2>` + (dernier
-    ? `<div class="acc-route">${escM(dernier.from || '—')} → ${escM(dernier.to || '—')}</div><div class="muted">${new Date(dernier.ended).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} · ${km(dernier.distance)} · ${escM(routeStatus(dernier).label)}</div>`
+    ? (typeof debriefMission === 'function' && debriefMission(dernier) ? debriefHtml(dernier) : `<div class="acc-route">${escM(dernier.from || '—')} → ${escM(dernier.to || '—')}</div><div class="muted">${new Date(dernier.ended).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })} · ${km(dernier.distance)} · ${escM(routeStatus(dernier).label)}</div>`)
     : etatVide('Aucun trajet terminé pour l’instant.', { compact: true })) + '<div class="acc-liens"><button class="btn" data-goto="feuilleRoute">Feuille de route</button></div>';
   document.getElementById('accEntreprise').innerHTML = `<h2 class="t-sous">Mon entreprise</h2>` + (S
     ? `<div class="acc-route">${escM(S.companyName || S.profileName || 'Mon entreprise')}</div><div class="muted">${S.bilan && S.bilan.trucks != null ? `${S.bilan.trucks} camion(s) · ${S.bilan.garages} garage(s)` : ''}</div>`

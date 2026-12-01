@@ -1378,3 +1378,30 @@ test('Diamond 1.0 (F2 à F4) : Mode réaliste — blocages, chronotachygraphe et
   rel(5010, 800, 0.05); assert.ok(Math.abs(b.sante - (100 - 10 * 0.0005)) < 1e-9, 'réparation : batterie neuve (puis 10 km roulés)');
   assert.ok(ev2.some(x => /batterie neuve/.test(x.texte)));
 });
+
+test('Diamond 1.0 (F5, F6) : rentabilité des missions et débrief de fin de mission', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'app', 'fonctionnalites', 'feuille-de-route', 'rentabilite.js'), 'utf8');
+  const ctx = { DEP_INFRACTIONS: { speeding: 'Excès de vitesse', red_signal: 'Feu rouge' }, fmt: n => String(n), km: n => n + ' km', escM: s => String(s), kpi: (l, v) => `${l}:${v}`, announce: () => {} };
+  vm.runInNewContext(src + '\nthis.api = { villeProche, rentaMission, rentaResume, debriefMission };', ctx);
+  const A = ctx.api;
+  const villes = { ets2: [['paris', 'Paris', 0, 0], ['lyon', 'Lyon', 1000, 5000]], ats: [['reno', 'Reno', 0, 0]] };
+  assert.strictEqual(A.villeProche('ets2', 900, 4800, villes), 'Lyon');
+  assert.strictEqual(A.villeProche('ets2', null, 4800, villes), null);
+  const job = { game: 'ets2', status: 'livrée', from: 'Paris', to: 'Lyon', distance: 500, revenue: 10000, expenses: 1500, fuelUsed: 150, overPct: 0, damage: 0, started: 0, ended: 3 * 3600000,
+    expenseItems: [{ type: 'péage', amount: 300 }, { type: 'amende', amount: 1000, offence: 'speeding', x: 10, z: 10 }, { type: 'amende', amount: 200, offence: 'red_signal', x: 990, z: 5010 }] };
+  const r = A.rentaMission(job, villes);
+  assert.strictEqual(r.benefice, 8500); assert.strictEqual(r.fraisKm, 3); assert.strictEqual(r.revenuKm, 20); assert.strictEqual(r.litres100, 30);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(r.amendes)), [{ type: 'Excès de vitesse', lieu: 'Paris', montant: 1000 }, { type: 'Feu rouge', lieu: 'Lyon', montant: 200 }]);
+  // Résumé : ETS2 et ATS séparés, moyenne par mission
+  const res = A.rentaResume([job, { ...job, revenue: 2000, expenses: 0, expenseItems: [] }, { game: 'ats', status: 'livrée', distance: 100, revenue: 900, expenses: 0 }], villes);
+  assert.strictEqual(res.ets2.missions, 2); assert.strictEqual(res.ets2.beneficeMoyen, (8500 + 2000) / 2);
+  assert.strictEqual(res.ets2.amendesParType['Excès de vitesse'].montant, 1000); assert.strictEqual(res.ets2.amendesParLieu.Lyon.n, 1);
+  assert.strictEqual(res.ats.missions, 1); assert.strictEqual(res.ats.benefice, 900);
+  // Débrief : note selon excès de vitesse, dégâts, amendes ; rien pour une mission annulée
+  const d = A.debriefMission(job, villes);
+  assert.strictEqual(d.points, 80); assert.strictEqual(d.note, 'B'); assert.strictEqual(d.trajet.minutes, 180); assert.strictEqual(d.benefice, 8500);
+  assert.strictEqual(A.debriefMission({ ...job, expenseItems: [], expenses: 0 }, villes).note, 'A');
+  const mauvais = A.debriefMission({ ...job, overPct: 30, damage: 0.25 }, villes);
+  assert.strictEqual(mauvais.points, 100 - 40 - 25 - 20); assert.strictEqual(mauvais.note, 'E');
+  assert.strictEqual(A.debriefMission({ ...job, status: 'annulée' }), null);
+});
