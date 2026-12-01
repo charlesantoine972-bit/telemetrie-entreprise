@@ -2,13 +2,108 @@
 
 **Diamond** est la future version de Truck & Coach Hub, construite **en parallèle** de la version classique (Electron), fonctionnalité par fonctionnalité, en **Tauri 2 / Rust**. Elle vit uniquement sur la branche `diamond`, dans ce dossier.
 
-- **Numéro actuel : Diamond 0.5** (carte de secours, Marketplace dans le menu, reprise de l'historique). Diamond 0.4 : mise à jour automatique depuis GitHub Releases, comme la bêta. Diamond 0.3 : une seule carte, celle du jeu, et page Carte allégée. Diamond 0.2 : toutes les fonctionnalités regroupées, sauf l'édition de sauvegarde et la mise à jour automatique. Diamond 0.1 : prototype.
+- **Numéro actuel : Diamond 0.6** (1er décembre 2026, préversion). Historique : `NOTES-VERSION.md`. Prochaine étape : Diamond 1.0.
 - **Tableau de bord jusqu'à la 1.0** (refonte, audits, fonctionnalités, avancement par lot) : `TABLEAU-DE-BORD.md`.
 - **Inventaire complet** (chaque fonctionnalité, son équivalent Rust / Tauri, son état) : `INVENTAIRE.md`.
 - **Numérotation** : propre à Diamond, jamais celle de la version classique. Une étape hebdomadaire = un numéro : Diamond 0.1, 0.2, 0.3… Numéro technique dans `Cargo.toml`, `package.json` et `coquille/tauri.conf.json` (`0.5.0` → affiché « Diamond 0.5 »).
 - **Notes de version** : `NOTES-VERSION.md` (jamais dans `app/data/notes-version.js`).
 - **Compte rendu et feuille de route** : `RAPPORT.md`.
 - **Identité séparée** : nom « Truck & Coach Hub Diamond », identifiant `fr.telemetrie.entreprise.diamond`, dossier de données à part (Windows : `%APPDATA%\fr.telemetrie.entreprise.diamond`). Diamond ne lit ni n'écrit les données de la version officielle ou de la bêta.
+
+## Détail de l'application
+
+Diamond fait tout ce que fait la version classique de Truck & Coach Hub, plus ce qui est propre à Diamond (marqué **[Diamond]**). Tout fonctionne sur le PC du joueur : aucune donnée n'est envoyée à un serveur du Hub (il n'y en a pas encore).
+
+### Démarrage et navigation
+
+- **Écran de choix du jeu** : Euro Truck Simulator 2 ou American Truck Simulator, avec l'état de chaque jeu (« Jeu en cours », profils trouvés ou non), le pseudo, les nouveautés de la version.
+- **Barre globale** (à gauche, en anglais, choix de Charles) : Game, News, Market, Map, Settings, Support.
+- **Espaces** (menu ☰) : **Hub** (en jeu, Entreprise, Feuille de route, HUD) et **Truck & Coach Tools** (outils avancés, en solo ; « Truck & Road Trip Tools » pour ATS). **[Diamond]** La Marketplace est dans la barre globale et dans le menu principal, sous Entreprise.
+- **Menu « En jeu »** : Accueil, Carte, HUD, Modes de jeu **[Diamond]**.
+- Menu réductible, recherche dans les paramètres, raccourci Alt + ← pour revenir, fil d'Ariane.
+
+### Hub — en jeu
+
+- **Accueil** : état du jeu, du plugin, des mises à jour et du HUD ; bouton « Lancer » (par Steam, après vérification du plugin) ; liens TruckersMP, Trucky, TrucksBook, HaulMP, dossier des mods ; mission en cours ; dernier trajet avec son **débrief** **[Diamond]** ; résumé de l'entreprise ; guide de démarrage.
+- **Carte** : **[Diamond]** une seule carte, tirée des fichiers du jeu du joueur et de ses DLC (programme GPL séparé), avec la trace du camion, la destination, la distance restante (GPS) et le temps restant. Si elle ne peut pas démarrer, l'ancienne carte revient en secours et la raison est affichée.
+- **HUD** : bandeau par-dessus le jeu (fenêtre transparente, la souris passe au travers), profils camion et car, styles, position, opacité, taille, blocs à afficher, aperçu dans l'appli.
+- **Modes de jeu** **[Diamond]** : réglés séparément pour ETS2 et ATS, sans jamais modifier la sauvegarde.
+  - **Mode réaliste** : bloque Réparer, Carburant, Argent, XP et Compétences dans Truck & Coach Tools (outils grisés, cadenas, raison, lien vers le réglage).
+  - **Chronotachygraphe** (temps du jeu) : 4 h 30 de conduite continue, pause de 45 min, 9 h par jour, repos journalier ; alertes 15 min avant, infractions notées.
+  - **Usure de la batterie** (modèle de l'appli) : usure au km et à chaque démarrage, batterie neuve quand le moteur est réparé.
+
+### Hub — Entreprise
+
+- **Vue d'ensemble, Flotte & chauffeurs, Garages, Finances** : lus dans la dernière sauvegarde du profil (argent, prêts, camions, remorques, usure, garages), avec les missions terminées.
+- **Feuille de route** :
+  - **Trajets** : historique camion et car, détail de chaque trajet (parcours, arrêts, dépenses, revenu, solde, débrief **[Diamond]**).
+  - **Calendrier**, **Rapport de la semaine**, **Rapport du mois**.
+  - **Dépenses** : péages, ferries, trains, amendes, pénalités, filtrés par mission, période et type ; bloc **Rentabilité** **[Diamond]** (bénéfice, revenu et frais au km, consommation, amendes par type et par lieu — le jeu ne donnant pas le pays, l'appli affiche la ville la plus proche). Le prix du carburant et des réparations n'est pas compté : le jeu ne le donne pas.
+- **Suivi de flotte** (ex-Télémétrie) : mission en direct, camion ou car (bascule automatique), kilomètres chargés et à vide, carburant, usure, vitesse et limitations. S'ouvre tout seul au lancement du jeu (réglable).
+- **Débrief de fin de mission** **[Diamond]** : note de conduite de A à E (excès de vitesse, dégâts de la cargaison, amendes), bénéfice, trajet et durée, annoncé à la livraison.
+
+### Truck & Coach Tools (solo, jeu fermé)
+
+- **Sauvegardes** : liste des profils (locaux et Steam Cloud), analyse des sauvegardes abîmées, copies de secours, restauration, duplication, suppression (après copie).
+- **Profil** : bilan de la sauvegarde (finances, flotte, alertes), nom du profil et de l'entreprise, argent, XP, compétences ; villes visitées, concessionnaires, agences, garages ; copie des réglages du jeu entre profils.
+- **Camions** : réparer, carburant (jusqu'au réservoir « géant »), kilométrage, plaque (texte et couleur), changer de camion, moteur et boîte, retirer le badge, téléportation (positions Alt+F12).
+- **Remorques** : poids de la cargaison, poids à vide, autoriser partout, réparer, plaque, changer de remorque.
+- **Coach / Road Trip Tools** : XP et compétences car, arrêts de bus, réparer, carburant, kilométrage, plaque du car.
+- **Mods** : analyse des mods (à vérifier, doublons, utilisés par la sauvegarde) — programme GPL séparé.
+- **Jeu** : console de développement, convoi à 128 joueurs, caméras.
+- **[Diamond]** La modification des sauvegardes écrit le même texte que la version classique (comparé automatiquement), vérifie chaque nombre avant d'écrire, fait une copie « Avant modification » puis écrit de façon atomique.
+
+### Marketplace (aperçu)
+
+Découvrir, À la une & news, Mes contenus, Mises à jour, Créer une livrée. Les contenus sont marqués « À venir » : rien ne s'installe encore.
+
+### Settings (Paramètres)
+
+Une seule entrée, rangée en dossiers : **Compte**, **Appli** (Général, Interface, Accessibilité…), **Jeu** (Jeu & plugin, Conduite, HUD, réglés par jeu), **Liens** (Steam, Discord), **Données** (Mises à jour, notes de version), **Aide**.
+
+- Fonctionnels : ouverture automatique du Suivi de flotte, unités, thème (clair, sombre, système), couleur d'accent, zoom, contraste renforcé, modes daltonisme (rouge-vert, bleu-jaune, avec formes en plus de la couleur), réduction des animations, menu réduit, pages en préparation, plugin du jeu (vérifier, réinstaller, choisir le dossier), limitations de vitesse et seuil « course », profil camion / car, Steam (SteamID64, clé Web API chiffrée), Discord Rich Presence, mises à jour automatiques **[Diamond]** (canal Diamond séparé, empreinte SHA-256 vérifiée).
+- **« Bientôt »** (contrôles visibles mais inactifs) : Notifications, Données & confidentialité, Gestion, Raccourcis clavier, Langue & région, Audio, Avancé, préférences de mise à jour. Seules les options de **Compte** (connexion Steam, pseudo public, rang) attendent le futur serveur ; les autres peuvent être faites en local.
+
+### Intégrations
+
+Plugin du jeu (DLL installée automatiquement), News Steam, profil Steam, Discord Rich Presence, TruckersMP (VTC du joueur), reprise au premier lancement de l'historique de la bêta (ou de la version normale) **[Diamond]**.
+
+### Launcher **[Diamond]**
+
+Programme à part et portable (`Truck-and-Coach-Hub-Launcher.exe`) : trouve les trois versions installées (officielle, bêta, Diamond), les lance, et les compare par un test de vitesse (fenêtre prête, mémoire, processeur, place sur le disque), en mode visible ou réduit. Voir `launcher/LISEZ-MOI.md`.
+
+### Accessibilité
+
+WCAG 2.2 AA visé : contrastes vérifiés automatiquement (couleurs et pages réelles), navigation au clavier, focus visible, annonces pour les lecteurs d'écran, cibles de 24 px au moins, fenêtres de confirmation qui bloquent le reste.
+
+## État du projet : audit et tableau de bord
+
+Le 29 novembre 2026, deux audits ont été faits : un test complet de l'appli (QA) et une revue interface / direction artistique / accessibilité. Leurs points, avec les fonctionnalités décidées avec Charles, forment le chemin jusqu'à **Diamond 1.0**, suivi dans **`TABLEAU-DE-BORD.md`** (une case par point, cochée avec le lot qui l'a fait).
+
+| Lot | Contenu | État |
+|---|---|---|
+| 1 | Tableau de bord, notes regroupées | fait |
+| 2 | Corrections du test (QA) | fait |
+| 3 | Accessibilité | fait |
+| 4 | Paramètres réunis, composants communs, accroches Diamond | fait |
+| 5 | Modification des sauvegardes | fait |
+| 6 | Modes de jeu et Mode réaliste | fait |
+| 7 | Rentabilité et débrief de fin de mission | fait |
+| 8 | Direction artistique unifiée, styles en tokens, launcher | à faire |
+| 9 | Contrôle final de toutes les pages, Diamond 1.0 | à faire |
+
+**À vérifier avec le vrai jeu** : seuils du Mode réaliste, carburant d'un trajet, modification d'une vraie sauvegarde (`node tools/edition-reference.cjs --sauvegarde …` puis le test `vraie_sauvegarde`), côtes de la carte.
+
+**Plus tard** : options « Bientôt » des paramètres, compte en ligne (serveur avec connexion Steam), mises à jour signées, pays des amendes lu dans les fichiers du jeu.
+
+Autres documents : `INVENTAIRE.md` (chaque fonctionnalité de la version classique et son équivalent Diamond), `RAPPORT.md` (compte rendu et mesures), `NOTES-VERSION.md` (versions), `../CONTRAT-NOYAU.md` (les fonctions `window.tel` entre l'interface et le cœur), `../REFERENTIEL-UI.md` (règles d'interface et glossaire).
+
+## Pour travailler sur Diamond
+
+- Branche `diamond` seulement ; rien sur `main` ni `beta`.
+- L'interface est partagée avec la version classique (`../app/`) : ce qui est propre à Diamond passe par les accroches (`html[data-edition="diamond"]`, classe `.seulement-diamond`, événements `tch:*`) ou par `fonctionnalites/*/ecran/`.
+- Tests : `cargo test --workspace` (dans `diamond/`) et `npm test` (à la racine : vérifications, parcours des pages, contrastes). Un lot = un commit, tests verts.
+- Ne changer que ce qui est demandé : pas de modification de l'existant sans l'accord de Charles.
 
 ## Arborescence
 
@@ -41,7 +136,7 @@ Chaque dossier de `fonctionnalites/` contient :
 - **ses tests** : en bas du même fichier (`cargo test`) ;
 - **sa partie d'écran** : pour l'instant, l'interface existante (`app/fonctionnalites/<nom>/`) est chargée telle quelle ; elle rejoindra le dossier de la fonctionnalité quand celle-ci sera réécrite pour Diamond (dossier `ecran/`).
 
-Reste à faire (voir `RAPPORT.md`) : édition de sauvegarde (`atelier.apply`), signature des mises à jour, essais sous Windows avec le vrai jeu.
+Reste à faire : voir « État du projet » plus haut et `TABLEAU-DE-BORD.md`.
 
 **Mise à jour automatique** : à chaque Release Diamond, le workflow joint `diamond-latest.json` (version, fichier, taille, empreinte SHA-256). Diamond lit la liste des Releases du dépôt, ne garde que les étiquettes `vX.Y.Z-diamond.N`, télécharge l'installateur, vérifie taille et empreinte, puis lance l'installateur en silencieux (`/S /UPDATE /R`). Le workflow refuse de publier si le numéro de l'étiquette n'est pas celui du programme construit.
 
