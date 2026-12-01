@@ -236,7 +236,7 @@ Une même donnée porte le même nom partout (Accueil, Télémétrie, HUD, Feuil
 | Temps de trajet jusqu'à la destination | Temps restant | Temps restant estimé, durée restante |
 | Véhicule de transport de voyageurs | car | bus / car, autocar, bus (sauf « Road Trip » propre à ATS) |
 | Réglages de l'appli et du jeu | Paramètres | Options, Settings, Paramètres généraux, Paramètres ETS2 |
-| Barre globale | Jeux, Actus, Marketplace, Carte, Paramètres, Aide | Game, News, Market, Map, Settings, Support |
+| Barre globale (en anglais, choix de Charles) | Game, News, Market, Map, Settings, Support | — |
 | Suivi en direct du camion (Entreprise) | Suivi de flotte | Télémétrie (dans le menu Entreprise) |
 
 ## 10. Accessibilité numérique

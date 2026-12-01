@@ -184,7 +184,7 @@ function pageMarks(view){
   const sec = main.querySelector(':scope > section:not(.hidden)');
   // Fil d'Ariane : espace › catégorie (le nom de la page apparaît en haut quand on fait défiler)
   const parts = [];
-  const RAIL_NAMES = { news: 'Actus', map: 'Carte', support: 'Aide', market: 'Marketplace' };
+  const RAIL_NAMES = { news: 'News', map: 'Map', support: 'Support', market: 'Marketplace' };
   if (RAIL_NAMES[railTab]) parts.push(RAIL_NAMES[railTab]);
   else if (view === 'reglages') parts.push('Paramètres');
   else {
