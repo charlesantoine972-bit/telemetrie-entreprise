@@ -65,6 +65,11 @@ function applyGameLabels(g){
   setText('sCarLab', 'Seuil ' + (g === 'ats' ? 'Road Trip' : 'car'));
   const ct = document.querySelector('#v-at-coach h1'); if (ct) ct.textContent = g === 'ats' ? 'Road Trip Tools' : 'Coach Tools';
   const nc = document.querySelector('.navbtn[data-view="at-coach"] span'); if (nc) nc.textContent = g === 'ats' ? 'Road Trip Tools' : 'Coach Tools';
+  // Espace du jeu : « Espace ETS2 » / « Espace ATS » (menu des espaces, titre du menu, fil d'Ariane)
+  SIDE_NAMES.hub = nomEspace(g);
+  const hbT = document.querySelector('#spacePanel [data-side-btn="hub"] b'); if (hbT) hbT.textContent = nomEspace(g);
+  const nh = document.getElementById('navHub'); if (nh) nh.setAttribute('aria-label', nomEspace(g));
+  if (state.side === 'hub' && state.view !== 'reglages' && !inEntreprise()) setText('spaceTitle', nomEspace(g).toUpperCase());
   const tn = toolsName(g);
   SIDE_NAMES.atelier = tn;
   const tb = document.querySelector('#sideBtnAtelier b'); if (tb) tb.textContent = tn;

@@ -86,8 +86,20 @@ const modesJobs = () => (typeof frJournalCache !== 'undefined' && frJournalCache
 /* ---------- Suivi en direct (appelé à chaque relevé, voir demarrage.js) ---------- */
 const cleCamion = L => L && L.truck ? String((L.truck.brand || '') + ' ' + (L.truck.name || L.truck.id || '')).trim() : '';
 let modesDernierSn = null, modesFinVue = null;
+/* Annonces vocales des arrêts du car : « Prochain arrêt : Madrid », « Terminus : Brest » (carte Annonces vocales).
+   Le nom vient du jeu (sn.coach.nextStop). Annoncé une seule fois à chaque changement d'arrêt. */
+let modesArretAnnonce = null;
+function annonceArret(coach){
+  if (!coach || !coach.inService || !coach.nextStop) { if (!coach || !coach.inService) modesArretAnnonce = null; return null; }
+  const cle = coach.lineNumber + '|' + coach.nextStop;
+  if (cle === modesArretAnnonce) return null;
+  modesArretAnnonce = cle;
+  const st = coach.stage || {}, terminus = Number(st.count) > 0 && Number(st.current) >= Number(st.count);
+  return (terminus ? 'Terminus : ' : 'Prochain arrêt : ') + coach.nextStop + '.';
+}
 function modesTick(sn){
   if (!sn || !sn.connected || !sn.live) return;
+  const arret = annonceArret(sn.coach); if (arret) modesDire(arret);
   modesDernierSn = sn;
   const L = sn.live, g = jeuModes(L.game === 'ats' ? 'ats' : 'ets2'), m = modesDe(g);
   const actif = m.realiste || m.eco || m.confort || m.carriere;

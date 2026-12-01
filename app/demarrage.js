@@ -366,8 +366,7 @@ if (window.tel) window.tel.getSettings().then(st => {
 
 /* ===== Marketplace — voir fonctionnalites/marketplace/marketplace.js ===== */
 document.getElementById('mkBack').onclick = () => go(mkFrom);
-// Accroches Diamond (cachées ailleurs) : Marketplace depuis le menu principal, et retour au menu principal
-document.getElementById('navMarketBtn').onclick = () => document.querySelector('#spacePanel [data-side-btn="market"]').click();
+// Accroche Diamond (cachée ailleurs) : retour au menu principal depuis la Marketplace
 document.getElementById('mkRetourAccueil').onclick = () => go('accueil');
 document.getElementById('mkSearch').oninput = renderMk;
 bindMkPreview(document.getElementById('v-mk-discover'));

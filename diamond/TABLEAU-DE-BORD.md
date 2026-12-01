@@ -98,6 +98,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 - [x] Paramètres locaux fonctionnels (Notifications, Raccourcis, Langue & région, Audio, Gestion, Données, Avancé, préférences de mise à jour). Compte et télémétrie anonyme : restent « Bientôt » (serveur).
 - [x] Marketplace revenue dans le menu ☰ sous Windows (marque « Diamond » posée trop tôt) : corrigé.
 - [x] État des mises à jour cassé (`vNum` dans un commentaire, lot 2) : corrigé.
+- [x] Marketplace seulement dans la barre globale (Market) ; espace du jeu renommé « Espace ETS2 » / « Espace ATS » ; annonces vocales « Prochain arrêt » / « Terminus » pour le car. (après 0.7, pas encore publié)
 - [ ] À régler en vrai jeu : seuils du Mode réaliste, semaine de jeu (supposée commencer un lundi), masses à vide, prix estimés.
 
 ## Technique Diamond

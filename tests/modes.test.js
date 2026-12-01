@@ -12,7 +12,7 @@ const NOMS = ['chronoAvancer', 'chronoNeuf', 'batterieAvancer', 'vitesseAvancer'
   'surchargeEtat', 'surchargeAvancer', 'entretienAvancer', 'entretienReste', 'entretienFait', 'pneusAvancer', 'carburantAvancer',
   'ecoAvancer', 'ecoScore', 'confortAvancer', 'confortScore', 'noteRealiste', 'noteLettre', 'economieReglages', 'coutsAvancer', 'coutsTotal',
   'bilanMois', 'chargesTotal', 'modesTick', 'modesMission', 'changerModes', 'modesDe', 'pageMasqueeRealiste', 'modesDire', 'modesSignaler',
-  'verrouRealiste', 'CHRONO', 'ECONOMIE', 'SURCHARGE'];
+  'verrouRealiste', 'annonceArret', 'CHRONO', 'ECONOMIE', 'SURCHARGE'];
 
 function charger(extra = {}) {
   const memoire = {};
@@ -282,4 +282,15 @@ test('fichiers des Modes de jeu : moins de 300 lignes, inclus dans index.html, s
   const page = html.slice(html.indexOf('<section id="v-modes"'), html.indexOf('</section>', html.indexOf('<section id="v-modes"')));
   assert.match(page, /<input type="checkbox" data-module="hud" id="hudOnNav" role="switch"/, 'interrupteur du HUD dans la carte HUD');
   assert.match(page, /id="hudPersonnaliser"/);
+});
+
+test('annonces vocales du car : prochain arrêt, terminus, une seule fois par arrêt', () => {
+  const { A } = charger();
+  const car = (arret, cur, count) => ({ inService: true, lineNumber: '12', nextStop: arret, stage: { current: cur, count } });
+  assert.equal(A.annonceArret(car('Madrid', 1, 3)), 'Prochain arrêt : Madrid.');
+  assert.equal(A.annonceArret(car('Madrid', 1, 3)), null, 'pas répété');
+  assert.equal(A.annonceArret(car('Lyon', 2, 3)), 'Prochain arrêt : Lyon.');
+  assert.equal(A.annonceArret(car('Brest', 3, 3)), 'Terminus : Brest.');
+  assert.equal(A.annonceArret({ inService: false }), null);
+  assert.equal(A.annonceArret(car('Brest', 3, 3)), 'Terminus : Brest.', 'nouveau service : annoncé de nouveau');
 });

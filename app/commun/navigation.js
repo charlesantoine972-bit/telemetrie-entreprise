@@ -26,7 +26,7 @@ function setSide(side){
   document.getElementById('navAtelier').classList.toggle('hidden', inOpt || side !== 'atelier');
   document.getElementById('navOptions').classList.toggle('hidden', !inOpt);
   document.getElementById('navOptBtn').classList.toggle('hidden', inOpt);
-  setText('spaceTitle', inOpt ? (typeof railTab !== 'undefined' && railTab === 'settings' ? 'SETTINGS' : 'OPTIONS') : inEnt ? 'Entreprise' : ({ hub: 'HUB', market: 'MARKETPLACE', atelier: toolsName().toUpperCase() }[side] || ''));
+  setText('spaceTitle', inOpt ? (typeof railTab !== 'undefined' && railTab === 'settings' ? 'SETTINGS' : 'OPTIONS') : inEnt ? 'Entreprise' : ({ hub: nomEspace().toUpperCase(), market: 'MARKETPLACE', atelier: toolsName().toUpperCase() }[side] || ''));
   document.querySelectorAll('.spacetile').forEach(t => { if (t.dataset.sideBtn === side) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
 }
 /* ---------- Burger : panneau des espaces ---------- */
@@ -169,7 +169,9 @@ function go(view, rail){
 }
 /* ---------- Repères de navigation ---------- */
 const reduceMotion = () => document.documentElement.dataset.motion === 'reduit' || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SIDE_NAMES = { hub: 'Hub', market: 'Marketplace', atelier: 'Truck & Coach Tools' };
+// Nom de l'espace du jeu : « Espace ETS2 » ou « Espace ATS » (mis à jour par applyGameLabels au changement de jeu)
+const nomEspace = g => (g || (typeof activeGame !== 'undefined' && activeGame)) === 'ats' ? 'Espace ATS' : 'Espace ETS2';
+const SIDE_NAMES = { hub: nomEspace(), market: 'Marketplace', atelier: 'Truck & Coach Tools' };
 let navIndex = -1;
 function reveal(root){
   if (!root || !revealObs || reduceMotion()) return;

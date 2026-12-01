@@ -2,7 +2,7 @@
    (déplacé tel quel depuis app/index.html ; l'ordre de chargement des feuilles compte : voir app/LISEZ-MOI.md) */
   [data-hide-soon] .is-soon{display:none!important}
   /* Accroches d'édition : html[data-edition="diamond"] (posé par Diamond) montre ce qui lui est propre.
-     Marketplace : dans le menu principal et la barre globale, plus dans le menu des espaces. */
+     Marketplace : seulement dans la barre globale (Market), ni dans le menu des espaces ni dans le menu du jeu. */
   html:not([data-edition="diamond"]) .seulement-diamond{display:none!important}
   html[data-edition="diamond"] .seulement-classique{display:none!important}
   html[data-edition="diamond"] [data-side-btn="market"]{display:none!important}
