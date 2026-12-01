@@ -6,6 +6,36 @@ Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dan
 
 La première vraie version de Diamond. Elle regroupera les corrections des audits du 29 novembre, l'accessibilité, des Paramètres simplifiés, la modification des sauvegardes, le panneau « Modes de jeu » avec le Mode réaliste (chronotachygraphe, usure de la batterie), les Dépenses « rentabilité » et le débrief de fin de mission. Suivi détaillé : `TABLEAU-DE-BORD.md`.
 
+## Diamond 0.6 — 1er décembre 2026 · Préversion
+
+Une étape vers la 1.0 : les corrections des audits, la modification des sauvegardes et le Mode réaliste.
+
+**Nouveautés**
+
+- Truck & Coach Tools modifie enfin tes sauvegardes : argent, XP, compétences, réparation, carburant, plaques, camion, garages, téléportation… Une copie de secours est faite juste avant.
+- Page « Modes de jeu » (menu En jeu) avec le Mode réaliste, réglé séparément pour ETS2 et ATS : il bloque Réparer, Carburant, Argent, XP et Compétences dans Truck & Coach Tools, et ajoute un chronotachygraphe (4 h 30 de conduite, pause de 45 min, 9 h par jour, infractions) et l'usure de la batterie.
+- Dépenses : bloc « Rentabilité » (bénéfice, revenu et frais au km, consommation, amendes par type et par lieu).
+- Débrief de fin de mission : note de conduite de A à E, bénéfice, trajet et durée.
+
+**Améliorations**
+
+- Paramètres : une seule entrée, et Retour ramène à la page d'où tu viens.
+- Contrastes, textes indicatifs, couleurs des modes daltonisme et formes (✓ Réel, ⚑ Course, hachures) revus pour l'accessibilité.
+- Les notes de version de Diamond s'affichent dans l'appli.
+
+**Changements**
+
+- Télémétrie s'appelle maintenant « Suivi de flotte » (espace Entreprise).
+
+**Corrections**
+
+- Retour depuis Entreprise ne renvoie plus vers Paramètres en boucle.
+- « Jeu en cours » s'affiche sur l'écran de choix du jeu ; pseudo lisible en thème clair.
+- « Diamond 0.5 » au lieu de « vDiamond 0.5 » dans Mises à jour.
+- Boutons des outils (+1 M€, Tout au maximum…) qui ne faisaient rien.
+- Fenêtre de confirmation : le reste de l'écran ne réagit plus pendant qu'elle est ouverte.
+- Message clair quand la carte ne peut pas s'afficher ; message quand le choix du dossier du jeu est annulé.
+
 ## Diamond 0.1 à 0.5 — 28 et 29 novembre 2026 · Préversions
 
 Cinq préversions de test, publiées en deux jours, qui forment ensemble la base de Diamond. Elles s'installent à côté de la version normale et de la bêta, avec leurs propres données.

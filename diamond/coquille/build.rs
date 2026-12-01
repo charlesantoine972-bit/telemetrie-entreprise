@@ -35,7 +35,7 @@ fn notes_diamond() -> String {
         let version = format!("Diamond {}", nom.split_whitespace().last().unwrap_or(""));
         let mots: Vec<&str> = quand.split_whitespace().collect();
         let date = mots.iter().position(|m| mois.contains(m)).and_then(|i| {
-            let jour: u32 = mots.get(i.checked_sub(1)?)?.parse().ok()?;
+            let jour: u32 = mots.get(i.checked_sub(1)?)?.trim_end_matches("er").parse().ok()?;   // « 1er décembre »
             let an: u32 = mots.get(i + 1)?.parse().ok()?;
             Some(format!("{an:04}-{:02}-{jour:02}", mois.iter().position(|m| m == &mots[i])? + 1))
         }).unwrap_or_default();
