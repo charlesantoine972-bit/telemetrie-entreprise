@@ -91,6 +91,15 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 - [x] **F5** — Dépenses « rentabilité » : bénéfice par mission, coût au km, consommation, amendes par type et par pays. (lot 7 : `rentabilite.js` ; le jeu ne donne pas le pays d'une amende : position notée, ville la plus proche affichée)
 - [x] **F6** — Débrief de fin de mission : note de conduite, bénéfice, trajet. (lot 7 : Accueil, détail du trajet, annonce à la livraison)
 
+## Lot 7 bis — demandes du 1er décembre (Diamond 0.7)
+
+- [x] Modes de jeu en cartes (Règles / Affichage) : Mode réaliste complet, HUD (interrupteur déplacé ici), Éco-conduite, Confort des passagers, Annonces vocales, Carrière / comptabilité. Pas de Défis (choix de Charles).
+- [x] Mode réaliste actif : pages Camions et Coach Tools cachées ; cadenas gardés sur Profil (argent, XP, compétences) et Remorques (Réparer).
+- [x] Paramètres locaux fonctionnels (Notifications, Raccourcis, Langue & région, Audio, Gestion, Données, Avancé, préférences de mise à jour). Compte et télémétrie anonyme : restent « Bientôt » (serveur).
+- [x] Marketplace revenue dans le menu ☰ sous Windows (marque « Diamond » posée trop tôt) : corrigé.
+- [x] État des mises à jour cassé (`vNum` dans un commentaire, lot 2) : corrigé.
+- [ ] À régler en vrai jeu : seuils du Mode réaliste, semaine de jeu (supposée commencer un lundi), masses à vide, prix estimés.
+
 ## Technique Diamond
 
 - [ ] **T1** — Test de parcours automatique (clics dans les pages) dans `npm test`. Lot 3 : `tests/pages.test.js` ouvre déjà chaque page (erreurs JS, contrastes, cibles) ; reste les clics.

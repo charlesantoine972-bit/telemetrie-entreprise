@@ -6,6 +6,26 @@ Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dan
 
 La première vraie version de Diamond. Elle regroupera les corrections des audits du 29 novembre, l'accessibilité, des Paramètres simplifiés, la modification des sauvegardes, le panneau « Modes de jeu » avec le Mode réaliste (chronotachygraphe, usure de la batterie), les Dépenses « rentabilité » et le débrief de fin de mission. Suivi détaillé : `TABLEAU-DE-BORD.md`.
 
+## Diamond 0.7 — 1er décembre 2026 · Préversion
+
+Modes de jeu complets et tous les paramètres locaux.
+
+**Nouveautés**
+
+- Modes de jeu : six cartes à activer, chacune marquée « Règles » ou « Affichage » : Mode réaliste, HUD, Éco-conduite, Confort des passagers, Annonces vocales, Carrière / comptabilité.
+- Mode réaliste : chronotachygraphe complet (pauses fractionnées, 10 h deux fois par semaine, 56 h par semaine, 90 h sur deux semaines, repos), vitesse poids lourd, permis à points, surcharge, entretien périodique, pneus, panne sèche, coûts estimés (carburant, salaire, assurance). Rien n'est calculé quand il est désactivé.
+- Mode réaliste actif : les pages Camions et Coach Tools disparaissent de Truck & Coach Tools.
+- Paramètres : Notifications, Raccourcis clavier, Langue & région (formats), Audio, Gestion, Données & confidentialité, Avancé et préférences de mise à jour fonctionnent. Seules les options liées au compte en ligne restent « Bientôt ».
+
+**Changements**
+
+- L'interrupteur du HUD est dans la carte HUD de Modes de jeu ; la page HUD s'ouvre avec « Personnaliser ».
+
+**Corrections**
+
+- La Marketplace revenait dans le menu ☰ sous Windows : elle est de nouveau dans le menu principal.
+- L'état des mises à jour ne s'affichait plus dans Settings → Mises à jour.
+
 ## Diamond 0.6 — 1er décembre 2026 · Préversion
 
 Une étape vers la 1.0 : les corrections des audits, la modification des sauvegardes et le Mode réaliste.

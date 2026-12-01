@@ -1,8 +1,8 @@
 /* Mises à jour de l’appli (vérification, téléchargement, installation).
-// Numéro de version affiché : « v0.12.0.5 », mais « Diamond 1.0 » sans « v » devant (Diamond a son propre nom).
-const vNum = (x) => { const s = String(shownVer(x) || ''); return /^\d/.test(s) ? 'v' + s : s; };
    Fonctions et déclarations déplacées telles quelles depuis app/index.html.
    Le branchement au démarrage (boutons, état initial, premiers affichages) est dans app/demarrage.js. */
+// Numéro de version affiché : « v0.12.0.5 », mais « Diamond 1.0 » sans « v » devant (Diamond a son propre nom).
+const vNum = (x) => { const s = String(shownVer(x) || ''); return /^\d/.test(s) ? 'v' + s : s; };
 
 let autoInstall = false, installing = false;
 async function refreshUpdate(){
