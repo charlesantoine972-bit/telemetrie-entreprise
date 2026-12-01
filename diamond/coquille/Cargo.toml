@@ -17,6 +17,10 @@ tauri-plugin-opener = "2.7"
 # Sous Linux, boîtes de dialogue par le portail du bureau (la variante GTK 3 de rfd ne suit pas le GTK de Tauri 2.13).
 tauri-plugin-dialog = { version = "2.8", default-features = false, features = ["xdg-portal"] }
 tauri-plugin-single-instance = "2.5"
+# Notifications du système et raccourcis en jeu (Paramètres → Notifications / Raccourcis clavier),
+# appelés seulement côté Rust (aucune permission donnée à l'interface).
+tauri-plugin-notification = "2.8"
+tauri-plugin-global-shortcut = "2.4"
 serde_json.workspace = true
 # Chemins Windows sans le préfixe « \\?\ » (Node ne le suit pas toujours).
 dunce = "1"
@@ -31,3 +35,4 @@ tch-discord = { path = "../fonctionnalites/discord" }
 tch-acces = { path = "../fonctionnalites/acces" }
 tch-carte = { path = "../fonctionnalites/carte" }
 tch-mods = { path = "../fonctionnalites/mods" }
+tch-parametres-locaux = { path = "../fonctionnalites/parametres-locaux" }

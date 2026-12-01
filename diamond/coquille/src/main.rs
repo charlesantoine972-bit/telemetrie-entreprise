@@ -7,9 +7,10 @@ mod boucles;
 mod coherence;
 mod commandes;
 mod hud;
+mod locaux;
 mod noyau;
 
-use commandes::{acces, atelier, carte, general, integrations, jeu, mise_a_jour, mods};
+use commandes::{acces, atelier, carte, general, integrations, jeu, mise_a_jour, mods, parametres_locaux};
 use noyau::Noyau;
 use tauri::{Manager, RunEvent, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::{DialogExt, MessageDialogKind};
@@ -56,6 +57,8 @@ fn main() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(locaux::plugin_raccourcis())
         .register_asynchronous_uri_scheme_protocol("tchmap", carte::protocole)
         .setup(|app| {
             let handle = app.handle().clone();
@@ -63,6 +66,7 @@ fn main() {
             n.installer_plugin();
             let reglages = n.reglages();
             let etat_carte = carte::EtatCarte::creer(&handle, &n);
+            app.manage(locaux::Locaux::creer(&n.dossier));
             app.manage(n);
             app.manage(etat_carte);
             app.manage(mise_a_jour::creer(&handle));
@@ -81,6 +85,7 @@ fn main() {
             fenetre.build()?;
             prevenir_reglages(&handle, &handle.state::<Noyau>());
             boucles::demarrer(&handle);
+            locaux::demarrer(&handle);
             mise_a_jour::surveiller(&handle);
             // Comme la version classique : 20 s après le démarrage, la carte du jeu se prépare si besoin.
             let a = handle.clone();
@@ -105,6 +110,11 @@ fn main() {
             atelier::atelier_regler_console, atelier::atelier_regler_convoi, atelier::atelier_modifier,
             atelier::atelier_copier_reglages, atelier::atelier_ouvrir_copies,
             carte::carte_info, carte::carte_historique, carte::carte_choisir, carte::carte_ancienne, carte::carte_cache, carte::carte_vider_cache, carte::tchmap_demarrer, carte::tchmap_visible, carte::tchmap_theme, carte::tchmap_statut, carte::tchmap_preparer, carte::tchmap_annuler, mods::mods_analyser, mods::mods_ouvrir,
+            parametres_locaux::locaux_preferences, parametres_locaux::locaux_preferences_ecrire, parametres_locaux::locaux_notifier,
+            parametres_locaux::locaux_alerte_hud, parametres_locaux::locaux_stockage, parametres_locaux::locaux_nettoyer,
+            parametres_locaux::locaux_ouvrir_dossier, parametres_locaux::locaux_exporter, parametres_locaux::locaux_importer,
+            parametres_locaux::locaux_importer_confirmer, parametres_locaux::locaux_copies, parametres_locaux::locaux_copie_restaurer,
+            parametres_locaux::locaux_journal, parametres_locaux::locaux_diagnostic,
         ])
         .build(tauri::generate_context!())
         .expect("Truck & Coach Hub Diamond n'a pas pu démarrer");
@@ -114,6 +124,7 @@ fn main() {
             n.telemetrie.arreter();
             n.discord.disconnect();
             app.state::<carte::EtatCarte>().arreter();
+            mise_a_jour::installer_a_la_fermeture(app);
         }
     });
 }

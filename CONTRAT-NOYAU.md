@@ -141,3 +141,25 @@ Toutes ces fonctions répondent `{ok, data}` (jamais de rejet). Les modification
 | ⚠ `atelier.copyConfig(from, to, files)` | appel | `atelier:copyConfig` | `main.js:643` | Copie des fichiers de réglages d'un profil à un autre (même entre ETS2 et ATS), après une copie du profil cible. | deux id de profil, `files` ⊂ `['controls', 'config', 'local']` (vide = tous) | `data = {copied: [noms de fichiers]}` | jeu ouvert, mêmes profils, aucun fichier |
 | ⚠ `atelier.convoy(game)` | appel | `atelier:convoy` | `main.js:644` | Lit le nombre de places en convoi (`g_max_convoy_size` dans `config.cfg`). | jeu | `data = {found, size}` | jeu invalide → S11 |
 | ⚠ `atelier.setConvoy(game, big)` | appel | `atelier:setConvoy` | `main.js:645` | Règle le convoi à 128 places (`big` vrai) ou 8 (copie de `config.cfg` avant). | jeu, vrai/faux | `data = {found, size}` | jeu ouvert, `config.cfg` absent, jeu invalide → S11 |
+
+## Diamond seulement : paramètres locaux (`locaux.*`)
+
+Fonctions ajoutées par Diamond (`diamond/coquille/src/pont.js` → `diamond/coquille/src/commandes/parametres_locaux.rs`, logique dans `diamond/fonctionnalites/parametres-locaux/`) pour les options des Paramètres qui marchent sur ce PC. Elles **n'existent pas** dans la version classique : l'interface (`app/fonctionnalites/parametres/locaux/`) vérifie toujours leur présence (`plTel('locaux.…')`) et affiche une phrase claire sinon. Aucune ne reçoit de chemin : les dossiers sont fixés côté Rust et les fichiers choisis passent par la boîte de dialogue du système. Réponses `{ok, data}` sauf mention.
+
+| Fonction | Type | Commande | Rôle | Reçoit | Renvoie |
+|---|---|---|---|---|---|
+| `locaux.preferences()` | appel | `locaux_preferences` | Préférences lues par le cœur (`preferences-locales.json`). | rien | objet (pas d'enveloppe) |
+| `locaux.setPreferences(patch)` | appel | `locaux_preferences_ecrire` | Vérifie et enregistre (écriture atomique) ; les raccourcis en jeu suivent. | clés connues seulement | `{ok, data, avertissement}` |
+| ⚠ `locaux.notifier(titre, corps)` | appel | `locaux_notifier` | Notification du système (tauri-plugin-notification). | deux textes (bornés) | `data = true` |
+| `locaux.alerteHud(titre, corps, duree)` | appel | `locaux_alerte_hud` | Alerte dans le bandeau du HUD (3 à 30 s), si le HUD est visible. | textes, secondes | vrai / faux |
+| `locaux.stockage()` | appel | `locaux_stockage` | Place prise dans le dossier de données, par rubrique. | rien | `data = {total, rubriques: [{id, libelle, octets}], autres}` |
+| ⚠ `locaux.nettoyer()` | appel | `locaux_nettoyer` | Supprime les `.tmp` / `.part` de plus d'une heure (jamais réglages, historique, copies) et les dossiers `tch-mods-*` abandonnés. | rien | `data = {fichiers, octets}` |
+| ⚠ `locaux.ouvrirDossier(quoi)` | appel | `locaux_ouvrir_dossier` | Ouvre un dossier fixe dans l'Explorateur. | `'donnees'`, `'journaux'` ou `'copies'` | `data = true` |
+| ⚠ `locaux.exporter(quoi, interface)` | appel | `locaux_exporter` | Fichier JSON (réglages, historique, préférences de l'interface), enregistré où le joueur choisit. La clé Steam n'y est jamais. | `'tout'`, `'reglages'` ou `'historique'` ; clés `tch.*` | `data = {fichier}` ou `null` (annulé) |
+| ⚠ `locaux.importer()` | appel | `locaux_importer` | Choix et lecture d'un export (256 Mo au plus) ; rien ne change encore. | rien | `data = {reglages, historique, trajets, interface, date}` ou `null` |
+| ⚠ `locaux.importerConfirmer(interface)` | appel | `locaux_importer_confirmer` | Copie de l'existant (« avant-import »), puis reprise : réglages vérifiés un par un, historique remplacé. | clés `tch.*` actuelles | `data = {interface, ignores}` |
+| `locaux.copies()` | appel | `locaux_copies` | Copies de tes données (automatiques et « avant »). | rien | `data = [{nom, type, octets, modifie}]` |
+| ⚠ `locaux.restaurer(nom, interface)` | appel | `locaux_copie_restaurer` | Reprend une copie (nom vérifié), après une copie « avant-restauration ». | nom de copie | `data = {interface, ignores}` |
+| `locaux.journal(niveau, corps)` | appel | `locaux_journal` | Une ligne de l'interface dans le journal (si le niveau est retenu). | `'erreur'`, `'info'` ou `'detail'` ; texte | vrai |
+| ⚠ `locaux.diagnostic(avecReglages, interface)` | appel | `locaux_diagnostic` | Rapport texte (versions, système, plugin, jeu, journaux ; réglages masqués si demandés), enregistré où le joueur choisit. | vrai / faux ; clés `tch.*` | `data = {fichier}` ou `null` |
+| `locaux.onRaccourci(cb)` | événement | `raccourci-jeu` | Raccourci en jeu pressé (tauri-plugin-global-shortcut). | — | `'hud'` ou `'bandeau'` |

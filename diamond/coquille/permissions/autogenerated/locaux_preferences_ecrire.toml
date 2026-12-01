@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-preferences-ecrire"
+description = "Enables the locaux_preferences_ecrire command without any pre-configured scope."
+commands.allow = ["locaux_preferences_ecrire"]
+
+[[permission]]
+identifier = "deny-locaux-preferences-ecrire"
+description = "Denies the locaux_preferences_ecrire command without any pre-configured scope."
+commands.deny = ["locaux_preferences_ecrire"]

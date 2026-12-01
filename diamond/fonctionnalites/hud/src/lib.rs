@@ -28,6 +28,14 @@ pub fn donnees(instantane: &Value, reglages: &Value, frais: bool, test: bool) ->
     d
 }
 
+/// Alerte montrée dans le bandeau (Paramètres → Notifications → « Afficher les alertes dans le bandeau ») :
+/// textes sur une ligne et courts, durée bornée entre 3 et 30 s. Renvoie `(alerte, durée en secondes)`.
+pub fn alerte(titre: &str, texte: &str, duree_s: f64) -> (Value, u64) {
+    let propre = |t: &str, max: usize| t.chars().map(|c| if c.is_control() { ' ' } else { c }).take(max).collect::<String>().trim().to_string();
+    let duree = if duree_s.is_finite() { duree_s.round().clamp(3.0, 30.0) as u64 } else { 10 };
+    (json!({ "titre": propre(titre, 60), "texte": propre(texte, 160) }), duree)
+}
+
 /// Taille maximale du bandeau (assez large pour le style « Grand »), comme HUD_W / HUD_H de main.js.
 pub const LARGEUR: f64 = 1440.0;
 pub const HAUTEUR: f64 = 440.0;
@@ -89,5 +97,15 @@ mod tests {
     #[test]
     fn profil_car() {
         assert_eq!(options(&reglages(), "car")["style"], "car");
+    }
+
+    #[test]
+    fn alerte_courte_et_bornee() {
+        let (a, d) = alerte("Carburant\nbas", &"x".repeat(500), 1.0);
+        assert_eq!(a["titre"], "Carburant bas");
+        assert_eq!(a["texte"].as_str().unwrap().len(), 160);
+        assert_eq!(d, 3);
+        assert_eq!(alerte("a", "b", 99.0).1, 30);
+        assert_eq!(alerte("a", "b", f64::NAN).1, 10);
     }
 }

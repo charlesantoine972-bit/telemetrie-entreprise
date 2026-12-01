@@ -14,6 +14,9 @@ const COMMANDES: &[&str] = &[
         "atelier_supprimer_copie", "atelier_bilan", "atelier_regler_console", "atelier_regler_convoi",
         "atelier_modifier", "atelier_copier_reglages", "atelier_ouvrir_copies",
         "carte_info", "carte_historique", "carte_choisir", "carte_ancienne", "carte_cache", "carte_vider_cache", "tchmap_demarrer", "tchmap_visible", "tchmap_theme", "tchmap_statut", "tchmap_preparer", "tchmap_annuler", "mods_analyser", "mods_ouvrir",
+        "locaux_preferences", "locaux_preferences_ecrire", "locaux_notifier", "locaux_alerte_hud", "locaux_stockage",
+        "locaux_nettoyer", "locaux_ouvrir_dossier", "locaux_exporter", "locaux_importer", "locaux_importer_confirmer",
+        "locaux_copies", "locaux_copie_restaurer", "locaux_journal", "locaux_diagnostic",
 ];
 
 /// Notes de version de Diamond (../NOTES-VERSION.md) converties pour l'écran « Notes de version » de l'appli :

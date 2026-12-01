@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-preferences"
+description = "Enables the locaux_preferences command without any pre-configured scope."
+commands.allow = ["locaux_preferences"]
+
+[[permission]]
+identifier = "deny-locaux-preferences"
+description = "Denies the locaux_preferences command without any pre-configured scope."
+commands.deny = ["locaux_preferences"]

@@ -18,6 +18,7 @@ members = [
   "launcher",
   "fonctionnalites/carte",
   "fonctionnalites/mods",
+  "fonctionnalites/parametres-locaux",
 ]
 
 [workspace.package]

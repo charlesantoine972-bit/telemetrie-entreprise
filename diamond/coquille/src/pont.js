@@ -36,11 +36,19 @@
     'map.useLegacy': ['carte_ancienne', 'game'], 'map.cache': ['carte_cache'], 'map.clearCache': ['carte_vider_cache'],
     'tchMap.start': ['tchmap_demarrer'], 'tchMap.visible': ['tchmap_visible', 'on', 'opts'], 'tchMap.theme': ['tchmap_theme', 'theme'],
     'tchMap.jeuStatut': ['tchmap_statut', 'game'], 'tchMap.preparer': ['tchmap_preparer', 'game'], 'tchMap.annuler': ['tchmap_annuler'],
-    'mods.analyser': ['mods_analyser', 'game'], 'mods.ouvrir': ['mods_ouvrir', 'quoi']
+    'mods.analyser': ['mods_analyser', 'game'], 'mods.ouvrir': ['mods_ouvrir', 'quoi'],
+    // Propres à Diamond : options des Paramètres qui marchent sur ce PC (app/fonctionnalites/parametres/locaux/).
+    'locaux.preferences': ['locaux_preferences'], 'locaux.setPreferences': ['locaux_preferences_ecrire', 'patch'],
+    'locaux.notifier': ['locaux_notifier', 'titre', 'corps'], 'locaux.alerteHud': ['locaux_alerte_hud', 'titre', 'corps', 'duree'],
+    'locaux.stockage': ['locaux_stockage'], 'locaux.nettoyer': ['locaux_nettoyer'], 'locaux.ouvrirDossier': ['locaux_ouvrir_dossier', 'quoi'],
+    'locaux.exporter': ['locaux_exporter', 'quoi', 'interface'], 'locaux.importer': ['locaux_importer'],
+    'locaux.importerConfirmer': ['locaux_importer_confirmer', 'interface'], 'locaux.copies': ['locaux_copies'],
+    'locaux.restaurer': ['locaux_copie_restaurer', 'nom', 'interface'], 'locaux.journal': ['locaux_journal', 'niveau', 'corps'],
+    'locaux.diagnostic': ['locaux_diagnostic', 'avecReglages', 'interface']
   };
   // Abonnements : nom du contrat → événement émis par Rust.
   const EVENEMENTS = { onSettingsChanged: 'settings-changed', onSystemAccent: 'system-accent', onHud: 'hud',
-    'mods.onProgression': 'mods-progression', 'tchMap.onProgression': 'tchmap-progression' };
+    'mods.onProgression': 'mods-progression', 'tchMap.onProgression': 'tchmap-progression', 'locaux.onRaccourci': 'raccourci-jeu' };
   const appel = ([cmd, ...params]) => (...a) => {
     const args = {};
     params.forEach((p, i) => { args[p] = a[i] === undefined ? null : a[i]; });
@@ -72,7 +80,9 @@
     map: ['info', 'selectTileset', 'useLegacy', 'history', 'cache', 'clearCache'],
     atelier: ['status', 'profiles', 'duplicate', 'analyze', 'backup', 'restore', 'deleteBackup', 'deleteProfile', 'deletedProfiles',
       'purgeDeleted', 'openBackups', 'consoleState', 'editorInfo', 'slots', 'summary', 'apply', 'setConsole', 'cams', 'copyConfig',
-      'convoy', 'setConvoy']
+      'convoy', 'setConvoy'],
+    locaux: ['preferences', 'setPreferences', 'notifier', 'alerteHud', 'stockage', 'nettoyer', 'ouvrirDossier', 'exporter', 'importer',
+      'importerConfirmer', 'copies', 'restaurer', 'journal', 'diagnostic', 'onRaccourci']
   };
   const tel = {};
   for (const [groupe, noms] of Object.entries(CONTRAT)) {

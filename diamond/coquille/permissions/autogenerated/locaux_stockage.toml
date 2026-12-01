@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-stockage"
+description = "Enables the locaux_stockage command without any pre-configured scope."
+commands.allow = ["locaux_stockage"]
+
+[[permission]]
+identifier = "deny-locaux-stockage"
+description = "Denies the locaux_stockage command without any pre-configured scope."
+commands.deny = ["locaux_stockage"]
