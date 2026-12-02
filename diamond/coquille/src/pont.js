@@ -44,7 +44,8 @@
     'locaux.exporter': ['locaux_exporter', 'quoi', 'interface'], 'locaux.importer': ['locaux_importer'],
     'locaux.importerConfirmer': ['locaux_importer_confirmer', 'interface'], 'locaux.copies': ['locaux_copies'],
     'locaux.restaurer': ['locaux_copie_restaurer', 'nom', 'interface'], 'locaux.journal': ['locaux_journal', 'niveau', 'corps'],
-    'locaux.diagnostic': ['locaux_diagnostic', 'avecReglages', 'interface']
+    'locaux.diagnostic': ['locaux_diagnostic', 'avecReglages', 'interface'],
+    'locaux.exporterTableau': ['locaux_exporter_tableau', 'contenu']
   };
   // Abonnements : nom du contrat → événement émis par Rust.
   const EVENEMENTS = { onSettingsChanged: 'settings-changed', onSystemAccent: 'system-accent', onHud: 'hud',

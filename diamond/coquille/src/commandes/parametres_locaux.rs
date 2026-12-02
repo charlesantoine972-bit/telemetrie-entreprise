@@ -175,3 +175,19 @@ pub async fn locaux_diagnostic(app: AppHandle, avec_reglages: Value, interface: 
         ok_data(r.map(|_| json!({ "fichier": p.file_name().map(|x| x.to_string_lossy().into_owned()) })))
     }).await
 }
+
+/// `locaux.exporterTableau(contenu)` : enregistre les changements du tableau de bord (JSON fait par l'interface)
+/// dans un fichier choisi par Charles (boîte « Enregistrer sous »). Le contenu est vérifié : JSON, 1 Mo au plus.
+#[tauri::command]
+pub async fn locaux_exporter_tableau(app: AppHandle, contenu: Value) -> Rep {
+    let a = app.clone();
+    bloquant(&app, move |_| {
+        let texte = match &contenu { Value::String(s) => s.clone(), v => serde_json::to_string_pretty(v).unwrap_or_default() };
+        if texte.len() > 1_000_000 || serde_json::from_str::<Value>(&texte).is_err() { return ok_data(Err("Changements illisibles : rien n'a été enregistré.".into())); }
+        let Some(f) = a.dialog().file().set_title("Exporter mes changements du tableau de bord").add_filter("Changements du tableau de bord", &["json"])
+            .set_file_name(format!("tableau-modifs-{}.json", date())).blocking_save_file() else { return ok_data(Ok(json!(null))) };
+        let Ok(p) = f.into_path() else { return ok_data(Err("Ce dossier ne peut pas être utilisé.".into())) };
+        let r = tch_parametres::stockage::ecrire_atomique(&p, &texte).map_err(|e| format!("Export impossible : {e}."));
+        ok_data(r.map(|_| json!({ "fichier": p.file_name().map(|x| x.to_string_lossy().into_owned()) })))
+    }).await
+}

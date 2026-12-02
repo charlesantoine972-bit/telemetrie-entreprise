@@ -177,6 +177,18 @@ function tdbTelecharger(){
   const tab = tdbTableau(), m = tdbLire();
   if (!tdbNbChangements(m)) { announce('Aucun changement à exporter.'); return; }
   const nom = `tableau-modifs-${tdbAujourdhui()}.json`;
+  const msg0 = document.getElementById('tdbExportMsg');
+  // Diamond : vraie boîte « Enregistrer sous » (un téléchargement blob: n'est pas garanti dans la fenêtre Tauri)
+  if (window.tel && window.tel.locaux && typeof window.tel.locaux.exporterTableau === 'function') {
+    window.tel.locaux.exporterTableau(JSON.stringify(tdbExport(tab, m), null, 2) + '\n').then(r => {
+      if (!r || !r.ok) { const e = (r && r.error) || 'Export impossible.'; if (msg0) msg0.textContent = e; announce(e); return; }
+      if (!r.data) return;   // fenêtre fermée sans choisir
+      const f = r.data.fichier || nom;
+      if (msg0) msg0.textContent = `Fichier « ${f} » enregistré. Pour le reporter : node tools/tableau-sync.mjs ${f}`;
+      announce(`Changements exportés dans le fichier ${f}.`);
+    });
+    return;
+  }
   const url = URL.createObjectURL(new Blob([JSON.stringify(tdbExport(tab, m), null, 2) + '\n'], { type: 'application/json' }));
   const a = pbEl('a', { href: url, download: nom, class: 'hidden' });
   document.body.append(a); a.click(); a.remove();

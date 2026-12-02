@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-locaux-exporter-tableau"
+description = "Enables the locaux_exporter_tableau command without any pre-configured scope."
+commands.allow = ["locaux_exporter_tableau"]
+
+[[permission]]
+identifier = "deny-locaux-exporter-tableau"
+description = "Denies the locaux_exporter_tableau command without any pre-configured scope."
+commands.deny = ["locaux_exporter_tableau"]

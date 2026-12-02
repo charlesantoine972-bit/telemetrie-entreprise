@@ -118,7 +118,7 @@ fn main() {
             parametres_locaux::locaux_alerte_hud, parametres_locaux::locaux_stockage, parametres_locaux::locaux_nettoyer,
             parametres_locaux::locaux_ouvrir_dossier, parametres_locaux::locaux_exporter, parametres_locaux::locaux_importer,
             parametres_locaux::locaux_importer_confirmer, parametres_locaux::locaux_copies, parametres_locaux::locaux_copie_restaurer,
-            parametres_locaux::locaux_journal, parametres_locaux::locaux_diagnostic,
+            parametres_locaux::locaux_journal, parametres_locaux::locaux_diagnostic, parametres_locaux::locaux_exporter_tableau,
         ])
         .build(tauri::generate_context!())
         .expect("Truck & Coach Hub Diamond n'a pas pu démarrer");

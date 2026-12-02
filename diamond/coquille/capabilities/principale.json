@@ -82,6 +82,7 @@
     "allow-locaux-preferences",
     "allow-locaux-preferences-ecrire",
     "allow-locaux-notifier",
+    "allow-locaux-exporter-tableau",
     "allow-locaux-alerte-hud",
     "allow-locaux-stockage",
     "allow-locaux-nettoyer",
