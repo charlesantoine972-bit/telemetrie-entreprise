@@ -246,7 +246,7 @@ test('refonte (bêta 5) : menu En jeu / Entreprise, espace Entreprise sur le mod
   const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');
   const hub = html.slice(html.indexOf('id="navHub"'), html.indexOf('id="navEntreprise"'));
   const vues = [...hub.matchAll(/data-view="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(vues, ['accueil', 'cartePerso', 'modes', 'entreprise'], 'Hub : Accueil, Carte, Modes de jeu (le HUD est une carte de cette page) puis une seule entrée Entreprise');
+  assert.deepEqual(vues, ['accueil', 'cartePerso', 'modes', 'news', 'support', 'entreprise'], 'Général : Accueil, Carte, Modes de jeu, Actus, Aide, puis une seule entrée Entreprise');
   assert.match(hub, />Général</);   // ex-« En jeu », renommé à la demande de Charles
   const ent = html.slice(html.indexOf('id="navEntreprise"'), html.indexOf('</nav>', html.indexOf('id="navEntreprise"')));
   assert.match(ent, /id="entBack"/);

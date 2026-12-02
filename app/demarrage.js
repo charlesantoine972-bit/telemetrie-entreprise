@@ -60,7 +60,8 @@ syncPressed();
 document.querySelector('.skip').onclick = (e) => { e.preventDefault(); document.getElementById('mainContent').focus(); };
 document.getElementById('brandBtn').onclick = () => showLauncher(true);
 document.querySelectorAll('[data-goto-view]').forEach(b => b.onclick = () => go(b.dataset.gotoView));
-document.querySelectorAll('.navbtn').forEach(b => b.onclick = () => go(b.dataset.view));
+// data-rail-vue : page de la barre globale (Actus, Aide) ouverte depuis le menu d'un espace, sans quitter l'espace
+document.querySelectorAll('.navbtn').forEach(b => b.onclick = () => go(b.dataset.view, b.dataset.railVue));
 
 /* ===== Navigation — voir commun/navigation.js ===== */
 let navWidth = Math.min(NAV_MAX, Math.max(NAV_MIN, Number(store.get('navWidth', NAV_DEF)) || NAV_DEF));
