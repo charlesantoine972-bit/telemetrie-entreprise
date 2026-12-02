@@ -161,8 +161,8 @@ openOptCat(optCat);
 /* ===== Navigation — voir commun/navigation.js ===== */
 /* ---------- Bêta : tout se referme au retour au menu principal ---------- */
 var atDirty = false;
-document.getElementById('mainContent').addEventListener('input', e => { if (e.target.closest('#v-at-profil .atbody, #v-at-coach .atbody')) atDirty = true; });
-document.getElementById('mainContent').addEventListener('change', e => { if (e.target.closest('#v-at-profil .atbody, #v-at-coach .atbody')) atDirty = true; });
+document.getElementById('mainContent').addEventListener('input', e => { if (e.target.closest('#v-at-profil .atbody, #v-at-carriere .atbody, #v-at-coach .atbody')) atDirty = true; });
+document.getElementById('mainContent').addEventListener('change', e => { if (e.target.closest('#v-at-profil .atbody, #v-at-carriere .atbody, #v-at-coach .atbody')) atDirty = true; });
 
 /* ===== Paramètres — voir fonctionnalites/parametres/parametres.js ===== */
 document.getElementById('navOptBtn').onclick = openGameSettings;

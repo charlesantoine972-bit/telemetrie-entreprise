@@ -11,7 +11,7 @@ const FICHIERS = ['modes.js', 'chrono.js', 'regles.js', 'conduite.js', 'economie
 const NOMS = ['chronoAvancer', 'chronoNeuf', 'batterieAvancer', 'vitesseAvancer', 'vitesseLimite', 'permisAvancer', 'permisAmende', 'amendesNouvelles',
   'surchargeEtat', 'surchargeAvancer', 'entretienAvancer', 'entretienReste', 'entretienFait', 'pneusAvancer', 'carburantAvancer',
   'ecoAvancer', 'ecoScore', 'confortAvancer', 'confortScore', 'noteRealiste', 'noteLettre', 'economieReglages', 'coutsAvancer', 'coutsTotal',
-  'bilanMois', 'chargesTotal', 'modesTick', 'modesMission', 'changerModes', 'modesDe', 'pageMasqueeRealiste', 'modesDire', 'modesSignaler',
+  'bilanMois', 'chargesTotal', 'modesTick', 'modesMission', 'changerModes', 'modesDe', 'pageMasqueeRealiste', 'majMenuRealiste', 'modesDire', 'modesSignaler',
   'verrouRealiste', 'annonceArret', 'CHRONO', 'ECONOMIE', 'SURCHARGE'];
 
 function charger(extra = {}) {
@@ -258,15 +258,40 @@ test('annonces vocales : secours speechSynthesis, rien si désactivées', () => 
   memoire['audio.annonces'] = 'true';
   B.modesDire('Bonjour'); assert.deepEqual(parle, ['Bonjour']);
 });
-test('Truck & Coach Tools : Camions et Coach Tools masqués quand le Mode réaliste est actif pour le jeu du profil', () => {
-  const { A: B } = charger({ jeuAtelier: () => 'ats' });
+const EDITEUR_VIEWS = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'app', 'commun', 'navigation.js'), 'utf8')
+  .match(/const EDITEUR_VIEWS = (\[[^\]]+\]);/)[1].replace(/'/g, '"'));
+test('Mode réaliste : tout l’espace Éditeur de partie masqué pour le jeu du profil, Santé de la partie reste', () => {
+  const { A: B } = charger({ jeuAtelier: () => 'ats', EDITEUR_VIEWS });
+  assert.deepEqual(EDITEUR_VIEWS, ['at-carriere', 'at-camion', 'at-remorque', 'at-coach']);
   assert.equal(B.pageMasqueeRealiste('at-camion'), false);
   B.changerModes({ realiste: true }, 'ets2');
   assert.equal(B.pageMasqueeRealiste('at-camion'), false, 'profil ATS : réglage d’ATS');
   B.changerModes({ realiste: true }, 'ats');
-  for (const v of ['at-camion', 'at-coach']) assert.equal(B.pageMasqueeRealiste(v), true, v);
-  for (const v of ['at-profil', 'at-remorque', 'at-saves']) assert.equal(B.pageMasqueeRealiste(v), false, v);
-  assert.equal(B.verrouRealiste('trailerRepair', 'ats'), 'Réparer', 'Remorques : Réparer reste verrouillé');
+  for (const v of EDITEUR_VIEWS) assert.equal(B.pageMasqueeRealiste(v), true, v);
+  for (const v of ['at-saves', 'at-mods', 'at-jeu', 'at-profil']) assert.equal(B.pageMasqueeRealiste(v), false, v + ' (Santé de la partie)');
+  assert.equal(B.verrouRealiste('trailerRepair', 'ats'), 'Réparer', 'cadenas gardés en sécurité');
+  assert.equal(B.verrouRealiste('money', 'ats'), 'Argent');
+});
+test('Mode réaliste : tuile de l’Éditeur retirée du menu ☰ et renvoi vers Santé de la partie → Sauvegardes', () => {
+  const classes = new Set(), allers = [], annonces = [];
+  const tuile = { classList: { toggle: (c, on) => { if (on) classes.add(c); else classes.delete(c); } } };
+  const state = { side: 'editeur', view: 'at-carriere' };
+  const { A: B } = charger({ EDITEUR_VIEWS, state, outilsAffiches: true, document: { getElementById: id => id === 'sideBtnEditeur' ? tuile : null },
+    go: v => { allers.push(v); state.view = v; state.side = 'atelier'; }, announce: t => annonces.push(t) });
+  assert.equal(B.majMenuRealiste(), false); assert.ok(!classes.has('hidden'), 'tuile visible sans Mode réaliste');
+  B.changerModes({ realiste: true }, 'ets2');   // appelle majMenuRealiste
+  assert.ok(classes.has('hidden'), 'tuile masquée');
+  assert.deepEqual(allers, ['at-saves'], 'renvoyé vers Sauvegardes');
+  assert.match(annonces.join(' '), /Éditeur de partie est masqué/);
+  assert.equal(B.majMenuRealiste(), false, 'déjà dans Santé de la partie : pas de nouveau renvoi');
+  B.changerModes({ realiste: false }, 'ets2');
+  assert.ok(!classes.has('hidden'), 'tuile de retour');
+});
+test('carte Mode réaliste : « l’espace Éditeur de partie est masqué »', () => {
+  const page = fs.readFileSync(path.join(DOSSIER, 'page.js'), 'utf8');
+  assert.match(page, /L’espace Éditeur de partie est masqué/);
+  assert.match(page, /l’espace Éditeur de partie est masqué \(Santé de la partie reste disponible\)/);
+  assert.doesNotMatch(page, /pages Camions et|Pages Camions et/);
 });
 test('fichiers des Modes de jeu : moins de 300 lignes, inclus dans index.html, styles en tokens', () => {
   const html = fs.readFileSync(path.join(__dirname, '..', 'app', 'index.html'), 'utf8');

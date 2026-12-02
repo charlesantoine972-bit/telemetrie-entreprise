@@ -32,10 +32,10 @@ function renderModes(){
   const eco = economieReglages(m, g), mon = eco.monnaie, off = !m.realiste;
   const opts = OPTIONS_REALISTE.map(([k, nom, exp]) => `<li><label class="mode-opt"><input type="checkbox" data-opt="${k}" ${m[k] ? 'checked' : ''} ${off ? 'disabled' : ''}><span><b>${nom}</b><span class="muted">${exp}</span></span></label></li>`).join('');
   box.innerHTML = carteMode({ id: 'realiste', titre: 'Mode réaliste', tag: 'Règles', on: m.realiste, jeu,
-    desc: `Joue comme un vrai chauffeur dans ${escM(nomJeu)} : pas de raccourci dans Truck &amp; Coach Tools, et des règles de conduite suivies par l’appli. Rien n’est calculé tant que le mode est désactivé.`,
+    desc: `Joue comme un vrai chauffeur dans ${escM(nomJeu)} : pas de raccourci (l’espace Éditeur de partie est masqué), et des règles de conduite suivies par l’appli. Rien n’est calculé tant que le mode est désactivé.`,
     corps: `<div class="mode-listes">
-        <div><h3>Bloque</h3><ul>${MODE_REALISTE_BLOQUE.map(x => `<li>🔒 ${x} <span class="muted">(Truck &amp; Coach Tools)</span></li>`).join('')}
-          <li>🔒 Pages Camions et ${g === 'ats' ? 'Road Trip Tools' : 'Coach Tools'} <span class="muted">(retirées du menu)</span></li></ul></div>
+        <div><h3>Bloque</h3><ul>${MODE_REALISTE_BLOQUE.map(x => `<li>🔒 ${x} <span class="muted">(Éditeur de partie)</span></li>`).join('')}
+          <li>🔒 L’espace Éditeur de partie est masqué <span class="muted">(retiré du menu ☰)</span></li></ul></div>
         <div><h3>Ajoute</h3><ul class="mode-opts">${opts}</ul></div>
       </div>
       <details class="mode-reglages"><summary>Réglages (entretien et coûts estimés)</summary>
@@ -81,7 +81,7 @@ function brancherModes(g, m, nomJeu){
   const redessiner = focus => { renderModes(); const el = $(focus); if (el) el.focus(); };
   $('modeSw-realiste').onchange = async (e) => {
     if (e.target.checked) {
-      const ok = await ask('Activer le Mode réaliste ?', `<p>Pour <b>${escM(nomJeu)}</b> :</p><p><b>Bloque</b> dans Truck &amp; Coach Tools : ${MODE_REALISTE_BLOQUE.join(', ')} ; les pages Camions et ${g === 'ats' ? 'Road Trip Tools' : 'Coach Tools'} sont retirées du menu.</p><p><b>Ajoute</b> : les règles cochées (chronotachygraphe, vitesse, permis, entretien…), suivies pendant que tu roules.</p><p class="muted">Rien n’est modifié dans ta sauvegarde. Tu peux le désactiver à tout moment.</p>`, 'Activer');
+      const ok = await ask('Activer le Mode réaliste ?', `<p>Pour <b>${escM(nomJeu)}</b> :</p><p><b>Bloque</b> : ${MODE_REALISTE_BLOQUE.join(', ')} ; l’espace Éditeur de partie est masqué (Santé de la partie reste disponible).</p><p><b>Ajoute</b> : les règles cochées (chronotachygraphe, vitesse, permis, entretien…), suivies pendant que tu roules.</p><p class="muted">Rien n’est modifié dans ta sauvegarde. Tu peux le désactiver à tout moment.</p>`, 'Activer');
       if (!ok) { e.target.checked = false; e.target.focus(); return; }
       changerModes({ realiste: true }, g); announce('Mode réaliste activé.');
     } else { changerModes({ realiste: false }, g); announce('Mode réaliste désactivé.'); }

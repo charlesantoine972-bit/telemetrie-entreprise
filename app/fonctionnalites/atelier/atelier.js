@@ -1,14 +1,20 @@
-/* Truck & Coach Tools : nom de l’espace, interrupteurs par jeu, console du jeu.
+/* Outils du jeu (réglage « Truck & Coach Tools ») : espaces Santé de la partie et Éditeur de partie, interrupteurs par jeu, console du jeu.
    Fonctions et déclarations déplacées telles quelles depuis app/index.html.
    Le branchement au démarrage (boutons, état initial, premiers affichages) est dans app/demarrage.js. */
 
 /* ---------- Atelier ---------- */
+// Nom du réglage (Settings → Interface) qui affiche les deux espaces ; les espaces ont leur propre nom (SIDE_NAMES, navigation.js)
 function toolsName(g){ return (g || activeGame) === 'ats' ? 'Truck & Road Trip Tools' : 'Truck & Coach Tools'; }
 let atByGame = { ets2: false, ats: false };
+let outilsAffiches = false;   // réglage du jeu choisi : Santé de la partie et Éditeur de partie dans le menu ☰
 function applyAtelier(on){
+  outilsAffiches = !!on;
   document.getElementById('sideBtnAtelier').classList.toggle('hidden', !on);
+  // Éditeur de partie : aussi masqué par le Mode réaliste (majMenuRealiste, fonctionnalites/modes/modes.js)
+  const ed = document.getElementById('sideBtnEditeur');
+  if (ed) ed.classList.toggle('hidden', !on || (typeof modeRealiste === 'function' && typeof jeuAtelier === 'function' && modeRealiste(jeuAtelier())));
   const lca = document.getElementById('lcardAtelier'); if (lca) lca.classList.toggle('hidden', !on);
-  if (!on && state.side === 'atelier') go('accueil');
+  if (!on && (state.side === 'atelier' || state.side === 'editeur')) go('accueil');
 }
 // Interface → Éléments visibles : un interrupteur par jeu
 function syncAtelierSwitches(st){

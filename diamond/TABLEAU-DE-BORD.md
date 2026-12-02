@@ -35,6 +35,7 @@ Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à f
 - [x] Mise à jour automatique (canal Diamond), launcher avec test de vitesse.
 - [x] Accessibilité (contrastes mesurés, modes daltonisme, clavier, lecteur d'écran).
 - [~] Marketplace seulement dans la barre globale ; espace « Espace ETS2 / Espace ATS » ; annonces vocales « Prochain arrêt / Terminus » (car). Publiés dans la 1.0.
+- [~] **Truck & Coach Tools en deux espaces** (demande de Charles, 2 décembre) : menu ☰ à trois tuiles — Espace ETS2 / ATS, **Santé de la partie** (Sauvegardes, Mods, Jeu, Profil réduit au bilan, aux noms et à la copie des réglages) et **Éditeur de partie** (Carrière — nouvelle page : argent, XP, compétences, villes, concessionnaires, agences, garages —, Camions, Remorques, Coach Tools). Mode réaliste : tout l'Éditeur de partie est masqué (retour à Santé de la partie → Sauvegardes), cadenas gardés en sécurité. Le réglage « Truck & Coach Tools » de Settings → Interface affiche les deux espaces. Où : `app/index.html`, `commun/navigation.js` (`EDITEUR_VIEWS`, côté `editeur`), `atelier/atelier.js`, `outils/outils.js`, `modes/modes.js`, `modes/page.js`.
 
 ### À faire — décidé avec Charles (priorité 1)
 

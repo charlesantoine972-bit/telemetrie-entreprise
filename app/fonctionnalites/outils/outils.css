@@ -1,7 +1,7 @@
 /* Truck & Coach Tools : bandeau expérimental, fenêtre, analyses, copies, barre de profil flottante, illustrations, cartes d’outils (et quelques lignes de réglages : optrow, cvdlegend)
    (déplacé tel quel depuis app/index.html ; l'ordre de chargement des feuilles compte : voir app/LISEZ-MOI.md) */
   .expbanner{display:none;align-items:center;gap:10px;margin:-6px 0 18px;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--warn) 10%,transparent);border:1px solid var(--warn);font-size:var(--fs-second);color:var(--text)}
-  [data-side="atelier"] .expbanner{display:flex}
+  [data-side="atelier"] .expbanner,[data-side="editeur"] .expbanner{display:flex}
   #modal{position:fixed;inset:0;z-index:55;background:rgba(5,8,12,.6);display:flex;align-items:center;justify-content:center;padding:20px}
   #modal.hidden{display:none}
   #modal .box{width:min(560px,100%);max-height:calc(100vh - 40px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:14px}

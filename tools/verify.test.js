@@ -241,6 +241,56 @@ test('refonte (bêta 5) : tokens et police branchés, aucune couleur / taille / 
   assert.ok(pkg.build.files.includes('app/**/*'), 'la police (app/polices) est incluse dans l’installeur');
 });
 
+test('outils du jeu en deux espaces : Santé de la partie et Éditeur de partie (demande de Charles)', () => {
+  const root = path.resolve(__dirname, '..');
+  const lire = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const html = lire('app/index.html');
+  // Menu des espaces : trois tuiles (la Marketplace, « en préparation », n'est pas dans le menu ☰ de Diamond)
+  const panel = html.slice(html.indexOf('<div id="spacePanel"'), html.indexOf('<div class="sp-foot">'));
+  const tuiles = [...panel.matchAll(/<button class="spacetile[^"]*" data-side-btn="(\w+)"[\s\S]*?<\/button>/g)];
+  assert.deepEqual(tuiles.map(m => m[1]).filter(x => x !== 'market'), ['hub', 'atelier', 'editeur']);
+  const tuile = id => tuiles.find(m => m[1] === id)[0];
+  assert.match(tuile('atelier'), /id="sideBtnAtelier"[\s\S]*<span class="kick">GESTION · SOLO<\/span><b>Santé de la partie<\/b><span>Sauvegardes, mods, réglages du jeu et profil\.<\/span>/);
+  assert.match(tuile('editeur'), /id="sideBtnEditeur" style="--c:var\(--c-editeur\)"[\s\S]*<b>Éditeur de partie<\/b>/);
+  for (const id of ['atelier', 'editeur']) assert.match(tuile(id), /class="spacetile hidden"/, id + ' : masquée tant que le réglage est éteint');
+  assert.match(lire('app/commun/tokens.css'), /--c-editeur: var\(--accent\);/);
+  // Répartition des pages
+  const menu = id => { const i = html.indexOf(`id="${id}"`); return [...html.slice(i, html.indexOf('</nav>', i)).matchAll(/data-view="([^"]+)"/g)].map(m => m[1]); };
+  assert.deepEqual(menu('navAtelier'), ['at-saves', 'at-mods', 'at-jeu', 'at-profil'], 'Santé de la partie : Sauvegardes, Mods, Jeu, Profil');
+  assert.deepEqual(menu('navEditeur'), ['at-carriere', 'at-camion', 'at-remorque', 'at-coach'], 'Éditeur de partie : Carrière, Camions, Remorques, Coach Tools');
+  assert.match(html, /id="navAtelier" aria-label="Santé de la partie"/); assert.match(html, /id="navEditeur" aria-label="Éditeur de partie"/);
+  for (const v of ['at-saves', 'at-mods', 'at-jeu', 'at-profil', 'at-carriere', 'at-camion', 'at-remorque', 'at-coach']) assert.match(html, new RegExp(`<section id="v-${v}"`), v);
+  assert.match(html, /<div class="atbody" data-page="at-carriere"><\/div>/);
+  const nav = lire('app/commun/navigation.js');
+  assert.match(nav, /const EDITEUR_VIEWS = \['at-carriere', 'at-camion', 'at-remorque', 'at-coach'\];/);
+  assert.match(nav, /EDITEUR_VIEWS\.includes\(view\) \? 'editeur' : view\.startsWith\('at-'\) \? 'atelier'/);
+  assert.match(nav, /atelier: 'Santé de la partie', editeur: 'Éditeur de partie'/, 'fil d’Ariane');
+  assert.match(nav, /atelier: 'at-saves', editeur: 'at-carriere'/);
+  // Un seul choix de profil, une seule barre flottante pour les deux espaces
+  const outils = lire('app/fonctionnalites/outils/outils.js');
+  assert.match(outils, /const AT_PAGES = \['at-profil', 'at-carriere', 'at-coach', 'at-remorque', 'at-camion'\];/);
+  const pageDe = id => (outils.match(new RegExp(`\\n  ${id}: \\{ page: '([^']+)'`)) || [])[1];
+  assert.equal(pageDe('copyConfig'), 'at-profil', 'copier les réglages du jeu : Profil');
+  for (const id of ['visitAllCities', 'unlockDealers', 'unlockRecruitments', 'garages']) assert.equal(pageDe(id), 'at-carriere', id);
+  // Profil : noms, bilan, copie des réglages ; plus d'argent, d'XP ni de compétences. Carrière : les a.
+  const profil = outils.slice(outils.indexOf("if (view === 'at-profil') {\n    // Santé"), outils.indexOf("} else if (view === 'at-carriere') {"));
+  const carriere = outils.slice(outils.indexOf("} else if (view === 'at-carriere') {"), outils.indexOf("} else if (view === 'at-coach') {"));
+  assert.ok(profil && carriere);
+  for (const x of ['bilanHtml(S.bilan)', 'eProfName', 'eCompName', "toolGrid('at-profil'"]) assert.ok(profil.includes(x), 'Profil : ' + x);
+  for (const x of ['eMoney', 'eXp', 'sk_', 'skMax', "statBox('Argent'"]) assert.ok(!profil.includes(x), 'Profil sans ' + x);
+  for (const x of ['eMoney', 'eXp', "skillSel('sk_'", 'skMax', 'apply', "toolGrid('at-carriere'"]) assert.ok(carriere.includes(x), 'Carrière : ' + x);
+  const envoi = outils.slice(outils.indexOf('async function atApply'), outils.indexOf('const TI = {'));
+  assert.ok(envoi.indexOf("view === 'at-carriere'") < envoi.indexOf("num('eMoney')"), 'argent envoyé depuis Carrière');
+  assert.match(outils, /function verrouillerCarriere\(view\)\{\n  if \(view !== 'at-carriere'/, 'cadenas de sécurité sur Carrière');
+  assert.match(lire('app/demarrage.js'), /#v-at-carriere \.atbody/, 'modifications non appliquées repérées sur Carrière');
+  assert.match(lire('app/fonctionnalites/outils/outils.css'), /\[data-side="editeur"\] \.expbanner/);
+  // Le réglage Truck & Coach Tools (par jeu) affiche ou masque les deux espaces
+  const at = lire('app/fonctionnalites/atelier/atelier.js');
+  assert.match(at, /getElementById\('sideBtnAtelier'\)\.classList\.toggle\('hidden', !on\)/);
+  assert.match(at, /ed\.classList\.toggle\('hidden', !on \|\| /);
+  assert.match(at, /\(state\.side === 'atelier' \|\| state\.side === 'editeur'\)\) go\('accueil'\)/);
+});
+
 test('refonte (bêta 5) : menu En jeu / Entreprise, espace Entreprise sur le modèle des Paramètres', () => {
   const root = path.resolve(__dirname, '..');
   const html = fs.readFileSync(path.join(root, 'app/index.html'), 'utf8');

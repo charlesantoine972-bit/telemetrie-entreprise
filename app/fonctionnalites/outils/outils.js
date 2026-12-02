@@ -1,9 +1,10 @@
-/* Truck & Coach Tools : éditeur de sauvegardes et cartes d’outils (camions, remorques, profil, Coach).
+/* Santé de la partie (Profil) et Éditeur de partie (Carrière, Camions, Remorques, Coach Tools) : éditeur de sauvegardes et cartes d’outils.
    Fonctions et déclarations déplacées telles quelles depuis app/index.html.
    Le branchement au démarrage (boutons, état initial, premiers affichages) est dans app/demarrage.js. */
 
 /* ---------- Atelier : éditeur de sauvegardes ---------- */
-const AT_PAGES = ['at-profil', 'at-coach', 'at-remorque', 'at-camion'];
+// Pages qui lisent la sauvegarde choisie (même profil partagé, barre #atFloat) : Profil (Santé de la partie) et l'Éditeur de partie
+const AT_PAGES = ['at-profil', 'at-carriere', 'at-coach', 'at-remorque', 'at-camion'];
 function atFloatShow(on){ const f = document.getElementById('atFloat'); on = on && AT_PAGES.includes(state.view) && f.innerHTML.trim() !== ''; f.classList.toggle('hidden', !on); document.getElementById('mainContent').classList.toggle('with-atfloat', on); }
 const atSel = { profiles: [], profileId: null, slots: [], slot: null, summary: null, info: null, msg: '' };
 const nf = n => Number(n || 0).toLocaleString('fr-FR');
@@ -49,7 +50,7 @@ const TRUCK_TIERS = [[0,0],[5,3400],[10,11900],[15,25400],[20,44200],[25,70200],
 function lvlTruck(xp){ let t = TRUCK_TIERS[0]; for (const x of TRUCK_TIERS) if (xp >= x[1]) t = x; return t[0] >= 100 ? '100 ou plus' : t[0] + ' ou plus'; }
 function lvlCoach(xp){ return xp < 3300 ? 'entre 0 et 4' : xp < 11100 ? 'entre 5 et 9' : xp < 75000 ? '10 ou plus' : '25 ou plus'; }
 const BIL = { ok: ['✓', 'var(--ok)'], warn: ['!', 'var(--warn)'], bad: ['✕', 'var(--race)'], info: ['i', 'var(--empty)'] };
-const AT_PAGE_NAMES = { 'at-remorque': 'Remorques', 'at-camion': 'Camions', 'at-profil': 'Profil' };
+const AT_PAGE_NAMES = { 'at-remorque': 'Remorques', 'at-camion': 'Camions', 'at-profil': 'Profil', 'at-carriere': 'Carrière' };
 function bilanHtml(b){
   if (!b) return '';
   const ico = (l, sz = 22) => `<span aria-hidden="true" style="width:${sz}px;height:${sz}px;border-radius:50%;background:${BIL[l][1]};color:var(--bg);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:${sz > 20 ? 13 : 11}px;flex:none">${BIL[l][0]}</span>`;
@@ -60,13 +61,13 @@ function bilanHtml(b){
     <div style="display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px">${ico(b.level)}${verdict}</div>
     ${b.money != null ? `<div class="stats" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">${statBox('Compte en banque', nf(b.money) + ' €')}${statBox('Reste des prêts', nf(b.debt) + ' €')}${statBox('Garages', b.garages)}${statBox('Camions', b.trucks)}${statBox('Remorques', b.trailers)}${statBox('Chauffeurs', b.drivers)}${statBox('Usure max.', Math.round((b.worstWear || 0) * 100) + ' %')}${statBox('Jours en jeu', nf(b.gameDays))}</div>` : ''}
     ${loans ? `<details><summary class="soft" style="cursor:pointer;font-weight:600">Détail des prêts (${b.loans.length})</summary><ul class="soft" style="margin:8px 0 0;font-size:13px;line-height:1.8">${loans}</ul></details>` : ''}
-    ${b.alerts.length ? `<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">${b.alerts.map(a => `<li style="display:flex;gap:10px;align-items:center;font-size:14px">${ico(a.level, 18)}<span class="grow">${escM(a.text)}</span>${a.page ? `<button class="btn" style="height:30px;font-size:12px" data-gopage="${a.page}">Ouvrir ${AT_PAGE_NAMES[a.page]}</button>` : ''}</li>`).join('')}</ul>` : ''}
+    ${b.alerts.length ? `<ul style="list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px">${b.alerts.map(a => `<li style="display:flex;gap:10px;align-items:center;font-size:14px">${ico(a.level, 18)}<span class="grow">${escM(a.text)}</span>${a.page && !(typeof pageMasqueeRealiste === 'function' && pageMasqueeRealiste(a.page)) ? `<button class="btn" style="height:30px;font-size:12px" data-gopage="${a.page}">Ouvrir ${AT_PAGE_NAMES[a.page]}</button>` : ''}</li>`).join('')}</ul>` : ''}
   </div>`;
 }
 const statBox = (l, v) => kpi(l, v);   // ancien nom, voir kpi() dans commun/utilitaires.js
 function renderAtPage(view){
   if (!AT_PAGES.includes(view)) return;
-  if (typeof majMenuRealiste === 'function' && majMenuRealiste()) return;   // Mode réaliste du profil choisi : Camions / Coach Tools retirés
+  if (typeof majMenuRealiste === 'function' && majMenuRealiste()) return;   // Mode réaliste du profil choisi : Éditeur de partie masqué
   document.querySelectorAll('.atbody').forEach(b => { if (b.dataset.page !== view) b.innerHTML = ''; });
   const sec = document.getElementById('v-' + view); const sel = document.getElementById('atFloat'), body = sec.querySelector('.atbody');
   if (!HAS_APP) { sel.innerHTML = ''; body.innerHTML = etatVide(HORS_APPLI); return; }
@@ -81,12 +82,17 @@ function renderAtPage(view){
   const apply = '<div class="row" style="margin-top:16px;flex-wrap:wrap"><button class="btn primary" id="atApply" style="height:46px;padding:0 22px">Appliquer à la sauvegarde</button><span class="muted" id="atApplyMsg" style="font-size:13px">' + escM(atSel.msg || '') + '</span></div>';
   let html = '';
   if (view === 'at-profil') {
-    html = bilanHtml(S.bilan) + `<div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px">${statBox('Argent', nf(S.money) + ' €')}${statBox('XP camion', nf(S.xp))}${statBox('Ville du QG', escM(S.hqCity || '–'))}${statBox('Véhicules', S.vehicles + ' · ' + S.trailers + ' remorque(s)')}</div>
-      <div class="panel" style="display:flex;flex-direction:column;gap:14px">
+    // Santé de la partie : bilan (lecture seule), noms du profil et de l'entreprise, copie des réglages du jeu
+    html = bilanHtml(S.bilan) + `<div class="panel" style="display:flex;flex-direction:column;gap:14px">
         <div class="row" style="gap:14px;flex-wrap:wrap;align-items:flex-end">
           <label class="field" style="flex:1;min-width:220px">Nom du profil<input id="eProfName" maxlength="30" value="${escM(S.profileName)}"></label>
           <label class="field" style="flex:1;min-width:220px">Nom de l'entreprise (en jeu)<input id="eCompName" maxlength="30" value="${escM(S.companyName)}"></label></div>
         <div class="muted" style="font-size:12px;margin-top:-6px">Le nouveau nom s'affiche dans le choix du profil du jeu. Le dossier du profil sur ton PC garde son ancien nom, c'est normal.</div>
+      </div>` + apply + (S.tools ? toolGrid('at-profil', S, 'Réglages du jeu') : '');
+  } else if (view === 'at-carriere') {
+    // Éditeur de partie : argent, XP et compétences camion, puis villes, concessionnaires, agences et garages
+    html = `<div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px">${statBox('Argent', nf(S.money) + ' €')}${statBox('XP camion', nf(S.xp))}${statBox('Ville du QG', escM(S.hqCity || '–'))}${statBox('Véhicules', S.vehicles + ' · ' + S.trailers + ' remorque(s)')}</div>
+      <div class="panel" style="display:flex;flex-direction:column;gap:14px">
         <div class="row" style="gap:14px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="flex:1;min-width:220px">Argent (€)<input id="eMoney" type="number" min="0" step="1" value="${S.money}"></label>
           <button class="btn" data-add="eMoney" data-v="1000000">+1 M€</button><button class="btn" data-add="eMoney" data-v="10000000">+10 M€</button></div>
         <div class="row" style="gap:14px;flex-wrap:wrap;align-items:flex-end"><label class="field" style="flex:1;min-width:220px">Expérience camion (XP)<input id="eXp" type="number" min="0" step="1" value="${S.xp}"></label>
@@ -97,7 +103,7 @@ function renderAtPage(view){
         <h2 style="margin:6px 0 0">Compétences camion</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">${atSel.info.truckSkills.map(k => skillSel('sk_' + k.key, k, S.skills[k.key])).join('')}</div>
         <div><button class="btn" id="skMax">Tout au maximum</button></div>
-      </div>` + apply + (S.tools ? toolGrid('at-profil', S, 'Carte, garages et réglages') : '');
+      </div>` + apply + (S.tools ? toolGrid('at-carriere', S, 'Carte et garages') : '');
   } else if (view === 'at-coach') {
     if (S.busXp == null) html = '<div class="empty">Cette sauvegarde ne contient pas encore de carrière car. Installe le DLC Coaches et lance une première partie en mode Coach.</div>';
     else html = `<div class="stats" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:16px">${statBox('XP car', nf(S.busXp))}${statBox('Cars possédés', S.buses)}${statBox('Arrêts découverts', S.busStopsDiscovered + ' / ' + S.busStops)}${statBox('XP totale', nf(S.xp + S.busXp))}</div>`
@@ -110,7 +116,7 @@ function renderAtPage(view){
     html = vheroHtml('trailer', T.attached) + toolGrid('at-remorque', S) + fleetTable('trailer', S) + msgRow();
   }
   body.innerHTML = html;
-  verrouillerProfil(view);
+  verrouillerCarriere(view);
   body.querySelectorAll('[data-tool]').forEach(b => b.onclick = () => openTool(b.dataset.tool));
   body.querySelectorAll('[data-gopage]').forEach(b => b.onclick = () => go(b.dataset.gopage));
   body.querySelectorAll('[data-lvl]').forEach(b => b.onclick = () => { const i = document.getElementById(b.dataset.lvl); i.value = Math.max(Number(i.value) || 0, Number(b.dataset.v)); });
@@ -120,14 +126,15 @@ function renderAtPage(view){
   const ckMax = document.getElementById('ckMax'); if (ckMax) ckMax.onclick = () => mx('ck_', atSel.info.coachSkills);
   const ap = document.getElementById('atApply'); if (ap) ap.onclick = () => atApply(view);
 }
-/* Mode réaliste : argent, XP et compétences du profil grisés, avec la raison (outils bloqués : toolCard) */
-// Jeu du profil choisi dans Truck & Coach Tools (le Mode réaliste se règle par jeu)
+/* Mode réaliste : l'espace Éditeur de partie est masqué ; par sécurité, argent, XP et compétences de Carrière restent
+   grisés avec la raison s'ils s'affichaient quand même (outils bloqués : toolCard ; refus à l'envoi : clesBloquees) */
+// Jeu du profil choisi (partagé par Santé de la partie et Éditeur de partie ; le Mode réaliste se règle par jeu)
 const jeuAtelier = () => String(atSel.profileId || '').split('/')[0] || undefined;
-function verrouillerProfil(view){
-  if (view !== 'at-profil' || typeof modeRealiste !== 'function' || !modeRealiste(jeuAtelier())) return;
+function verrouillerCarriere(view){
+  if (view !== 'at-carriere' || typeof modeRealiste !== 'function' || !modeRealiste(jeuAtelier())) return;
   const champs = ['eMoney', 'eXp', 'skMax', ...((atSel.info && atSel.info.truckSkills) || []).map(k => 'sk_' + k.key)];
   champs.forEach(id => { const el = document.getElementById(id); if (el) el.disabled = true; });
-  document.querySelectorAll('#v-at-profil .atbody [data-add], #v-at-profil .atbody [data-lvl]').forEach(b => { b.disabled = true; });
+  document.querySelectorAll('#v-at-carriere .atbody [data-add], #v-at-carriere .atbody [data-lvl]').forEach(b => { b.disabled = true; });
   ['eFuel', 'eRepair'].forEach(id => { const el = document.getElementById(id); if (el) { el.checked = false; el.disabled = true; } });
   const m = document.getElementById('eMoney'); const ligne = m && m.closest('.row');
   if (ligne && !document.getElementById('verrouNote')) {
@@ -147,6 +154,8 @@ async function atApply(view){
     const pn = document.getElementById('eProfName').value.trim(), cn = document.getElementById('eCompName').value.trim();
     if (pn && pn !== S.profileName) { e.profileName = pn; list.push('Nom du profil : ' + S.profileName + ' → ' + pn); }
     if (cn && cn !== S.companyName) { e.companyName = cn; list.push('Entreprise : ' + S.companyName + ' → ' + cn); }
+  }
+  if (view === 'at-carriere') {
     if (num('eMoney') !== S.money) { e.money = num('eMoney'); list.push('Argent : ' + nf(S.money) + ' → ' + nf(e.money) + ' €'); }
     if (num('eXp') !== S.xp) { e.xp = num('eXp'); list.push('XP camion : ' + nf(S.xp) + ' → ' + nf(e.xp)); }
     const sk = {}; let ch = false; atSel.info.truckSkills.forEach(k => { const v = num('sk_' + k.key); sk[k.key] = v; if (v !== S.skills[k.key]) ch = true; });
@@ -342,18 +351,18 @@ const TOOLS = {
     form: S => `<label class="field">Remorque<select id="prSel">${S.tools.trailers.filter(t => !t.current).map(t => `<option value="${escM(t.id)}">${escM(vName(t, 'trailer'))} · ${escM(t.plate || 'sans plaque')}${t.garage ? ' · ' + escM(cityName(t.garage)) : ''}</option>`).join('')}</select></label>`,
     collect: () => { const s = document.querySelector('#modalBody #prSel'); return { e: { playerTrailer: s.value }, list: ['Nouvelle remorque : ' + s.options[s.selectedIndex].text] }; } },
 
-  /* ----- Profil : carte et entreprise ----- */
-  visitAllCities: { page: 'at-profil', icon: 'city', title: 'Toutes les villes', desc: 'Marque toutes les villes comme visitées : la carte est découverte.',
+  /* ----- Carrière (Éditeur de partie) : carte et entreprise ; copyConfig : Profil (Santé de la partie) ----- */
+  visitAllCities: { page: 'at-carriere', icon: 'city', title: 'Toutes les villes', desc: 'Marque toutes les villes comme visitées : la carte est découverte.',
     meta: S => `<b>${S.visitedCities} / ${S.totalCities}</b> villes visitées`, off: S => S.visitedCities >= S.totalCities ? 'Déjà toutes visitées' : '',
     form: () => '<p style="margin:0">Toutes les villes de ta sauvegarde seront marquées comme visitées.</p>',
     collect: () => ({ e: { visitAllCities: true }, list: ['Toutes les villes visitées'] }) },
-  unlockDealers: { page: 'at-profil', icon: 'store', title: 'Concessionnaires', desc: 'Débloque tous les concessionnaires de camions.',
+  unlockDealers: { page: 'at-carriere', icon: 'store', title: 'Concessionnaires', desc: 'Débloque tous les concessionnaires de camions.',
     meta: S => `<b>${S.tools.dealers}</b> débloqué(s)`, form: () => '<p style="margin:0">Tous les concessionnaires de la carte seront accessibles.</p>',
     collect: () => ({ e: { unlockDealers: true }, list: ['Tous les concessionnaires débloqués'] }) },
-  unlockRecruitments: { page: 'at-profil', icon: 'people', title: 'Agences de recrutement', desc: 'Débloque toutes les agences pour embaucher des chauffeurs.',
+  unlockRecruitments: { page: 'at-carriere', icon: 'people', title: 'Agences de recrutement', desc: 'Débloque toutes les agences pour embaucher des chauffeurs.',
     meta: S => `<b>${S.tools.recruitments}</b> débloquée(s)`, form: () => '<p style="margin:0">Toutes les agences de recrutement de la carte seront accessibles.</p>',
     collect: () => ({ e: { unlockRecruitments: true }, list: ['Toutes les agences de recrutement débloquées'] }) },
-  garages: { page: 'at-profil', icon: 'garage', title: 'Garages', desc: 'Achète tous les garages libres, à la taille de ton choix.',
+  garages: { page: 'at-carriere', icon: 'garage', title: 'Garages', desc: 'Achète tous les garages libres, à la taille de ton choix.',
     meta: S => `<b>${S.tools.garages.owned} / ${S.tools.garages.total}</b> achetés`,
     form: () => radio('gs', [['6', 'Petit', '1 camion, 1 chauffeur'], ['2', 'Moyen', '3 camions, 3 chauffeurs'], ['3', 'Grand', '5 camions, 5 chauffeurs']], '2') +
       '<div class="muted" style="font-size:12px;margin-top:8px">Seuls les garages vides sont concernés : ceux qui ont déjà un camion, un chauffeur ou une remorque ne bougent pas, et aucun garage n\'est réduit.</div>',

@@ -1,10 +1,13 @@
-/* Navigation : espaces (Hub, Marketplace, Tools), barre globale, menu latéral, changement de page (go), repères, pages en préparation.
+/* Navigation : espaces (Hub, Marketplace, Santé de la partie, Éditeur de partie), barre globale, menu latéral, changement de page (go), repères, pages en préparation.
    Fonctions et déclarations déplacées telles quelles depuis app/index.html.
    Le branchement au démarrage (boutons, état initial, premiers affichages) est dans app/demarrage.js. */
 
 let state = { side:'hub', view:'accueil', metric:'total', period:'mois', profile:'lucas' };
 /* ---------- navigation ---------- */
-const lastView = { hub: 'accueil', market: 'mk-discover', atelier: 'at-saves' };
+const lastView = { hub: 'accueil', market: 'mk-discover', atelier: 'at-saves', editeur: 'at-carriere' };
+/* Outils du jeu en deux espaces (réglage « Truck & Coach Tools ») : Santé de la partie (côté atelier : sauvegardes, mods, jeu, profil)
+   et Éditeur de partie (côté editeur, masqué en entier par le Mode réaliste : fonctionnalites/modes/modes.js) */
+const EDITEUR_VIEWS = ['at-carriere', 'at-camion', 'at-remorque', 'at-coach'];
 /* Espace Entreprise : même mécanique que l'espace Paramètres (le menu du Hub est remplacé par le sien, avec Retour) */
 const ENT_VIEWS = ['entreprise', 'feuilleRoute', 'flotte', 'garages', 'finances', 'telemetrie'];
 const EN_JEU_VIEWS = ['accueil', 'cartePerso', 'hud', 'modes'];
@@ -24,16 +27,18 @@ function setSide(side){
   document.documentElement.toggleAttribute('data-espace-entreprise', inEnt);
   document.getElementById('navMarket').classList.toggle('hidden', inOpt || side !== 'market');
   document.getElementById('navAtelier').classList.toggle('hidden', inOpt || side !== 'atelier');
+  document.getElementById('navEditeur').classList.toggle('hidden', inOpt || side !== 'editeur');
   document.getElementById('navOptions').classList.toggle('hidden', !inOpt);
   document.getElementById('navOptBtn').classList.toggle('hidden', inOpt);
-  setText('spaceTitle', inOpt ? (typeof railTab !== 'undefined' && railTab === 'settings' ? 'SETTINGS' : 'OPTIONS') : inEnt ? 'Entreprise' : ({ hub: nomEspace().toUpperCase(), market: 'MARKETPLACE', atelier: toolsName().toUpperCase() }[side] || ''));
+  setText('spaceTitle', inOpt ? (typeof railTab !== 'undefined' && railTab === 'settings' ? 'SETTINGS' : 'OPTIONS') : inEnt ? 'Entreprise' : ({ hub: nomEspace().toUpperCase(), market: 'MARKETPLACE', atelier: SIDE_NAMES.atelier.toUpperCase(), editeur: SIDE_NAMES.editeur.toUpperCase() }[side] || ''));
   document.querySelectorAll('.spacetile').forEach(t => { if (t.dataset.sideBtn === side) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
 }
 /* ---------- Burger : panneau des espaces ---------- */
 function openSpaces(){
+  if (typeof majMenuRealiste === 'function') majMenuRealiste();   // tuile Éditeur de partie : masquée par le Mode réaliste
   const p = document.getElementById('spacePanel'); p.classList.remove('hidden');
   document.getElementById('spaceBtn').setAttribute('aria-expanded', 'true');
-  const cur = p.querySelector('.spacetile.on') || p.querySelector('.spacetile'); if (cur) cur.focus();
+  const cur = p.querySelector('.spacetile.on:not(.hidden)') || p.querySelector('.spacetile:not(.hidden)'); if (cur) cur.focus();
 }
 function closeSpaces(){
   const p = document.getElementById('spacePanel'); if (p.classList.contains('hidden')) return;
@@ -50,7 +55,7 @@ function applyCats(){
 const APP = { name: 'Truck & Coach Hub', logo: 'T&C' };
 /* ---------- Barre globale ---------- */
 // Visible sur la page Game et les pages News, Map, Settings, Support ouvertes depuis la barre.
-// Dans les espaces (Hub, Marketplace, Truck & Coach Tools) : menu 0.12.0.7 seul.
+// Dans les espaces (Hub, Marketplace, Santé de la partie, Éditeur de partie) : menu 0.12.0.7 seul.
 function syncRailVisibility(){
   const onSel = !document.getElementById('launcher').classList.contains('hidden');
   document.documentElement.classList.toggle('in-space', !onSel && (typeof railTab === 'undefined' || railTab === 'game'));
@@ -122,22 +127,22 @@ function resetSpaces(){
   if (typeof atSel !== 'undefined') { atSel.summary = null; atSel.msg = ''; }
   document.querySelectorAll('.atbody').forEach(b => { b.innerHTML = ''; });
   const f = document.getElementById('atFloat'); if (f) f.classList.add('hidden');
-  Object.assign(lastView, { hub: 'accueil', market: 'mk-discover', atelier: 'at-saves' });
+  Object.assign(lastView, { hub: 'accueil', market: 'mk-discover', atelier: 'at-saves', editeur: 'at-carriere' });
   state.side = 'hub';
 }
 function go(view, rail){
-  // Mode réaliste : Camions et Coach Tools retirés de Truck & Coach Tools (fonctionnalites/modes/modes.js)
+  // Mode réaliste : tout l'espace Éditeur de partie est masqué, retour à Santé de la partie → Sauvegardes (fonctionnalites/modes/modes.js)
   if (typeof pageMasqueeRealiste === 'function' && pageMasqueeRealiste(view)) view = 'at-saves';
   if (view !== 'cartePerso' && window.tel && window.tel.tchMap) window.tel.tchMap.visible(false);
   state.view = view;
   // Onglet de la barre globale : celui demandé, sinon Settings pour les Options, Support, ou Game (espaces du jeu)
   if (typeof setRail === 'function') setRail(rail || (view === 'support' ? 'support' : 'game'));
-  const side = (view === 'reglages' || view === 'support') ? state.side : (view.startsWith('mk-') ? 'market' : view.startsWith('at-') ? 'atelier' : 'hub');
+  const side = (view === 'reglages' || view === 'support') ? state.side : (view.startsWith('mk-') ? 'market' : EDITEUR_VIEWS.includes(view) ? 'editeur' : view.startsWith('at-') ? 'atelier' : 'hub');
   if (view !== 'reglages' && view !== 'support' && !rail) lastView[side] = view;
   // Seules les pages du groupe « Général » servent de retour depuis Entreprise (jamais Paramètres ni Aide : sinon Retour tourne en boucle)
   if (side === 'hub' && EN_JEU_VIEWS.includes(view)) lastEnJeu = view;
   setSide(side);
-  if (side === 'atelier' && typeof majMenuRealiste === 'function') majMenuRealiste();
+  if ((side === 'atelier' || side === 'editeur') && typeof majMenuRealiste === 'function') majMenuRealiste();
   // ouvre la catégorie qui contient la page demandée
   for (const k of Object.keys(catState)) { const g = document.getElementById('cat-' + k); if (g && g.querySelector(`[data-view="${view}"]`) && !catState[k]) { catState[k] = true; applyCats(); } }
   const navView = view.startsWith('mk-item:') ? mkFrom : view === 'hud' ? 'modes' : view;   // HUD : ouvert depuis la carte des Modes de jeu
@@ -171,7 +176,7 @@ function go(view, rail){
 const reduceMotion = () => document.documentElement.dataset.motion === 'reduit' || matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Nom de l'espace du jeu : « Espace ETS2 » ou « Espace ATS » (mis à jour par applyGameLabels au changement de jeu)
 const nomEspace = g => (g || (typeof activeGame !== 'undefined' && activeGame)) === 'ats' ? 'Espace ATS' : 'Espace ETS2';
-const SIDE_NAMES = { hub: nomEspace(), market: 'Marketplace', atelier: 'Truck & Coach Tools' };
+const SIDE_NAMES = { hub: nomEspace(), market: 'Marketplace', atelier: 'Santé de la partie', editeur: 'Éditeur de partie' };
 let navIndex = -1;
 function reveal(root){
   if (!root || !revealObs || reduceMotion()) return;

@@ -1,7 +1,8 @@
 /* Modes de jeu (menu, groupe « Général ») : réglages, blocages du Mode réaliste et suivi en direct.
    - Réglage par jeu (ETS2 / ATS), gardé dans l'appli (store « modes.<jeu> ») ; rien n'est écrit dans le jeu.
-   - Mode réaliste : bloque Réparer, Carburant, Argent, XP, Compétences (verrouRealiste, outils.js) et masque les
-     pages Camions et Coach Tools de Truck & Coach Tools ; ajoute les règles de chrono.js, regles.js, economie.js.
+   - Mode réaliste : masque tout l'espace Éditeur de partie (Carrière, Camions, Remorques, Coach Tools) ; les cadenas
+     (Réparer, Carburant, Argent, XP, Compétences : verrouRealiste, outils.js) restent en sécurité ; ajoute les règles de
+     chrono.js, regles.js, economie.js.
      Rien de tout cela n'est calculé quand le Mode réaliste est désactivé.
    - Éco-conduite, confort des passagers, annonces vocales, carrière : cartes séparées (page.js).
    Calculs : fonctions pures (chrono.js, regles.js, conduite.js, economie.js), testées dans tests/modes.test.js. */
@@ -16,7 +17,7 @@ function modesDe(g){ return Object.assign({}, MODES_DEFAUT, store.get('modes.' +
 function modeRealiste(g){ return !!modesDe(g).realiste; }
 function changerModes(patch, g){ const m = Object.assign(modesDe(g), patch); store.set('modes.' + jeuModes(g), m); if (typeof majMenuRealiste === 'function' && typeof document !== 'undefined') majMenuRealiste(); return m; }
 
-/* ---------- Ce que le Mode réaliste bloque dans Truck & Coach Tools ---------- */
+/* ---------- Ce que le Mode réaliste bloque dans l'Éditeur de partie (cadenas de sécurité, refus à l'envoi) ---------- */
 const VERROUS_REALISTE = { truckRepair: 'Réparer', trailerRepair: 'Réparer', busRepair: 'Réparer', repairAll: 'Réparer',
   truckFuel: 'Carburant', busFuel: 'Carburant', refuelAll: 'Carburant', money: 'Argent', xp: 'XP', busXp: 'XP', coachXp: 'XP',
   skills: 'Compétences', coachSkills: 'Compétences' };
@@ -28,16 +29,22 @@ function clesBloquees(e, g){ return Object.keys(e || {}).filter(k => verrouReali
 const RAISON_REALISTE = 'Bloqué par le Mode réaliste : en vrai, il faut passer au garage, à la pompe ou rouler pour gagner argent, XP et compétences.';
 const lienModes = () => '<button type="button" class="linkbtn" data-gopage="modes">Modes de jeu</button>';
 
-/* Pages Camions et Coach Tools retirées du menu de Truck & Coach Tools quand le Mode réaliste est actif
-   pour le jeu du profil choisi (jeuAtelier, outils.js). */
-const PAGES_MASQUEES_REALISTE = ['at-camion', 'at-coach'];
+/* Espace Éditeur de partie (pages EDITEUR_VIEWS, commun/navigation.js) masqué en entier quand le Mode réaliste est actif
+   pour le jeu du profil choisi (jeuAtelier, outils.js) : tuile retirée du menu ☰, et retour à Santé de la partie → Sauvegardes. */
+const pagesEditeur = () => typeof EDITEUR_VIEWS !== 'undefined' ? EDITEUR_VIEWS : [];
 const jeuOutils = () => typeof jeuAtelier === 'function' ? jeuAtelier() : undefined;
-function pageMasqueeRealiste(view){ return PAGES_MASQUEES_REALISTE.includes(view) && modeRealiste(jeuOutils()); }
-/** Met le menu à jour ; renvoie true si la page ouverte a été remplacée par Sauvegardes. */
+function editeurMasque(){ return modeRealiste(jeuOutils()); }
+function pageMasqueeRealiste(view){ return pagesEditeur().includes(view) && editeurMasque(); }
+/** Met la tuile de l'Éditeur à jour ; renvoie true si la page ouverte a été remplacée par Sauvegardes. */
 function majMenuRealiste(){
-  const on = modeRealiste(jeuOutils());
-  PAGES_MASQUEES_REALISTE.forEach(v => { const b = document.querySelector(`#navAtelier [data-view="${v}"]`); if (b) b.classList.toggle('hidden', on); });
-  if (on && typeof state !== 'undefined' && PAGES_MASQUEES_REALISTE.includes(state.view)) { go('at-saves'); return true; }
+  const on = editeurMasque();
+  const t = document.getElementById('sideBtnEditeur');
+  if (t) t.classList.toggle('hidden', on || (typeof outilsAffiches !== 'undefined' && !outilsAffiches));
+  if (on && typeof state !== 'undefined' && (state.side === 'editeur' || pagesEditeur().includes(state.view))) {
+    go('at-saves');
+    announce('Mode réaliste actif : l’espace Éditeur de partie est masqué. Retour à Santé de la partie, page Sauvegardes.');
+    return true;
+  }
   return false;
 }
 

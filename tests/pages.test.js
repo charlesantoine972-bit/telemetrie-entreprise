@@ -104,3 +104,34 @@ test('pages : chaque page s\'ouvre sans erreur, contrastes réels AA en thème s
     assert.deepStrictEqual([...new Set(contrastes)], [], 'contrastes insuffisants');
   } finally { await navigateur.close(); }
 });
+
+test('espaces : Santé de la partie et Éditeur de partie dans le menu ☰, Éditeur masqué par le Mode réaliste', { skip: !chromium && 'Playwright absent' }, async (t) => {
+  let navigateur;
+  try { navigateur = await chromium.launch(); } catch (e) { t.skip('navigateur de Playwright non installé'); return; }
+  try {
+    const page = await navigateur.newPage({ viewport: { width: 1366, height: 860 }, reducedMotion: 'reduce' });
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await page.goto(PAGE);
+    await page.waitForTimeout(300);
+    const tuiles = () => page.evaluate(() => { openSpaces(); const r = [...document.querySelectorAll('#spacePanel .spacetile')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.dataset.sideBtn); closeSpaces(); return r; });
+    await page.evaluate(() => { showLauncher(false); applyAtelier(true); });
+    assert.deepStrictEqual(await tuiles(), ['hub', 'atelier', 'editeur'], 'trois tuiles');
+    for (const [side, vues, titre] of [['atelier', ['at-saves', 'at-mods', 'at-jeu', 'at-profil'], 'SANTÉ DE LA PARTIE'], ['editeur', ['at-carriere', 'at-camion', 'at-remorque', 'at-coach'], 'ÉDITEUR DE PARTIE']]) {
+      for (const v of vues) {
+        const r = await page.evaluate((x) => { go(x); return { side: state.side, titre: document.getElementById('spaceTitle').textContent, ariane: document.getElementById('pbCrumb').textContent }; }, v);
+        assert.deepStrictEqual(r, { side, titre, ariane: side === 'atelier' ? 'Santé de la partie' : 'Éditeur de partie' }, v);
+      }
+    }
+    await page.evaluate(() => { go('at-camion'); changerModes({ realiste: true }, 'ets2'); });
+    assert.deepStrictEqual(await page.evaluate(() => [state.side, state.view]), ['atelier', 'at-saves'], 'renvoi vers Santé de la partie → Sauvegardes');
+    assert.deepStrictEqual(await tuiles(), ['hub', 'atelier'], 'Éditeur de partie masqué');
+    assert.strictEqual(await page.evaluate(() => { go('at-coach'); return state.view; }), 'at-saves');
+    await page.evaluate(() => changerModes({ realiste: false }, 'ets2'));
+    assert.deepStrictEqual(await tuiles(), ['hub', 'atelier', 'editeur']);
+    await page.evaluate(() => { go('at-carriere'); applyAtelier(false); });
+    assert.deepStrictEqual(await tuiles(), ['hub'], 'réglage Truck & Coach Tools éteint : les deux espaces disparaissent');
+    assert.strictEqual(await page.evaluate(() => state.side), 'hub');
+    assert.deepStrictEqual(erreurs, [], 'erreurs JavaScript');
+  } finally { await navigateur.close(); }
+});

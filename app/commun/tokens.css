@@ -62,6 +62,7 @@
   --c-hub: var(--accent);
   --c-market: var(--accent);
   --c-atelier: var(--accent);
+  --c-editeur: var(--accent);
   --accent-soft: color-mix(in srgb, var(--accent) 14%, transparent);
 
   /* Décor (seules exceptions de couleur hors thème) */
