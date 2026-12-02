@@ -103,6 +103,30 @@ Décision de Charles (1er décembre) : tout ce qui est fait jusqu'ici, préversi
 - [x] Marketplace seulement dans la barre globale (Market) ; espace du jeu renommé « Espace ETS2 » / « Espace ATS » ; annonces vocales « Prochain arrêt » / « Terminus » pour le car. (après 0.7, pas encore publié)
 - [ ] À régler en vrai jeu : seuils du Mode réaliste, semaine de jeu (supposée commencer un lundi), masses à vide, prix estimés.
 
+## En attente — décisions de Charles
+
+### Bascule Rust ↔ Electron (« chaise musicale »)
+
+Objectif : la version Rust devient l'appli principale (canaux officielle + bêta) ; la version Electron passe en ancienne version (nom à choisir : « Classique », « Ruby »…), corrections seulement, puis arrêt.
+
+- [ ] Choisir le nom de l'ancienne version Electron.
+- [ ] Décider si la version Rust garde le nom « Diamond » (nom de code) ou devient « Truck & Coach Hub ».
+- [ ] Dernière mise à jour Electron « passerelle » : annonce et installe la version Rust, historique repris.
+- [ ] Renommer Diamond, canal bêta Rust, sort des données (garder celles de Diamond ou reprendre l'officielle).
+- [ ] Circuit des publications : Rust en « Latest » (officielle) et préversion (bêta) ; Electron ne publie plus en « Latest ».
+- [ ] Page GitHub : version Rust en premier, lien de téléchargement fixe.
+- Moment conseillé : après Diamond 1.1 et quelques jours d'usage sans problème.
+
+### Modes de jeu en tuiles + infos là où l'on roule
+
+- [ ] Grille de tuiles (3 à 4 par ligne selon la fenêtre), même style que Truck & Coach Tools : image, titre, phrase, état, bouton.
+- [ ] Activer → fenêtre « Attention » (ce que ça bloque / ajoute) → fenêtre « Options » par-dessus ; plus de longue page.
+- [ ] Infos des modes actifs remontées dans le Suivi de flotte (bloc « Modes actifs ») et en option dans le HUD (bloc « Mode réaliste »).
+
+### Téléchargement rapide sur GitHub
+
+- [ ] Publication fixe « Diamond » (fichier remplacé à chaque version, lien permanent) + bouton en haut du README de `main` (accord de Charles requis pour toucher `main`).
+
 ## Technique Diamond
 
 - [ ] **T1** — Test de parcours automatique (clics dans les pages) dans `npm test`. Lot 3 : `tests/pages.test.js` ouvre déjà chaque page (erreurs JS, contrastes, cibles) ; reste les clics.
