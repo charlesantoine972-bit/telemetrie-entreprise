@@ -272,7 +272,7 @@ test('Mode réaliste : tout l’espace Éditeur de partie masqué pour le jeu du
   assert.equal(B.verrouRealiste('trailerRepair', 'ats'), 'Réparer', 'cadenas gardés en sécurité');
   assert.equal(B.verrouRealiste('money', 'ats'), 'Argent');
 });
-test('Mode réaliste : tuile de l’Éditeur retirée du menu ☰ et renvoi vers Santé de la partie → Sauvegardes', () => {
+test('Mode réaliste : Éditeur de partie retiré de la liste des espaces et renvoi vers Santé de la partie → Sauvegardes', () => {
   const classes = new Set(), allers = [], annonces = [];
   const tuile = { classList: { toggle: (c, on) => { if (on) classes.add(c); else classes.delete(c); } } };
   const state = { side: 'editeur', view: 'at-carriere' };

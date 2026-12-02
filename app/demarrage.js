@@ -6,11 +6,29 @@
 
 /* ===== Navigation — voir commun/navigation.js ===== */
 state.side = 'hub';
-document.querySelectorAll('[data-side-btn]').forEach(b => b.onclick = () => { closeSpaces(); go(lastView[b.dataset.sideBtn]); });
-document.getElementById('spaceBtn').onclick = () => document.getElementById('spacePanel').classList.contains('hidden') ? openSpaces() : (closeSpaces(), document.getElementById('spaceBtn').focus());
-document.getElementById('spaceClose').onclick = () => { closeSpaces(); document.getElementById('spaceBtn').focus(); };
-document.getElementById('spacePanel').addEventListener('click', e => { if (e.target.id === 'spacePanel') closeSpaces(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('spacePanel').classList.contains('hidden')) { closeSpaces(); document.getElementById('spaceBtn').focus(); } });
+// Liste des espaces (titre du menu) : un clic change d'espace, comme les anciennes tuiles du menu ☰
+document.querySelectorAll('#spaceMenu [data-side-btn]').forEach(b => b.onclick = () => {
+  const side = b.dataset.sideBtn; closeSpaces(true); go(lastView[side]);
+  const h = document.querySelector('main > section:not(.hidden) h1');
+  announce((SIDE_NAMES[state.side] || '') + (h ? ', page ' + h.textContent.trim() : ''));
+});
+document.getElementById('spaceTitleBtn').onclick = () => spacesOuvert() ? closeSpaces(true) : openSpaces();
+document.getElementById('spaceTitleBtn').addEventListener('keydown', e => {
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openSpaces(e.key === 'ArrowUp' ? 'fin' : null); }
+});
+document.getElementById('spaceMenu').addEventListener('keydown', e => {
+  const items = spaceItems(), i = items.indexOf(document.activeElement);
+  const aller = k => { e.preventDefault(); const x = items[(k + items.length) % items.length]; if (x) x.focus(); };
+  if (e.key === 'ArrowDown') aller(i + 1);
+  else if (e.key === 'ArrowUp') aller(i < 0 ? items.length - 1 : i - 1);
+  else if (e.key === 'Home') aller(0);
+  else if (e.key === 'End') aller(items.length - 1);
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeSpaces(true); }
+  else if (e.key === 'Tab') closeSpaces();
+});
+// Clic ailleurs, fenêtre redimensionnée : la liste se ferme
+document.addEventListener('pointerdown', e => { if (spacesOuvert() && !e.target.closest('#spaceSel')) closeSpaces(); });
+window.addEventListener('resize', () => closeSpaces());
 document.getElementById('spaceHome').onclick = () => { closeSpaces(); showLauncher(true); };
 document.getElementById('spaceOptions').onclick = () => { closeSpaces(); openGameSettings(); };
 const catState = store.get('cats', { gen: true, ent: false });
@@ -299,11 +317,11 @@ const revealObs = 'IntersectionObserver' in window ? new IntersectionObserver(en
 }, { root: document.getElementById('mainContent'), rootMargin: '0px 0px -40px 0px' }) : null;
 document.getElementById('mainContent').addEventListener('scroll', e => e.currentTarget.classList.toggle('scrolled', e.currentTarget.scrollTop > 48), { passive: true });
 
-/* ===== Truck & Coach Tools — voir fonctionnalites/atelier/atelier.js ===== */
+/* ===== Réglage « Éditeur de partie » (par jeu) — voir fonctionnalites/atelier/atelier.js ===== */
 document.querySelectorAll('[data-atg]').forEach(i => i.onchange = async (e) => {
   const g = i.dataset.atg, want = e.target.checked, name = toolsName(g);
   if (want) {
-    const ok = await ask('Activer ' + name + ' ?', 'Ces outils expérimentaux modifient les <b>profils solo</b> de ' + (g === 'ats' ? 'American Truck Simulator' : 'Euro Truck Simulator 2') + '.<ul style="margin:10px 0 0;padding-left:20px"><li>Le jeu doit être fermé pendant une modification.</li><li>Une copie de secours est faite avant chaque changement, avec un bouton « Restaurer ».</li><li>Les profils multijoueur ne sont jamais modifiés.</li></ul>', 'Activer');
+    const ok = await ask('Activer l’' + name + ' ?', 'Ces outils expérimentaux modifient les <b>profils solo</b> de ' + (g === 'ats' ? 'American Truck Simulator' : 'Euro Truck Simulator 2') + '.<ul style="margin:10px 0 0;padding-left:20px"><li>Le jeu doit être fermé pendant une modification.</li><li>Une copie de secours est faite avant chaque changement, avec un bouton « Restaurer ».</li><li>Les profils multijoueur ne sont jamais modifiés.</li></ul>', 'Activer');
     if (!ok) { e.target.checked = false; return; }
   }
   atByGame[g] = want;

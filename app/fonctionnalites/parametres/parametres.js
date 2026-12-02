@@ -67,11 +67,9 @@ function applyGameLabels(g){
   const nc = document.querySelector('.navbtn[data-view="at-coach"] span'); if (nc) nc.textContent = g === 'ats' ? 'Road Trip Tools' : 'Coach Tools';
   // Espace du jeu : « Espace ETS2 » / « Espace ATS » (menu des espaces, titre du menu, fil d'Ariane)
   SIDE_NAMES.hub = nomEspace(g);
-  const hbT = document.querySelector('#spacePanel [data-side-btn="hub"] b'); if (hbT) hbT.textContent = nomEspace(g);
+  const hbT = document.querySelector('#spaceMenu [data-side-btn="hub"] .sp-nom'); if (hbT) hbT.textContent = nomEspace(g);
   const nh = document.getElementById('navHub'); if (nh) nh.setAttribute('aria-label', nomEspace(g));
   if (state.side === 'hub' && state.view !== 'reglages' && !inEntreprise()) setText('spaceTitle', nomEspace(g).toUpperCase());
-  // Éditeur de partie : même nom pour ETS2 et ATS, seule la description cite les cars ou Road Trip
-  const td = document.querySelector('#sideBtnEditeur .st-txt > span:last-child'); if (td) td.textContent = 'Carrière, camions, remorques et ' + (g === 'ats' ? 'Road Trip.' : 'cars.');
   const hb = document.getElementById('hudTestBus'); if (hb) { hb.textContent = g === 'ats' ? 'Tester le HUD Road Trip' : 'Tester le HUD bus'; const h2 = hb.parentElement.querySelector('h2'); if (h2) h2.textContent = g === 'ats' ? 'Bandeau Road Trip' : 'Bandeau car'; }
   document.querySelectorAll('#oc-hud .optgroup > h3').forEach(h => { if (/^Bandeau (car|Road Trip)$/.test(h.textContent)) h.textContent = g === 'ats' ? 'Bandeau Road Trip' : 'Bandeau car'; });
 }

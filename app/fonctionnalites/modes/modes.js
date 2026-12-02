@@ -30,12 +30,12 @@ const RAISON_REALISTE = 'Bloqué par le Mode réaliste : en vrai, il faut passer
 const lienModes = () => '<button type="button" class="linkbtn" data-gopage="modes">Modes de jeu</button>';
 
 /* Espace Éditeur de partie (pages EDITEUR_VIEWS, commun/navigation.js) masqué en entier quand le Mode réaliste est actif
-   pour le jeu du profil choisi (jeuAtelier, outils.js) : tuile retirée du menu ☰, et retour à Santé de la partie → Sauvegardes. */
+   pour le jeu du profil choisi (jeuAtelier, outils.js) : entrée retirée de la liste des espaces, et retour à Santé de la partie → Sauvegardes. */
 const pagesEditeur = () => typeof EDITEUR_VIEWS !== 'undefined' ? EDITEUR_VIEWS : [];
 const jeuOutils = () => typeof jeuAtelier === 'function' ? jeuAtelier() : undefined;
 function editeurMasque(){ return modeRealiste(jeuOutils()); }
 function pageMasqueeRealiste(view){ return pagesEditeur().includes(view) && editeurMasque(); }
-/** Met la tuile de l'Éditeur à jour ; renvoie true si la page ouverte a été remplacée par Sauvegardes. */
+/** Met l'entrée Éditeur de partie de la liste des espaces à jour ; renvoie true si la page ouverte a été remplacée par Sauvegardes. */
 function majMenuRealiste(){
   const on = editeurMasque();
   const t = document.getElementById('sideBtnEditeur');

@@ -5,8 +5,8 @@
 let state = { side:'hub', view:'accueil', metric:'total', period:'mois', profile:'lucas' };
 /* ---------- navigation ---------- */
 const lastView = { hub: 'accueil', market: 'mk-discover', atelier: 'at-saves', editeur: 'at-carriere' };
-/* Outils du jeu en deux espaces (réglage « Truck & Coach Tools ») : Santé de la partie (côté atelier : sauvegardes, mods, jeu, profil)
-   et Éditeur de partie (côté editeur, masqué en entier par le Mode réaliste : fonctionnalites/modes/modes.js) */
+/* Outils du jeu en deux espaces : Santé de la partie (côté atelier : sauvegardes, mods, jeu, profil ; toujours visible)
+   et Éditeur de partie (côté editeur : réglage « Éditeur de partie » par jeu, masqué en entier par le Mode réaliste : fonctionnalites/modes/modes.js) */
 const EDITEUR_VIEWS = ['at-carriere', 'at-camion', 'at-remorque', 'at-coach'];
 /* Espace Entreprise : même mécanique que l'espace Paramètres (le menu du Hub est remplacé par le sien, avec Retour) */
 const ENT_VIEWS = ['entreprise', 'feuilleRoute', 'flotte', 'garages', 'finances', 'telemetrie'];
@@ -31,19 +31,39 @@ function setSide(side){
   document.getElementById('navOptions').classList.toggle('hidden', !inOpt);
   document.getElementById('navOptBtn').classList.toggle('hidden', inOpt);
   setText('spaceTitle', inOpt ? (typeof railTab !== 'undefined' && railTab === 'settings' ? 'SETTINGS' : 'OPTIONS') : inEnt ? 'Entreprise' : ({ hub: nomEspace().toUpperCase(), market: 'MARKETPLACE', atelier: SIDE_NAMES.atelier.toUpperCase(), editeur: SIDE_NAMES.editeur.toUpperCase() }[side] || ''));
-  document.querySelectorAll('.spacetile').forEach(t => { if (t.dataset.sideBtn === side) t.setAttribute('aria-current', 'true'); else t.removeAttribute('aria-current'); });
+  document.querySelectorAll('#spaceMenu [data-side-btn]').forEach(t => t.setAttribute('aria-checked', t.dataset.sideBtn === side ? 'true' : 'false'));
+  // Dans Paramètres, le titre reste un simple titre (pas de liste des espaces, comme avant : pas de ☰ dans Paramètres)
+  const tb = document.getElementById('spaceTitleBtn'); if (tb) { if (inOpt) closeSpaces(); tb.disabled = inOpt; }
 }
-/* ---------- Burger : panneau des espaces ---------- */
-function openSpaces(){
-  if (typeof majMenuRealiste === 'function') majMenuRealiste();   // tuile Éditeur de partie : masquée par le Mode réaliste
-  const p = document.getElementById('spacePanel'); p.classList.remove('hidden');
-  document.getElementById('spaceBtn').setAttribute('aria-expanded', 'true');
-  const cur = p.querySelector('.spacetile.on:not(.hidden)') || p.querySelector('.spacetile:not(.hidden)'); if (cur) cur.focus();
+/* ---------- Titre du menu : liste des espaces (remplace le menu ☰ et sa grande fenêtre) ----------
+   Le titre (#spaceTitleBtn) ouvre juste en dessous la liste des espaces visibles (espace courant coché),
+   puis « Changer de jeu » et « Paramètres du jeu ». Menu réduit : la liste s'ouvre à côté du bouton.
+   Clavier : Entrée / Espace / flèche bas ouvrent, flèches haut / bas, Début / Fin, Échap ferme et rend le focus. */
+const spaceItems = () => [...document.querySelectorAll('#spaceMenu [role^="menuitem"]')].filter(b => b.getClientRects().length > 0);
+function placeSpaces(){
+  const btn = document.getElementById('spaceTitleBtn'), m = document.getElementById('spaceMenu'), r = btn.getBoundingClientRect();
+  const mini = document.documentElement.dataset.nav === 'mini';
+  m.style.top = Math.round(mini ? r.top : r.bottom + 4) + 'px';
+  m.style.left = Math.round(mini ? r.right + 8 : r.left) + 'px';
+  m.style.minWidth = mini ? '' : Math.round(Math.max(220, r.width)) + 'px';
 }
-function closeSpaces(){
-  const p = document.getElementById('spacePanel'); if (p.classList.contains('hidden')) return;
-  p.classList.add('hidden'); const b = document.getElementById('spaceBtn'); b.setAttribute('aria-expanded', 'false');
+function openSpaces(focus){
+  if (typeof majMenuRealiste === 'function') majMenuRealiste();   // entrée Éditeur de partie : masquée par le Mode réaliste
+  const m = document.getElementById('spaceMenu');
+  m.querySelectorAll('[data-side-btn]').forEach(b => b.setAttribute('aria-checked', b.dataset.sideBtn === state.side ? 'true' : 'false'));
+  m.classList.remove('hidden'); placeSpaces();
+  document.getElementById('spaceTitleBtn').setAttribute('aria-expanded', 'true');
+  const items = spaceItems();
+  const cur = focus === 'fin' ? items[items.length - 1] : (items.find(b => b.getAttribute('aria-checked') === 'true') || items[0]);
+  if (cur) cur.focus();
 }
+function closeSpaces(rendreFocus){
+  const m = document.getElementById('spaceMenu'); if (!m || m.classList.contains('hidden')) return;
+  m.classList.add('hidden');
+  const b = document.getElementById('spaceTitleBtn'); b.setAttribute('aria-expanded', 'false');
+  if (rendreFocus) b.focus();
+}
+const spacesOuvert = () => { const m = document.getElementById('spaceMenu'); return !!m && !m.classList.contains('hidden'); };
 function applyCats(){
   for (const [k, open] of Object.entries(catState)) {
     const g = document.getElementById('cat-' + k), btn = document.querySelector(`[data-cat="${k}"]`);

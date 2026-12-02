@@ -1,20 +1,22 @@
-/* Outils du jeu (réglage « Truck & Coach Tools ») : espaces Santé de la partie et Éditeur de partie, interrupteurs par jeu, console du jeu.
+/* Outils du jeu : espaces Santé de la partie (toujours visible) et Éditeur de partie (réglage « Éditeur de partie » par jeu),
+   interrupteurs par jeu, console du jeu.
    Fonctions et déclarations déplacées telles quelles depuis app/index.html.
    Le branchement au démarrage (boutons, état initial, premiers affichages) est dans app/demarrage.js. */
 
 /* ---------- Atelier ---------- */
-// Nom du réglage (Settings → Interface) qui affiche les deux espaces ; les espaces ont leur propre nom (SIDE_NAMES, navigation.js)
-function toolsName(g){ return (g || activeGame) === 'ats' ? 'Truck & Road Trip Tools' : 'Truck & Coach Tools'; }
+// Nom du réglage (Settings → Interface, clé « atelier ») : il ne commande plus que l'espace Éditeur de partie (demande de Charles, 2 décembre)
+function toolsName(){ return 'Éditeur de partie'; }
 let atByGame = { ets2: false, ats: false };
-let outilsAffiches = false;   // réglage du jeu choisi : Santé de la partie et Éditeur de partie dans le menu ☰
+let outilsAffiches = false;   // réglage du jeu choisi : Éditeur de partie dans la liste des espaces
 function applyAtelier(on){
   outilsAffiches = !!on;
-  document.getElementById('sideBtnAtelier').classList.toggle('hidden', !on);
-  // Éditeur de partie : aussi masqué par le Mode réaliste (majMenuRealiste, fonctionnalites/modes/modes.js)
+  // Santé de la partie (#sideBtnAtelier) : toujours visible, pour tout le monde, quel que soit le réglage
+  // Éditeur de partie : réglage allumé et Mode réaliste éteint (majMenuRealiste, fonctionnalites/modes/modes.js)
   const ed = document.getElementById('sideBtnEditeur');
   if (ed) ed.classList.toggle('hidden', !on || (typeof modeRealiste === 'function' && typeof jeuAtelier === 'function' && modeRealiste(jeuAtelier())));
   const lca = document.getElementById('lcardAtelier'); if (lca) lca.classList.toggle('hidden', !on);
-  if (!on && (state.side === 'atelier' || state.side === 'editeur')) go('accueil');
+  // Réglage éteint dans l'Éditeur : retour à Santé de la partie (dans Paramètres, seulement l'espace où Retour ramène)
+  if (!on && state.side === 'editeur') { if (state.view === 'reglages' || state.view === 'support') setSide('atelier'); else go('at-saves'); }
 }
 // Interface → Éléments visibles : un interrupteur par jeu
 function syncAtelierSwitches(st){

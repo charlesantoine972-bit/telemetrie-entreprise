@@ -157,6 +157,8 @@ test('le raccourci Profil reste indisponible au lieu d’ouvrir Options', () => 
   assert.match(button[1], /\bdisabled\b/);
   assert.match(button[1], /title="La page Profil est en préparation\."/);
   assert.doesNotMatch(html, /document\.getElementById\('profileChip'\)\.onclick\s*=/);
+  // Masqué (pas supprimé) tant que la page Profil n'existe pas : revient avec le serveur
+  assert.match(html, /<!-- Bouton profil masqué \(page Profil pas encore disponible\) : revient avec le serveur -->\s*<button id="profileChip" class="hidden" /);
 });
 
 test('Options : catégories façon réglages de jeu, chaque réglage dans la bonne catégorie', () => {
@@ -179,7 +181,10 @@ test('Options : catégories façon réglages de jeu, chaque réglage dans la bon
   // bêta 4 : un interrupteur d'outils par jeu, dans Interface → Éléments visibles
   assert.doesNotMatch(nav, /data-oc="tools"/);
   for (const g of ['ets2', 'ats']) assert.match(cat('affichage'), new RegExp(`data-atg="${g}"`));
-  assert.match(cat('affichage'), /Truck &amp; Road Trip Tools/);
+  // Réglage « Éditeur de partie » (ex-« Truck & Coach Tools ») : ne commande plus que l'Éditeur de partie
+  assert.doesNotMatch(cat('affichage'), /Truck &amp; (Coach|Road Trip) Tools/);
+  assert.match(cat('affichage'), /<b>Éditeur de partie <span class="muted" style="font-weight:600">· ETS2<\/span><\/b><span>Affiche l’espace de triche : argent, XP, compétences, camions, remorques et cars\. Masqué quand le Mode réaliste est actif\.<\/span>/);
+  assert.match(cat('affichage'), /<b>Éditeur de partie <span class="muted" style="font-weight:600">· ATS<\/span><\/b><span>Affiche l’espace de triche : argent, XP, compétences, camions, remorques et Road Trip\. Masqué quand le Mode réaliste est actif\.<\/span>/);
   assert.match(cat('maj'), /id="updCurrent"/);
   assert.match(cat('aide'), /id="coachDiag"/);
 });
@@ -245,14 +250,13 @@ test('outils du jeu en deux espaces : Santé de la partie et Éditeur de partie 
   const root = path.resolve(__dirname, '..');
   const lire = f => fs.readFileSync(path.join(root, f), 'utf8');
   const html = lire('app/index.html');
-  // Menu des espaces : trois tuiles (la Marketplace, « en préparation », n'est pas dans le menu ☰ de Diamond)
-  const panel = html.slice(html.indexOf('<div id="spacePanel"'), html.indexOf('<div class="sp-foot">'));
-  const tuiles = [...panel.matchAll(/<button class="spacetile[^"]*" data-side-btn="(\w+)"[\s\S]*?<\/button>/g)];
+  // Liste des espaces sous le titre du menu (la Marketplace, « en préparation », n'y est pas dans Diamond)
+  const liste = html.slice(html.indexOf('<div class="spacemenu hidden" id="spaceMenu" role="menu"'), html.indexOf('<div class="sp-sep"'));
+  const tuiles = [...liste.matchAll(/<button type="button" class="spaceitem[^"]*" role="menuitemradio"[^>]*data-side-btn="(\w+)"[\s\S]*?<\/button>/g)];
   assert.deepEqual(tuiles.map(m => m[1]).filter(x => x !== 'market'), ['hub', 'atelier', 'editeur']);
   const tuile = id => tuiles.find(m => m[1] === id)[0];
-  assert.match(tuile('atelier'), /id="sideBtnAtelier"[\s\S]*<span class="kick">GESTION · SOLO<\/span><b>Santé de la partie<\/b><span>Sauvegardes, mods, réglages du jeu et profil\.<\/span>/);
-  assert.match(tuile('editeur'), /id="sideBtnEditeur" style="--c:var\(--c-editeur\)"[\s\S]*<b>Éditeur de partie<\/b>/);
-  for (const id of ['atelier', 'editeur']) assert.match(tuile(id), /class="spacetile hidden"/, id + ' : masquée tant que le réglage est éteint');
+  assert.match(tuile('atelier'), /class="spaceitem" [^>]*id="sideBtnAtelier"[\s\S]*<span class="sp-nom">Santé de la partie<\/span>/, 'Santé de la partie : toujours visible');
+  assert.match(tuile('editeur'), /class="spaceitem hidden" [^>]*id="sideBtnEditeur"[\s\S]*<span class="sp-nom">Éditeur de partie<\/span>/, 'Éditeur : masqué tant que le réglage est éteint');
   assert.match(lire('app/commun/tokens.css'), /--c-editeur: var\(--accent\);/);
   // Répartition des pages
   const menu = id => { const i = html.indexOf(`id="${id}"`); return [...html.slice(i, html.indexOf('</nav>', i)).matchAll(/data-view="([^"]+)"/g)].map(m => m[1]); };
@@ -284,11 +288,11 @@ test('outils du jeu en deux espaces : Santé de la partie et Éditeur de partie 
   assert.match(outils, /function verrouillerCarriere\(view\)\{\n  if \(view !== 'at-carriere'/, 'cadenas de sécurité sur Carrière');
   assert.match(lire('app/demarrage.js'), /#v-at-carriere \.atbody/, 'modifications non appliquées repérées sur Carrière');
   assert.match(lire('app/fonctionnalites/outils/outils.css'), /\[data-side="editeur"\] \.expbanner/);
-  // Le réglage Truck & Coach Tools (par jeu) affiche ou masque les deux espaces
+  // Le réglage « Éditeur de partie » (par jeu) n'affiche ou ne masque plus que l'Éditeur ; Santé de la partie toujours visible
   const at = lire('app/fonctionnalites/atelier/atelier.js');
-  assert.match(at, /getElementById\('sideBtnAtelier'\)\.classList\.toggle\('hidden', !on\)/);
+  assert.doesNotMatch(at, /getElementById\('sideBtnAtelier'\)/);
   assert.match(at, /ed\.classList\.toggle\('hidden', !on \|\| /);
-  assert.match(at, /\(state\.side === 'atelier' \|\| state\.side === 'editeur'\)\) go\('accueil'\)/);
+  assert.match(at, /if \(!on && state\.side === 'editeur'\) \{ if \(state\.view === 'reglages' \|\| state\.view === 'support'\) setSide\('atelier'\); else go\('at-saves'\); \}/);
 });
 
 test('refonte (bêta 5) : menu En jeu / Entreprise, espace Entreprise sur le modèle des Paramètres', () => {
@@ -902,7 +906,7 @@ test('bêta : News, Marketplace en préparation (barre de gauche), paramètres g
   assert.match(html, /if \(t === 'news'\) go\('news', 'news'\);/);
   assert.doesNotMatch(html, /\[data-side-btn="market"\],#navMarket\{display:none!important\}/, 'plus de blocage CSS forcé');
   assert.match(html, /<button class="railbtn is-soon" data-rail="market"/, 'entrée Marketplace globale, suit « Pages en préparation »');
-  assert.match(html, /<button class="spacetile is-soon" data-side-btn="market"/, 'raccourci depuis les espaces de jeu');
+  assert.match(html, /<button type="button" class="spaceitem is-soon" role="menuitemradio" aria-checked="false" tabindex="-1" data-side-btn="market"/, 'raccourci depuis les espaces de jeu');
   assert.match(html, /else if \(t === 'market'\) openMarketplace\(\);/);
   assert.match(html, /mkGame = activeGame === 'ats' \? 'ATS' : 'ETS2';/);
   assert.match(html, /const OPT_GAME = \['jeu', 'conduite', 'hud'\];/);
@@ -926,7 +930,7 @@ test('bêta 4 : outils par jeu et carte du jeu dans son espace', () => {
   const html = lireInterface();
   assert.match(html, /function mapLocked\(\)\{ return typeof railTab === 'undefined' \|\| railTab !== 'map'; \}/);
   assert.match(html, /if \(mapLocked\(\)\) mapSetGame\(activeGame === 'ats' \? 'ats' : 'ets2'\);/);
-  assert.match(html, /function toolsName\(g\)\{ return \(g \|\| activeGame\) === 'ats' \? 'Truck & Road Trip Tools' : 'Truck & Coach Tools'; \}/);
+  assert.match(html, /function toolsName\(\)\{ return 'Éditeur de partie'; \}/);
 });
 
 test('accès (préparation) : rangs, hiérarchie et permissions', () => {
@@ -1455,4 +1459,28 @@ test('Diamond 1.0 (F5, F6) : rentabilité des missions et débrief de fin de mis
   const mauvais = A.debriefMission({ ...job, overPct: 30, damage: 0.25 }, villes);
   assert.strictEqual(mauvais.points, 100 - 40 - 25 - 20); assert.strictEqual(mauvais.note, 'E');
   assert.strictEqual(A.debriefMission({ ...job, status: 'annulée' }), null);
+});
+
+test('liste des espaces sous le titre du menu (remplace le menu ☰, demande de Charles)', () => {
+  const root = path.resolve(__dirname, '..');
+  const lire = f => fs.readFileSync(path.join(root, f), 'utf8');
+  const html = lire('app/index.html');
+  assert.doesNotMatch(html, /id="spaceBtn"|id="spacePanel"|class="spacetile/, 'plus de bouton ☰ ni de grande fenêtre');
+  const sel = html.slice(html.indexOf('<div class="spacesel" id="spaceSel">'), html.indexOf('<nav class="navscroll" id="navHub"'));
+  assert.match(sel, /<button type="button" class="spacetitle" id="spaceTitleBtn" aria-haspopup="menu" aria-expanded="false" aria-controls="spaceMenu"/);
+  assert.match(sel, /<span class="sp-titre" id="spaceTitle">HUB<\/span><span class="sp-fl" aria-hidden="true">▾<\/span><\/button>/);
+  assert.match(sel, /<div class="spacemenu hidden" id="spaceMenu" role="menu" aria-label="Changer d’espace">/);
+  // Liens de l'ancien pied de la fenêtre, en bas de la liste
+  assert.ok(sel.indexOf('id="spaceHome"') > sel.indexOf('class="sp-sep"') && sel.indexOf('id="spaceOptions"') > sel.indexOf('id="spaceHome"'));
+  assert.match(sel, /role="menuitem" tabindex="-1" id="spaceHome">Changer de jeu</); assert.match(sel, /id="spaceOptions">Paramètres du jeu</);
+  assert.doesNotMatch(sel, /onclick=/, 'CSP : pas de gestionnaire en ligne');
+  const d = lire('app/demarrage.js');
+  for (const k of ["'ArrowDown'", "'ArrowUp'", "'Home'", "'End'", "'Escape'", "closeSpaces(true)", "pointerdown", 'announce(']) assert.ok(d.includes(k), 'demarrage.js : ' + k);
+  const css = lire('app/commun/menu-lateral.css');
+  assert.match(css, /animation:spacemenu-bas var\(--dur\) var\(--ease\)/, 'glissement vers le bas');
+  assert.match(css, /\[data-motion="reduit"\] \.spacemenu[^{]*\{animation:none/, 'Réduire les animations');
+  assert.match(css, /@media \(prefers-reduced-motion: reduce\)\{ \.spacemenu/);
+  assert.match(css, /min-height:var\(--target-min\)/, 'cible ≥ 24 px');
+  assert.match(css, /\[data-nav="mini"\] \.spacetitle \.sp-mini\{display:block\}/, 'menu réduit : bouton en icône');
+  assert.match(lire('app/fonctionnalites/parametres/parametres.js'), /#spaceMenu \[data-side-btn="hub"\] \.sp-nom/, 'nom « Espace ETS2 / ATS » suivi au changement de jeu');
 });

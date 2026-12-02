@@ -36,6 +36,10 @@ Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à f
 - [x] Accessibilité (contrastes mesurés, modes daltonisme, clavier, lecteur d'écran).
 - [~] Marketplace seulement dans la barre globale ; espace « Espace ETS2 / Espace ATS » ; annonces vocales « Prochain arrêt / Terminus » (car). Publiés dans la 1.0.
 - [~] **Truck & Coach Tools en deux espaces** (demande de Charles, 2 décembre) : menu ☰ à trois tuiles — Espace ETS2 / ATS, **Santé de la partie** (Sauvegardes, Mods, Jeu, Profil réduit au bilan, aux noms et à la copie des réglages) et **Éditeur de partie** (Carrière — nouvelle page : argent, XP, compétences, villes, concessionnaires, agences, garages —, Camions, Remorques, Coach Tools). Mode réaliste : tout l'Éditeur de partie est masqué (retour à Santé de la partie → Sauvegardes), cadenas gardés en sécurité. Le réglage « Truck & Coach Tools » de Settings → Interface affiche les deux espaces. Où : `app/index.html`, `commun/navigation.js` (`EDITEUR_VIEWS`, côté `editeur`), `atelier/atelier.js`, `outils/outils.js`, `modes/modes.js`, `modes/page.js`.
+- [~] **Changer d'espace depuis le titre** (demande de Charles, 2 décembre) : le titre en haut du menu (« ESPACE ETS2 ») devient un bouton ▾ ; la liste s'ouvre juste en dessous (glissement court, supprimé par « Réduire les animations ») avec les espaces visibles, l'espace courant coché, puis « Changer de jeu » et « Paramètres du jeu ». Clavier (Entrée, Espace, flèches, Début / Fin, Échap qui rend le focus), clic dehors, annonce au changement. Menu réduit : icône en haut, la liste s'ouvre à côté. Le bouton ☰ et la grande fenêtre des espaces sont retirés. Dans Paramètres, le titre reste un simple titre. Où : `app/index.html` (`#spaceTitleBtn`, `#spaceMenu`), `commun/navigation.js` (`openSpaces`, `closeSpaces`), `demarrage.js`, `commun/menu-lateral.css`.
+- [~] **Santé de la partie toujours visible** (demande de Charles, 2 décembre) : pour tout le monde, dès l'installation, réglage allumé ou non. Où : `atelier/atelier.js` (`applyAtelier`).
+- [~] **Réglage renommé « Éditeur de partie »** (ex-« Truck & Coach Tools » / « Truck & Road Trip Tools », Settings → Interface, clé `atelier` par jeu) : il ne commande plus que l'espace Éditeur de partie. Description : « Affiche l'espace de triche : argent, XP, compétences, camions, remorques et cars (Road Trip pour ATS). Masqué quand le Mode réaliste est actif. » Réglage éteint pendant qu'on est dans l'Éditeur : retour à Santé de la partie → Sauvegardes. Où : `app/index.html`, `atelier/atelier.js`, `demarrage.js`.
+- [~] **Bouton profil masqué sur l'écran de choix du jeu** (« Choisis ton pseudo » ; la page Profil dépend du futur serveur) : masqué (classe `hidden`), pas supprimé ; revient avec le serveur. Où : `app/index.html` (`#profileChip`).
 
 ### À faire — décidé avec Charles (priorité 1)
 
@@ -45,6 +49,9 @@ Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à f
 - [ ] **Vitesse moins énervante.** Pourquoi : alerte à +3 km/h, répétée, et limite poids lourd fausse en voiture (HaulMP) et en convoi. Comment : retirer la limite poids lourd (seulement la limitation du jeu), seuil 5 km/h, excès compté après quelques secondes, délai pour freiner quand la limite change, une annonce par minute au plus, case « couper l'annonce de vitesse », case « Je joue en multijoueur » avec tolérance réglable. Où : `app/fonctionnalites/modes/regles.js`, `page.js`.
 - [ ] **Téléchargement rapide sur GitHub.** Pourquoi : la Diamond n'est pas visible en page d'accueil du dépôt. Comment : publication fixe « diamond » dont le fichier est remplacé à chaque version (lien permanent), ignorée par la mise à jour ; bouton en haut du README de `main` (accord de Charles donné). Où : `.github/workflows/diamond.yml`, `README.md` de `main`.
 - [~] **Tableau de bord dans l'appli.** Pourquoi : Charles veut voir ce qui est fait / reste à faire sans revenir à GitHub. Comment : ce fichier converti à la compilation (comme les notes de version), affiché et modifiable dans Paramètres → Avancé (mode développeur) ; changements exportés puis reportés ici par `node tools/tableau-sync.mjs <fichier> [--appliquer]`. Où : `diamond/coquille/build.rs`, `app/fonctionnalites/parametres/locaux/tableau.js`, `tools/tableau-sync.mjs`.
+
+- [ ] **Page d'entrée « Vue d'ensemble » de Santé de la partie.** Pourquoi : aujourd'hui l'espace s'ouvre sur la liste des sauvegardes ; il manque un état général en un coup d'œil. Comment : première page de l'espace avec l'état des sauvegardes (OK / abîmées), les mods à vérifier, la dernière copie de secours et des boutons pour corriger ; données existantes : analyse des sauvegardes (`atelier.analyze`) et analyse des mods ; rien de nouveau côté Rust. Où : `app/fonctionnalites/sauvegardes/`, `app/fonctionnalites/mods/`, `app/fonctionnalites/outils/outils.js` (et `lastView.atelier` dans `commun/navigation.js` pour en faire la page d’arrivée).
+- [ ] **Indicateur d'état permanent dans le menu.** Pourquoi : savoir d'un coup d'œil, depuis n'importe quel espace, si le Mode réaliste est actif, si le HUD est allumé et si le jeu est connecté. Comment : petite ligne « Réaliste · HUD · Jeu connecté » dans le menu latéral, visible dans tous les espaces, mise à jour avec les relevés et les réglages ; texte et forme en plus de la couleur. Où : `app/commun/navigation.js`, `app/index.html`.
 
 ### À faire — à décider ou à vérifier
 
@@ -80,6 +87,27 @@ Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à f
 - [ ] **SCS (SDK)** : prix du carburant et des réparations, pays, distance chargé / à vide officielle. Message prêt à poster sur le forum SCS (par Charles).
 - [ ] **HaulMP** : pas d'API publique (voitures, règles de vitesse des serveurs) ; TruckersMP a une API publique utilisable plus tard.
 - [ ] **Traduction** (autres langues) et **monnaie affichée** (pas de taux de change) : options grisées.
+
+## Refonte de l'interface (Diamond 1.1)
+
+**Principes fixés avec Charles**
+
+- Un espace = un contexte, avec son menu court et son nom visible.
+- Activer à un endroit, régler à un autre.
+- Tuiles avec le détail au clic ; deux variantes : **Outil** et **Mode**.
+- Info non bloquante : bandeau, et message « Activé — Annuler ».
+- Nommer d'après l'usage le plus fréquent.
+- Infos de conduite dans le HUD et le Suivi de flotte.
+- Entreprise gelée.
+- Refonte progressive : carte de l'appli + maquettes validées → squelette et composants → pages une par une, en commençant par Santé de la partie et Modes de jeu → retrait de l'ancienne interface.
+
+**Points repérés, pas encore décidés**
+
+- [ ] Nouveautés à trois endroits sur l'écran d'accueil.
+- [ ] Barre globale qui disparaît dans les espaces.
+- [ ] « Actus / Aide » dans le menu, mais titres « News / Support » sur les pages.
+- [ ] Petit titre « HUB · ENTREPRISE » de la page HUD.
+- [ ] Titre « MARKETPLACE » en double.
 
 ## Avancement
 

@@ -16,9 +16,9 @@ Diamond fait tout ce que fait la version classique de Truck & Coach Hub, plus ce
 
 ### Démarrage et navigation
 
-- **Écran de choix du jeu** : Euro Truck Simulator 2 ou American Truck Simulator, avec l'état de chaque jeu (« Jeu en cours », profils trouvés ou non), le pseudo, les nouveautés de la version.
+- **Écran de choix du jeu** : Euro Truck Simulator 2 ou American Truck Simulator, avec l'état de chaque jeu (« Jeu en cours », profils trouvés ou non), les nouveautés de la version. Le bouton du pseudo est masqué jusqu'à la page Profil (elle viendra avec le serveur).
 - **Barre globale** (à gauche, en anglais, choix de Charles) : Game, News, Market, Map, Settings, Support.
-- **Espaces** (menu ☰, trois tuiles) : **Espace ETS2** / **Espace ATS** selon le jeu (en jeu, Entreprise, Feuille de route, Modes de jeu), **Santé de la partie** (gestion, en solo) et **Éditeur de partie** (triche, en solo ; masqué par le Mode réaliste). Les deux derniers s'affichent avec le réglage « Truck & Coach Tools » (« Truck & Road Trip Tools » pour ATS) de Settings → Interface, par jeu. **[Diamond]** La Marketplace est seulement dans la barre globale (Market), ni dans le menu ☰ ni dans le menu de l'espace du jeu.
+- **Espaces** (liste ouverte par le titre ▾ en haut du menu, ex. « ESPACE ETS2 » ; en menu réduit, l'icône du haut) : **Espace ETS2** / **Espace ATS** selon le jeu (en jeu, Entreprise, Feuille de route, Modes de jeu), **Santé de la partie** (gestion, en solo ; toujours visible) et **Éditeur de partie** (triche, en solo ; affiché par le réglage « Éditeur de partie » de Settings → Interface, par jeu, et masqué par le Mode réaliste). En bas de la liste : « Changer de jeu » et « Paramètres du jeu ». **[Diamond]** La Marketplace est seulement dans la barre globale (Market), ni dans la liste des espaces ni dans le menu de l'espace du jeu.
 - **Groupe « Général »** du menu (ex-« En jeu ») : Accueil, Carte, HUD, Modes de jeu **[Diamond]**.
 - Menu réductible, recherche dans les paramètres, raccourci Alt + ← pour revenir, fil d'Ariane.
 
@@ -28,7 +28,7 @@ Diamond fait tout ce que fait la version classique de Truck & Coach Hub, plus ce
 - **Carte** : **[Diamond]** une seule carte, tirée des fichiers du jeu du joueur et de ses DLC (programme GPL séparé), avec la trace du camion, la destination, la distance restante (GPS) et le temps restant. Si elle ne peut pas démarrer, l'ancienne carte revient en secours et la raison est affichée.
 - **HUD** : bandeau par-dessus le jeu (fenêtre transparente, la souris passe au travers), profils camion et car, styles, position, opacité, taille, blocs à afficher, aperçu dans l'appli.
 - **Modes de jeu** **[Diamond]** : réglés séparément pour ETS2 et ATS, sans jamais modifier la sauvegarde.
-  - **Mode réaliste** : l'espace **Éditeur de partie** est masqué en entier (tuile retirée du menu ☰, retour à Santé de la partie → Sauvegardes si on y était) ; Santé de la partie reste disponible. Les cadenas (Réparer, Carburant, Argent, XP, Compétences) restent en sécurité : outils grisés et refus à l'envoi.
+  - **Mode réaliste** : l'espace **Éditeur de partie** est masqué en entier (retiré de la liste des espaces, retour à Santé de la partie → Sauvegardes si on y était) ; Santé de la partie reste disponible. Les cadenas (Réparer, Carburant, Argent, XP, Compétences) restent en sécurité : outils grisés et refus à l'envoi.
   - **Chronotachygraphe** (temps du jeu) : 4 h 30 de conduite continue, pause de 45 min, 9 h par jour, repos journalier ; alertes 15 min avant, infractions notées.
   - **Usure de la batterie** (modèle de l'appli) : usure au km et à chaque démarrage, batterie neuve quand le moteur est réparé.
 
@@ -44,7 +44,7 @@ Diamond fait tout ce que fait la version classique de Truck & Coach Hub, plus ce
 
 ### Santé de la partie et Éditeur de partie (solo, jeu fermé)
 
-Les anciens Truck & Coach Tools, en deux espaces du menu ☰ (même nom pour ETS2 et ATS). Un seul choix de profil et de sauvegarde (barre flottante), partagé par les deux.
+Les anciens Truck & Coach Tools, en deux espaces de la liste des espaces (même nom pour ETS2 et ATS). Un seul choix de profil et de sauvegarde (barre flottante), partagé par les deux.
 
 **Santé de la partie** (gestion, toujours disponible, même en Mode réaliste) :
 
@@ -53,7 +53,7 @@ Les anciens Truck & Coach Tools, en deux espaces du menu ☰ (même nom pour ETS
 - **Jeu** : console de développement, convoi à 128 joueurs, caméras.
 - **Profil** : bilan de la sauvegarde (finances, flotte, alertes ; lecture seule), nom du profil et de l'entreprise, copie des réglages du jeu entre profils.
 
-**Éditeur de partie** (triche ; masqué en entier par le Mode réaliste) :
+**Éditeur de partie** (triche ; affiché par le réglage « Éditeur de partie » de Settings → Interface, masqué en entier par le Mode réaliste) :
 
 - **Carrière** : argent, XP et compétences camion ; villes visitées, concessionnaires, agences, garages.
 - **Camions** : réparer, carburant (jusqu'au réservoir « géant »), kilométrage, plaque (texte et couleur), changer de camion, moteur et boîte, retirer le badge, téléportation (positions Alt+F12).

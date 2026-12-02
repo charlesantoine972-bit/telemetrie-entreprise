@@ -35,7 +35,7 @@ function renderModes(){
     desc: `Joue comme un vrai chauffeur dans ${escM(nomJeu)} : pas de raccourci (l’espace Éditeur de partie est masqué), et des règles de conduite suivies par l’appli. Rien n’est calculé tant que le mode est désactivé.`,
     corps: `<div class="mode-listes">
         <div><h3>Bloque</h3><ul>${MODE_REALISTE_BLOQUE.map(x => `<li>🔒 ${x} <span class="muted">(Éditeur de partie)</span></li>`).join('')}
-          <li>🔒 L’espace Éditeur de partie est masqué <span class="muted">(retiré du menu ☰)</span></li></ul></div>
+          <li>🔒 L’espace Éditeur de partie est masqué <span class="muted">(retiré de la liste des espaces)</span></li></ul></div>
         <div><h3>Ajoute</h3><ul class="mode-opts">${opts}</ul></div>
       </div>
       <details class="mode-reglages"><summary>Réglages (entretien et coûts estimés)</summary>

@@ -105,7 +105,7 @@ test('pages : chaque page s\'ouvre sans erreur, contrastes réels AA en thème s
   } finally { await navigateur.close(); }
 });
 
-test('espaces : Santé de la partie et Éditeur de partie dans le menu ☰, Éditeur masqué par le Mode réaliste', { skip: !chromium && 'Playwright absent' }, async (t) => {
+test('espaces : liste sous le titre du menu, Santé de la partie toujours là, Éditeur selon le réglage et le Mode réaliste', { skip: !chromium && 'Playwright absent' }, async (t) => {
   let navigateur;
   try { navigateur = await chromium.launch(); } catch (e) { t.skip('navigateur de Playwright non installé'); return; }
   try {
@@ -114,24 +114,71 @@ test('espaces : Santé de la partie et Éditeur de partie dans le menu ☰, Édi
     page.on('pageerror', (e) => erreurs.push(e.message));
     await page.goto(PAGE);
     await page.waitForTimeout(300);
-    const tuiles = () => page.evaluate(() => { openSpaces(); const r = [...document.querySelectorAll('#spacePanel .spacetile')].filter((x) => getComputedStyle(x).display !== 'none').map((x) => x.dataset.sideBtn); closeSpaces(); return r; });
-    await page.evaluate(() => { showLauncher(false); applyAtelier(true); });
-    assert.deepStrictEqual(await tuiles(), ['hub', 'atelier', 'editeur'], 'trois tuiles');
+    // Écran de choix du jeu : bouton profil masqué (revient avec le serveur)
+    assert.strictEqual(await page.evaluate(() => { const b = document.getElementById('profileChip'); return !!b && getComputedStyle(b).display; }), 'none', 'bouton profil masqué');
+    assert.strictEqual(await page.evaluate(() => !!document.getElementById('spaceBtn') || !!document.getElementById('spacePanel')), false, 'plus de ☰ ni de grande fenêtre');
+    const ouverte = () => page.evaluate(() => !document.getElementById('spaceMenu').classList.contains('hidden'));
+    const tuiles = () => page.evaluate(() => { openSpaces(); const r = [...document.querySelectorAll('#spaceMenu [data-side-btn]')].filter((x) => x.getClientRects().length).map((x) => x.dataset.sideBtn); closeSpaces(); return r; });
+    // Réglage éteint (installation) : Santé de la partie visible, Éditeur absent
+    await page.evaluate(() => { showLauncher(false); applyAtelier(false); go('accueil'); });
+    assert.deepStrictEqual(await tuiles(), ['hub', 'atelier'], 'réglage éteint : Santé de la partie visible, Éditeur masqué');
+    // Ouverture au clic : juste sous le titre, espace courant coché, liens du bas
+    await page.click('#spaceTitleBtn');
+    assert.ok(await ouverte(), 'ouverte au clic');
+    const etat = await page.evaluate(() => {
+      const b = document.getElementById('spaceTitleBtn').getBoundingClientRect(), m = document.getElementById('spaceMenu').getBoundingClientRect();
+      return { expanded: document.getElementById('spaceTitleBtn').getAttribute('aria-expanded'), haspopup: document.getElementById('spaceTitleBtn').getAttribute('aria-haspopup'),
+        sous: m.top >= b.bottom && m.top - b.bottom < 12 && Math.abs(m.left - b.left) < 2,
+        coche: [...document.querySelectorAll('#spaceMenu [aria-checked="true"]')].map((x) => x.dataset.sideBtn), focus: document.activeElement.dataset.sideBtn,
+        textes: [...document.querySelectorAll('#spaceMenu [role^="menuitem"]')].filter((x) => x.getClientRects().length).map((x) => x.textContent.replace('✓', '').trim()) };
+    });
+    assert.deepStrictEqual(etat, { expanded: 'true', haspopup: 'menu', sous: true, coche: ['hub'], focus: 'hub', textes: ['Espace ETS2', 'Santé de la partie', 'Changer de jeu', 'Paramètres du jeu'] });
+    // Clavier : flèche bas puis Entrée → Santé de la partie
+    await page.keyboard.press('ArrowDown');
+    assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'sideBtnAtelier');
+    await page.keyboard.press('Enter');
+    assert.deepStrictEqual(await page.evaluate(() => [state.side, state.view, document.getElementById('spaceTitle').textContent, document.activeElement.id]), ['atelier', 'at-saves', 'SANTÉ DE LA PARTIE', 'spaceTitleBtn'], 'changement d’espace, focus rendu au titre');
+    assert.ok(!(await ouverte()));
+    // Échap ferme et rend le focus ; clic dehors ferme
+    await page.keyboard.press('ArrowDown');
+    assert.ok(await ouverte(), 'ouverte à la flèche bas');
+    await page.keyboard.press('Escape');
+    assert.ok(!(await ouverte()), 'Échap ferme');
+    assert.strictEqual(await page.evaluate(() => [document.activeElement.id, document.getElementById('spaceTitleBtn').getAttribute('aria-expanded')].join()), 'spaceTitleBtn,false');
+    await page.keyboard.press('Enter'); assert.ok(await ouverte(), 'ouverte à Entrée');
+    await page.mouse.click(900, 500); assert.ok(!(await ouverte()), 'clic dehors ferme');
+    // Réglage allumé : les trois espaces, chaque page dans le bon espace
+    await page.evaluate(() => applyAtelier(true));
+    assert.deepStrictEqual(await tuiles(), ['hub', 'atelier', 'editeur'], 'trois espaces');
     for (const [side, vues, titre] of [['atelier', ['at-saves', 'at-mods', 'at-jeu', 'at-profil'], 'SANTÉ DE LA PARTIE'], ['editeur', ['at-carriere', 'at-camion', 'at-remorque', 'at-coach'], 'ÉDITEUR DE PARTIE']]) {
       for (const v of vues) {
         const r = await page.evaluate((x) => { go(x); return { side: state.side, titre: document.getElementById('spaceTitle').textContent, ariane: document.getElementById('pbCrumb').textContent }; }, v);
         assert.deepStrictEqual(r, { side, titre, ariane: side === 'atelier' ? 'Santé de la partie' : 'Éditeur de partie' }, v);
       }
     }
+    await page.click('#spaceTitleBtn'); await page.click('#spaceMenu [data-side-btn="hub"]');
+    assert.deepStrictEqual(await page.evaluate(() => [state.side, document.getElementById('spaceTitle').textContent]), ['hub', 'ESPACE ETS2'], 'retour à l’espace du jeu');
+    // Mode réaliste : Éditeur masqué, renvoi vers Santé de la partie → Sauvegardes
     await page.evaluate(() => { go('at-camion'); changerModes({ realiste: true }, 'ets2'); });
     assert.deepStrictEqual(await page.evaluate(() => [state.side, state.view]), ['atelier', 'at-saves'], 'renvoi vers Santé de la partie → Sauvegardes');
     assert.deepStrictEqual(await tuiles(), ['hub', 'atelier'], 'Éditeur de partie masqué');
     assert.strictEqual(await page.evaluate(() => { go('at-coach'); return state.view; }), 'at-saves');
     await page.evaluate(() => changerModes({ realiste: false }, 'ets2'));
     assert.deepStrictEqual(await tuiles(), ['hub', 'atelier', 'editeur']);
+    // Réglage éteint dans l'Éditeur : retour à Santé de la partie, qui reste
     await page.evaluate(() => { go('at-carriere'); applyAtelier(false); });
-    assert.deepStrictEqual(await tuiles(), ['hub'], 'réglage Truck & Coach Tools éteint : les deux espaces disparaissent');
-    assert.strictEqual(await page.evaluate(() => state.side), 'hub');
+    assert.deepStrictEqual(await tuiles(), ['hub', 'atelier'], 'réglage éteint : seul l’Éditeur disparaît');
+    assert.deepStrictEqual(await page.evaluate(() => [state.side, state.view]), ['atelier', 'at-saves']);
+    // Menu réduit : le bouton reste utilisable, la liste s'ouvre à côté
+    await page.evaluate(() => applyNavMini(true));
+    await page.click('#spaceTitleBtn');
+    const mini = await page.evaluate(() => { const b = document.getElementById('spaceTitleBtn').getBoundingClientRect(), m = document.getElementById('spaceMenu').getBoundingClientRect(); return { w: b.width >= 24 && b.height >= 24, cote: m.left >= b.right }; });
+    assert.deepStrictEqual(mini, { w: true, cote: true }, 'menu réduit');
+    await page.keyboard.press('Escape');
+    await page.evaluate(() => applyNavMini(false));
+    // Paramètres : le titre reste un simple titre (pas de liste, comme avant pas de ☰)
+    assert.strictEqual(await page.evaluate(() => { ouvrirParametres('affichage', 'hub'); return document.getElementById('spaceTitleBtn').disabled; }), true);
+    assert.strictEqual(await page.evaluate(() => { document.getElementById('optBack').click(); return document.getElementById('spaceTitleBtn').disabled; }), false);
     assert.deepStrictEqual(erreurs, [], 'erreurs JavaScript');
   } finally { await navigateur.close(); }
 });

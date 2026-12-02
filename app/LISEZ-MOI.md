@@ -40,7 +40,7 @@ app/
     │   └── locaux/        ces pages rendues fonctionnelles sur ce PC (un fichier par page ; tchNotifier, tchSon, tchDire)
     ├── compte/            Compte & accès (aperçu local)
     ├── news/              page News
-    ├── atelier/           Truck & Coach Tools : nom de l'espace, interrupteurs par jeu, console du jeu
+    ├── atelier/           Santé de la partie / Éditeur de partie : réglage « Éditeur de partie » par jeu, console du jeu
     ├── sauvegardes/       Truck & Coach Tools → Sauvegardes (profils, copies, analyse)
     ├── mods/              Truck & Coach Tools → Mods & sauvegarde
     ├── outils/            Truck & Coach Tools : éditeur de sauvegardes, cartes d'outils

@@ -14,12 +14,11 @@
   .railbtn.on::before{content:"";position:absolute;left:-8px;top:14px;bottom:14px;width:4px;border-radius:0 4px 4px 0;background:var(--accent)}
   body{padding-left:var(--railw)}
   #launcher{left:var(--railw)}
-  #spacePanel{inset:0 0 0 calc(var(--railw) + var(--navw,264px))}
   html[data-rail="news"] .side,html[data-rail="map"] .side,html[data-rail="support"] .side{display:none}
   /* Dans les espaces (Hub, Marketplace, Truck & Coach Tools) : mise en page 0.12.0.7, sans barre globale */
   html.in-space{--railw:0px}
   html.in-space .rail{display:none}
   .gamechip{display:none!important}
-  /* Settings ouvert depuis la barre : uniquement le menu des paramètres (pas de ☰, pas de pied de menu) */
+  /* Settings ouvert depuis la barre : uniquement le menu des paramètres (pas de bouton de réduction, pas de pied de menu) */
   html[data-rail="settings"] .sidetop,html[data-rail="settings"] .brandfoot,html[data-rail="settings"] .updbanner,html[data-rail="settings"] .side-resize{display:none!important}
   html[data-rail="settings"] .spacetitle{padding-top:8px}
