@@ -1,6 +1,7 @@
 /* Paramètres → Avancé (fonctionnel) : journal (Diamond), rapport de diagnostic (Diamond), test de la
    connexion au jeu (les deux versions), numéro de version. Le groupe « Mode développeur » reste celui de
-   bientot.js (7 clics sur le numéro de version, réglages pas encore actifs). */
+   bientot.js (7 clics sur le numéro de version, réglages pas encore actifs) ; le groupe « Tableau de bord du
+   développement » (tableau.js) s'affiche avec lui. */
 
 // Diagnostic de la connexion au jeu, à partir du dernier relevé et de l'état du plugin. Fonction pure.
 function avTestConnexion(sn, plugin){
@@ -56,6 +57,7 @@ PL_PAGES.avance = () => {
     ]),
     aPropos,
     'Mode développeur',
+    tdbGroupe(),
   ]);
   pbBrancherModeDev();
   PL_DEMARRAGES.push(() => {

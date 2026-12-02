@@ -23,6 +23,9 @@ const ECRAN_MARKETPLACE: &str = include_str!("../../fonctionnalites/marketplace/
 /// Notes de version de Diamond et réglages de mise à jour propres à Diamond.
 const ECRAN_MAJ: &str = include_str!("../../fonctionnalites/mises-a-jour/ecran/mises-a-jour-diamond.js");
 const NOTES_DIAMOND: &str = include_str!(concat!(env!("OUT_DIR"), "/notes-diamond.json"));
+/// Tableau de bord du développement (TABLEAU-DE-BORD.md converti par build.rs) : Paramètres → Avancé, mode développeur.
+const ECRAN_TABLEAU: &str = include_str!("../../fonctionnalites/tableau-de-bord/ecran/tableau-diamond.js");
+const TABLEAU_DIAMOND: &str = include_str!(concat!(env!("OUT_DIR"), "/tableau-diamond.json"));
 
 /// Seules les pages de l'appli elle-même peuvent s'afficher dans une fenêtre (S18).
 pub(crate) fn page_interne(url: &tauri::Url) -> bool {
@@ -80,6 +83,7 @@ fn main() {
                 .initialization_script(ECRAN_CARTE)
                 .initialization_script(ECRAN_MARKETPLACE)
                 .initialization_script(ECRAN_MAJ.replace("__NOTES_DIAMOND__", NOTES_DIAMOND))
+                .initialization_script(ECRAN_TABLEAU.replace("__TABLEAU_DIAMOND__", TABLEAU_DIAMOND))
                 .on_navigation(page_interne);
             if let Some(c) = fond(&reglages) { fenetre = fenetre.background_color(c); }
             fenetre.build()?;

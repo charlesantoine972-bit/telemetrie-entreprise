@@ -115,6 +115,7 @@ let pbClics = 0, pbDernierClic = 0;
 function pbVersionTexte(){ const v = document.getElementById('appVersion'); return (v && v.textContent.replace(/^Version\s*/, '').trim()) || '–'; }
 function pbAfficherModeDev(on){
   const g = document.getElementById('pbDevGroupe'); if (g) g.classList.toggle('hidden', !on);
+  document.querySelectorAll('[data-mode-dev]').forEach(x => x.classList.toggle('hidden', !on));   // groupes qui suivent le mode développeur
 }
 function pbClicVersion(){
   const now = Date.now();

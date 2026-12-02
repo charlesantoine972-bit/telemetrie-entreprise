@@ -1,0 +1,45 @@
+/* Paramètres → Avancé → Tableau de bord du développement (tableau.js) : fenêtre par-dessus l'appli.
+   Variables de commun/tokens.css uniquement (couleurs, espaces, tailles de texte, arrondis). */
+  .tdb-voile{position:fixed;inset:0;z-index:54;background:var(--scrim);display:flex;align-items:center;justify-content:center;padding:var(--sp-20)}
+  .tdb-voile.hidden{display:none}
+  .tdb-boite{width:min(56rem,100%);max-height:calc(100vh - 2 * var(--sp-20));display:flex;flex-direction:column;gap:var(--sp-12);background:var(--panel);color:var(--text);border:thin solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);padding:var(--sp-24)}
+  .tdb-tete{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-12)}
+  .tdb-tete h2{margin:0;font-size:var(--fs-section);font-weight:var(--fw-gras)}
+  .tdb-compteur{margin:0;font-size:var(--fs-corps);font-weight:var(--fw-demi);color:var(--soft);font-variant-numeric:tabular-nums}
+  .tdb-outils{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-8)}
+  .tdb-nb{margin-left:auto;font-size:var(--fs-second);color:var(--soft)}
+  .tdb-aide{margin:0;font-size:var(--fs-second);color:var(--soft)}
+  .tdb-aide:empty{display:none}
+  .tdb-bandeau{display:flex;flex-direction:column;align-items:flex-start;gap:var(--sp-8);padding:var(--sp-12) var(--sp-16);border:thin solid var(--line-fort);border-left-width:var(--sp-4);border-radius:var(--radius-sm);background:var(--bg);font-size:var(--fs-second);color:var(--soft)}
+  .tdb-bandeau p{margin:0}
+  .tdb-corps{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:var(--sp-8);padding-right:var(--sp-4)}
+  .tdb-section{border:thin solid var(--line);border-radius:var(--radius-sm);background:var(--bg)}
+  .tdb-section>summary{cursor:pointer;min-height:var(--target-min);display:flex;align-items:center;flex-wrap:wrap;gap:var(--sp-4);padding:var(--sp-8) var(--sp-12);font-weight:var(--fw-demi);color:var(--text)}
+  .tdb-section>summary:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:var(--focus-offset)}
+  .tdb-parent{font-weight:var(--fw-normal);color:var(--soft);font-size:var(--fs-second)}
+  .tdb-avancement{margin-left:auto;font-weight:var(--fw-normal);color:var(--soft);font-size:var(--fs-second);font-variant-numeric:tabular-nums}
+  .tdb-liste{list-style:none;margin:0;padding:0 var(--sp-12)}
+  .tdb-el{padding:var(--sp-8) 0;border-top:thin solid var(--line);display:flex;flex-direction:column;gap:var(--sp-4)}
+  .tdb-el.tdb-modifie{border-left:var(--sp-4) solid var(--accent);padding-left:var(--sp-8)}
+  .tdb-ligne{display:flex;align-items:flex-start;gap:var(--sp-8)}
+  .tdb-ligne input[type=checkbox]{flex:none;inline-size:1.5rem;block-size:1.5rem;margin:0;accent-color:var(--accent);cursor:pointer}
+  .tdb-texte{flex:1;min-width:0;font-size:var(--fs-second);line-height:var(--lh-corps);color:var(--soft);cursor:pointer;overflow-wrap:anywhere}
+  .tdb-texte b{color:var(--text)}
+  .tdb-texte code{font-family:ui-monospace,Consolas,monospace;font-size:.95em}
+  .tdb-retire .tdb-texte{text-decoration:line-through}
+  .tdb-marques{display:flex;flex-wrap:wrap;gap:var(--sp-4);flex:none}
+  .tdb-marque{font-size:var(--fs-meta);font-weight:var(--fw-demi);padding:var(--sp-4) var(--sp-8);border-radius:var(--radius-pill);border:thin solid var(--line-fort);color:var(--soft);white-space:nowrap}
+  .tdb-marque-toi{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+  .tdb-marque-attente{border-color:var(--warn)}
+  .tdb-marque-retrait{border-color:var(--danger)}
+  .tdb-note{margin:0 0 0 2rem;font-size:var(--fs-second);color:var(--soft);overflow-wrap:anywhere}
+  .tdb-note b{color:var(--text)}
+  .tdb-actions{display:flex;flex-wrap:wrap;gap:var(--sp-4);margin-left:2rem}
+  .btn.tdb-petit{min-height:var(--target-min);padding:var(--sp-4) var(--sp-8);font-size:var(--fs-meta)}
+  .btn.tdb-ajouter{margin:var(--sp-8) var(--sp-12) var(--sp-12)}
+  .tdb-form{display:flex;flex-direction:column;gap:var(--sp-4);margin:var(--sp-4) var(--sp-12) var(--sp-8) 2rem;font-size:var(--fs-second);color:var(--soft)}
+  .tdb-form label{font-weight:var(--fw-demi);color:var(--text)}
+  .tdb-champ{width:100%;resize:vertical;font:inherit;color:var(--text);background:var(--panel);border:thin solid var(--ctl);border-radius:var(--radius-sm);padding:var(--sp-8)}
+  .tdb-champ:focus-visible{outline:var(--focus-w) solid var(--focus);outline-offset:var(--focus-offset)}
+  .tdb-form-boutons{display:flex;gap:var(--sp-8)}
+  @media (max-width: 40rem){ .tdb-voile{padding:0} .tdb-boite{max-height:100vh;border-radius:0;padding:var(--sp-16)} .tdb-nb{margin-left:0} }
