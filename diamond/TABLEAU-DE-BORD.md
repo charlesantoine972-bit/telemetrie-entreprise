@@ -1,4 +1,4 @@
-# Tableau de bord — Diamond 1.0
+# Tableau de bord — Diamond
 
 Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 novembre 2026 (test « QA », puis interface / direction artistique / accessibilité), plus les fonctionnalités décidées avec Charles. Rapport complet : le doc « Diamond — audit et feuille de route ».
 
@@ -8,11 +8,76 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 
 - Branche `diamond` seulement. Rien sur `main` ni `beta`, pas de PR.
 - Un lot = un commit poussé, avec `cargo test --workspace` et `npm test` verts. Chaque point fait est coché ici, avec le commit.
-- Diamond 1.0 n'est publiée que quand tous les points « 1.0 » sont cochés et que chaque page a été ouverte et essayée.
+- Une version n'est publiée que sur demande de Charles.
+- Quand Charles dit « fais les fonctionnalités pas encore faites », partir de la section « État complet » ci-dessous (cases non cochées, dans l'ordre de priorité).
 - Corrections faites dans `app/` (interface partagée) : à reporter ensuite dans la version classique (bêta), elles la concernent aussi.
 - Repères : **Q** = test (QA), **U** = interface (front-end), **D** = direction artistique, **A** = accessibilité, **N** = navigation et textes, **F** = fonctionnalité, **T** = technique Diamond.
 
 Décision de Charles (1er décembre) : tout ce qui est fait jusqu'ici, préversions 0.1 à 0.7 comprises, est publié comme **Diamond 1.0** ; les lots 8 et 9 deviennent Diamond 1.1.
+
+## État complet des fonctionnalités (mis à jour le 2 décembre 2026)
+
+Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à faire. Pour chaque case vide : **pourquoi** ce n'est pas fait, **comment** le faire, **où** dans le code.
+
+### Fait (Diamond 1.0)
+
+- [x] Appli Rust (Tauri) à part, avec ses propres données ; écran de choix ETS2 / ATS ; barre globale en anglais (Game, News, Market, Map, Settings, Support).
+- [x] Télémétrie : mission en direct, km chargés / à vide, Suivi de flotte, historique, Feuille de route (trajets, calendrier, rapports, dépenses).
+- [x] HUD par-dessus le jeu, réglages et aperçu.
+- [x] Entreprise lue dans la sauvegarde : Vue d'ensemble, Flotte, Garages, Finances.
+- [x] Truck & Coach Tools : profils, analyse, copies, restauration, duplication, console, convoi, caméras, mods.
+- [x] Modification des sauvegardes (22 outils), identique au JS, nombres vérifiés, écriture atomique.
+- [x] Modes de jeu : Mode réaliste (blocages, pages Camions / Coach Tools masquées, chronotachygraphe complet, vitesse, permis, surcharge, entretien, pneus, batterie, panne sèche, coûts estimés), HUD, Éco-conduite, Confort des passagers, Annonces vocales, Carrière / comptabilité.
+- [x] Rentabilité des missions et débrief de fin de mission (note A à E).
+- [x] Paramètres locaux : Notifications, Raccourcis, Langue & région, Audio, Gestion, Données, Avancé, préférences de mise à jour.
+- [x] Carte du jeu (fichiers du jeu + DLC) et carte de secours.
+- [x] Mise à jour automatique (canal Diamond), launcher avec test de vitesse.
+- [x] Accessibilité (contrastes mesurés, modes daltonisme, clavier, lecteur d'écran).
+- [~] Marketplace seulement dans la barre globale ; espace « Espace ETS2 / Espace ATS » ; annonces vocales « Prochain arrêt / Terminus » (car). Publiés dans la 1.0.
+
+### À faire — décidé avec Charles (priorité 1)
+
+- [ ] **Modes de jeu en tuiles.** Pourquoi : la page actuelle défile trop. Comment : grille de tuiles comme Truck & Coach Tools (image, titre, état, interrupteur, bouton « Info »), message « Activé — Annuler » en bas, bandeau discret en haut tant que le Mode réaliste est actif, bandeau dans Truck & Coach Tools qui explique les pages masquées, options dans une fenêtre par-dessus. Où : `app/fonctionnalites/modes/page.js`, `modes.css`, `outils.js`.
+- [ ] **Infos des modes là où l'on roule.** Pourquoi : on ne change pas de page en conduisant. Comment : bloc « Modes actifs » dans le Suivi de flotte (chrono, permis, batterie, éco…) et bloc « Mode réaliste » optionnel dans le HUD (Settings → HUD). Où : `app/fonctionnalites/telemetrie/`, `app/hud-render.js`, crate `hud`.
+- [ ] **État des modes dans le fichier de réglages.** Pourquoi : aujourd'hui dans la mémoire de la fenêtre, perdu si on efface les données. Comment : clé `modes` par jeu dans `reglages.json` (crate `parametres`, liste des clés autorisées), reprise de l'ancien stockage au premier lancement. Où : `diamond/fonctionnalites/parametres`, `app/fonctionnalites/modes/modes.js`.
+- [ ] **Vitesse moins énervante.** Pourquoi : alerte à +3 km/h, répétée, et limite poids lourd fausse en voiture (HaulMP) et en convoi. Comment : retirer la limite poids lourd (seulement la limitation du jeu), seuil 5 km/h, excès compté après quelques secondes, délai pour freiner quand la limite change, une annonce par minute au plus, case « couper l'annonce de vitesse », case « Je joue en multijoueur » avec tolérance réglable. Où : `app/fonctionnalites/modes/regles.js`, `page.js`.
+- [ ] **Téléchargement rapide sur GitHub.** Pourquoi : la Diamond n'est pas visible en page d'accueil du dépôt. Comment : publication fixe « diamond » dont le fichier est remplacé à chaque version (lien permanent), ignorée par la mise à jour ; bouton en haut du README de `main` (accord de Charles donné). Où : `.github/workflows/diamond.yml`, `README.md` de `main`.
+- [ ] **Tableau de bord dans l'appli.** Pourquoi : Charles veut voir ce qui est fait / reste à faire sans revenir à GitHub. Comment : ce fichier converti à la compilation (comme les notes de version) et affiché dans une page de Diamond. Où : `diamond/coquille/build.rs`, page à placer (à décider).
+
+### À faire — à décider ou à vérifier
+
+- [ ] **Bascule Rust ↔ Electron.** Pourquoi : en attente (nom de l'ancienne version, nom de la version Rust, moment). Comment : voir « En attente — décisions de Charles ».
+- [ ] **Annonce vocale « Destination » pour le camion.** Pourquoi : pas de réponse de Charles. Comment : annonce au départ et à 10 km / 1 km, avec `navDistance`. Où : `modes.js` (comme `annonceArret`).
+- [ ] **Petit titre « HUB · ENTREPRISE » de la page HUD.** Pourquoi : ancien libellé, pas encore demandé. Comment : le remplacer ou le retirer.
+- [ ] **Bouton « Envoyer un essai » (Notifications).** Pourquoi : ajouté sans demande. Comment : garder ou retirer selon Charles.
+- [ ] **Seuils du Mode réaliste en vrai jeu** (semaine supposée commencer un lundi, masses à vide, prix estimés). Comment : session de jeu avec Charles, ajuster les constantes de `regles.js` / `economie.js`.
+- [ ] **Modification d'une vraie sauvegarde** comparée au JS. Comment : `node tools/edition-reference.cjs --sauvegarde <game.sii en clair> --sortie x.json` puis le test `vraie_sauvegarde`.
+- [ ] **Carburant d'un trajet affiché avec trois valeurs (Q14).** Comment : relevé en vraie partie.
+
+### À faire — Diamond 1.1 (interface)
+
+- [ ] Direction artistique unifiée (D1 à D8), styles en tokens (U2), gabarits de `outils.js` (fin d'U6), launcher aux couleurs de l'appli (U7). Voir les sections Interface et Direction artistique plus bas.
+- [ ] Carte de toute l'appli et simplification de la navigation (trop d'entrées, trop de niveaux), relue par un regard extérieur avant de coder.
+- [ ] Contrôle final de chaque page, test qui clique dans les pages (T1).
+
+### Plus tard — améliorations possibles
+
+- [ ] **Dépenses : pleins et réparations visibles.** Pourquoi : le jeu ne donne pas leur prix. Comment : afficher les litres et « réparation faite » sans montant. Où : `depenses.js`, `rentabilite.js`.
+- [ ] **Prix du carburant estimé et pays des amendes.** Pourquoi : ni prix ni pays dans les données du jeu. Comment : lire villes, pays et prix dans les fichiers du jeu (comme la carte), marquer « estimé ». Où : extraction `tch-map`, crate `carte`.
+- [ ] **Chronotachygraphe dans le HUD** (compris dans « Infos des modes là où l'on roule »).
+- [ ] **Choix de version** (comme un launcher de jeu) : liste des versions publiées, installer une ancienne, « rester sur cette version », copie des données avant. Où : launcher ou Mises à jour.
+- [ ] **Feux, clignotants, essuie-glaces** (règles « feux éteints la nuit »…). Pourquoi : le plugin ne les transmet pas. Comment : nouvelle DLL du plugin (compilée sous Windows) + essai en jeu.
+- [ ] **Doublon `http.rs`** (crates steam et acces) → une seule crate (T4).
+- [ ] **Mises à jour signées** (T5) quand Charles aura une clé.
+- [ ] **Report des corrections de `app/` dans la version classique** (bêta Electron).
+
+### Bloqué par quelque chose d'extérieur
+
+- [ ] **Serveur / API du Hub** : Compte (connexion Steam, pseudo public, rang, clés), télémétrie anonyme, page Profil, publication de livrées, règles de convoi partagées, classements.
+- [ ] **Contenus de la Marketplace** (tablette, mini-GPS…) : modules à créer.
+- [ ] **SCS (SDK)** : prix du carburant et des réparations, pays, distance chargé / à vide officielle. Message prêt à poster sur le forum SCS (par Charles).
+- [ ] **HaulMP** : pas d'API publique (voitures, règles de vitesse des serveurs) ; TruckersMP a une API publique utilisable plus tard.
+- [ ] **Traduction** (autres langues) et **monnaie affichée** (pas de taux de change) : options grisées.
 
 ## Avancement
 
