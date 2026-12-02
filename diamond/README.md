@@ -19,10 +19,10 @@ Diamond fait tout ce que fait la version classique de Truck & Coach Hub, plus ce
 - **Écran de choix du jeu** : Euro Truck Simulator 2 ou American Truck Simulator, avec l'état de chaque jeu (« Jeu en cours », profils trouvés ou non), le pseudo, les nouveautés de la version.
 - **Barre globale** (à gauche, en anglais, choix de Charles) : Game, News, Market, Map, Settings, Support.
 - **Espaces** (menu ☰) : **Espace ETS2** / **Espace ATS** selon le jeu (en jeu, Entreprise, Feuille de route, Modes de jeu) et **Truck & Coach Tools** (outils avancés, en solo ; « Truck & Road Trip Tools » pour ATS). **[Diamond]** La Marketplace est seulement dans la barre globale (Market), ni dans le menu ☰ ni dans le menu de l'espace du jeu.
-- **Menu « En jeu »** : Accueil, Carte, HUD, Modes de jeu **[Diamond]**.
+- **Groupe « Général »** du menu (ex-« En jeu ») : Accueil, Carte, HUD, Modes de jeu **[Diamond]**.
 - Menu réductible, recherche dans les paramètres, raccourci Alt + ← pour revenir, fil d'Ariane.
 
-### Hub — en jeu
+### Hub — Général
 
 - **Accueil** : état du jeu, du plugin, des mises à jour et du HUD ; bouton « Lancer » (par Steam, après vérification du plugin) ; liens TruckersMP, Trucky, TrucksBook, HaulMP, dossier des mods ; mission en cours ; dernier trajet avec son **débrief** **[Diamond]** ; résumé de l'entreprise ; guide de démarrage.
 - **Carte** : **[Diamond]** une seule carte, tirée des fichiers du jeu du joueur et de ses DLC (programme GPL séparé), avec la trace du camion, la destination, la distance restante (GPS) et le temps restant. Si elle ne peut pas démarrer, l'ancienne carte revient en secours et la raison est affichée.

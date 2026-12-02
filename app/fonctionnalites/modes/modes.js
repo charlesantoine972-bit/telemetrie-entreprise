@@ -1,4 +1,4 @@
-/* Modes de jeu (menu « En jeu ») : réglages, blocages du Mode réaliste et suivi en direct.
+/* Modes de jeu (menu, groupe « Général ») : réglages, blocages du Mode réaliste et suivi en direct.
    - Réglage par jeu (ETS2 / ATS), gardé dans l'appli (store « modes.<jeu> ») ; rien n'est écrit dans le jeu.
    - Mode réaliste : bloque Réparer, Carburant, Argent, XP, Compétences (verrouRealiste, outils.js) et masque les
      pages Camions et Coach Tools de Truck & Coach Tools ; ajoute les règles de chrono.js, regles.js, economie.js.

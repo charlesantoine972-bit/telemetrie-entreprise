@@ -8,7 +8,7 @@ const lastView = { hub: 'accueil', market: 'mk-discover', atelier: 'at-saves' };
 /* Espace Entreprise : même mécanique que l'espace Paramètres (le menu du Hub est remplacé par le sien, avec Retour) */
 const ENT_VIEWS = ['entreprise', 'feuilleRoute', 'flotte', 'garages', 'finances', 'telemetrie'];
 const EN_JEU_VIEWS = ['accueil', 'cartePerso', 'hud', 'modes'];
-let lastEnJeu = 'accueil';   // page « En jeu » où revenir avec Retour
+let lastEnJeu = 'accueil';   // page du groupe « Général » (ex-« En jeu ») où revenir avec Retour
 const inEntreprise = () => state.side === 'hub' && ENT_VIEWS.includes(state.view);
 function setSide(side){
   state.side = side;
@@ -134,7 +134,7 @@ function go(view, rail){
   if (typeof setRail === 'function') setRail(rail || (view === 'support' ? 'support' : 'game'));
   const side = (view === 'reglages' || view === 'support') ? state.side : (view.startsWith('mk-') ? 'market' : view.startsWith('at-') ? 'atelier' : 'hub');
   if (view !== 'reglages' && view !== 'support' && !rail) lastView[side] = view;
-  // Seules les pages « En jeu » servent de retour depuis Entreprise (jamais Paramètres ni Aide : sinon Retour tourne en boucle)
+  // Seules les pages du groupe « Général » servent de retour depuis Entreprise (jamais Paramètres ni Aide : sinon Retour tourne en boucle)
   if (side === 'hub' && EN_JEU_VIEWS.includes(view)) lastEnJeu = view;
   setSide(side);
   if (side === 'atelier' && typeof majMenuRealiste === 'function') majMenuRealiste();
