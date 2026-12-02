@@ -5,6 +5,7 @@ Fil conducteur de Diamond jusqu'à la 1.0 : la refonte et les deux audits du 29 
 **Règles**
 
 - Ne faire que ce que Charles a demandé ; ne pas changer ce qui existe déjà dans l'appli sans son accord.
+- Refonte de l'interface : l'espace **Entreprise** (Vue d'ensemble, Feuille de route, Flotte & chauffeurs, Garages, Finances, Suivi de flotte) ne bouge pas. Ni déplacement, ni réorganisation ; seulement des corrections si Charles le demande.
 
 - Branche `diamond` seulement. Rien sur `main` ni `beta`, pas de PR.
 - Un lot = un commit poussé, avec `cargo test --workspace` et `npm test` verts. Chaque point fait est coché ici, avec le commit.
