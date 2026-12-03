@@ -94,16 +94,14 @@ setNavWidth(navWidth);
     e.preventDefault(); h.setPointerCapture(e.pointerId);
     const de = document.documentElement, gauche = document.querySelector('.side').getBoundingClientRect().left;
     de.classList.add('resizing');
-    let etat = de.dataset.nav === 'mini' ? 'reduit' : 'large', annonce = false;
+    let etat = de.dataset.nav === 'mini' ? 'reduit' : 'large';
     const depart = { mini: etat === 'reduit', largeur: navWidth };
     const move = ev => {
       const r = largeurMenu(ev.clientX - gauche, de.dataset.nav === 'mini', { min: NAV_MIN, max: NAV_MAX });
       etat = r.etat;
       if (r.etat === 'large' && de.dataset.nav === 'mini') applyNavMini(false);
+      if (r.etat === 'reduit' && de.dataset.nav !== 'mini') { applyNavMini(true); announce('Menu réduit aux icônes'); }
       if (r.largeur != null) setNavWidth(r.largeur);
-      de.classList.toggle('nav-va-replier', r.etat === 'replier');
-      if (r.etat === 'replier' && !annonce) { annonce = true; announce('Relâche pour replier le menu'); }
-      if (r.etat !== 'replier') annonce = false;
     };
     let fini = false;
     const fin = (annule) => {

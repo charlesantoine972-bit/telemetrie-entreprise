@@ -331,9 +331,9 @@ test('refonte (bêta 5) : bord du menu, suit la souris, repli au relâchement, h
   assert.deepEqual(largeurMenu(260, false, o), { etat: 'large', largeur: 260 }, 'suit la souris');
   assert.deepEqual(largeurMenu(201, false, o), { etat: 'large', largeur: 201 }, 'aucune zone morte jusqu’au minimum');
   assert.deepEqual(largeurMenu(500, false, o), { etat: 'large', largeur: 380 }, 'borné au maximum');
-  assert.deepEqual(largeurMenu(199, false, o), { etat: 'replier', largeur: 200 }, 'sous le minimum : annonce, pas de saut');
-  assert.deepEqual(largeurMenu(40, false, o), { etat: 'replier', largeur: 200 });
-  assert.equal(finGlissement('replier'), 'reduit', 'repli seulement au relâchement');
+  assert.deepEqual(largeurMenu(199, false, o), { etat: 'reduit', largeur: null }, 'sous le minimum : repli tout de suite, pas de bord bloqué');
+  assert.deepEqual(largeurMenu(40, false, o), { etat: 'reduit', largeur: null });
+  assert.equal(finGlissement('reduit'), 'reduit', 'garde l’état atteint au relâchement');
   assert.equal(finGlissement('large'), 'large');
   assert.equal(NAV_HYST, 24);
   assert.deepEqual(largeurMenu(210, true, o), { etat: 'reduit', largeur: null }, 'menu réduit : reste réduit près du seuil');
