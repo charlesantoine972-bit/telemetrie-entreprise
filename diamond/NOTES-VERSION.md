@@ -4,22 +4,22 @@ Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dan
 
 Numérotation : un numéro = une vraie étape ; les retouches prennent un troisième chiffre (1.0.1, 1.0.2…).
 
+## Diamond 1.2 — en préparation
+
+Direction artistique unifiée pour le reste des pages, launcher aux couleurs de l'appli, message « Activé — Annuler » des Modes de jeu, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
+
+## Diamond 1.1.2 — 3 décembre 2026 · Marketplace
+
+**Améliorations**
+
+- Marketplace refaite en vitrine : grand bandeau avec la recherche, catégories et « Tous / Installés / Mises à jour » en pastilles, couvertures en grand ; chaque contenu a sa fiche avec une grande image, le bouton d'installation et les informations à droite. Plus de menu Market à 9 entrées : la barre globale suffit. « Créer une livrée » reste accessible sous le catalogue. (Le Market reste une page « en préparation » : Paramètres → Interface → « Pages en préparation ».)
+
 ## Diamond 1.1.1 — 3 décembre 2026 · Retouches
 
 **Corrections**
 
 - Menu de gauche : quand on le rétrécit en glissant son bord, il se replie en icônes dès qu'il passe sous sa largeur minimale, sans rester bloqué jusqu'au relâchement ; il se redéplie de la même façon.
 - Éditeur de partie : la barre Profil / Sauvegarde / Charger est de nouveau une seule barre pour tout l'espace, flottante en bas au-dessus de la barre d'état, la même sur Carrière, Camions, Remorques et Coach Tools : on choisit une fois et on passe d'une page à l'autre.
-
-## Diamond 1.2 — en préparation
-
-Direction artistique unifiée pour le reste des pages, launcher aux couleurs de l'appli, message « Activé — Annuler » des Modes de jeu, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
-
-Déjà prêt (pas encore publié) :
-
-**Améliorations**
-
-- Marketplace refaite en vitrine : grand bandeau avec la recherche, catégories et « Tous / Installés / Mises à jour » en pastilles, couvertures en grand ; chaque contenu a sa fiche avec une grande image, le bouton d'installation et les informations à droite. Plus de menu Market à 9 entrées : la barre globale suffit. « Créer une livrée » reste accessible sous le catalogue.
 
 ## Diamond 1.1 — 3 décembre 2026 · Nouvelle interface
 
