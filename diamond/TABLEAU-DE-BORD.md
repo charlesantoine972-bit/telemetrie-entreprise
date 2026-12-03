@@ -110,6 +110,8 @@ Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à f
 - [~] Entreprise : seul le cadre change (centrage), contenu identique.
 - Tests : `tests/pages.test.js` (pied du menu, tuiles, fenêtre « Détails », barre d'état) ; 141 tests verts.
 
+- [~] **Market refait en vitrine** (3 décembre, maquettes M1 et M2 du canevas, pas encore publié) : une page catalogue (bandeau, recherche, catégories et états en pastilles, couvertures) et une fiche par contenu (grande image, panneau Installer, Informations) ; plus de menu Market (9 entrées, 7 pages pour 2 modules). Données, aperçus de la tablette et du mini-GPS et page « Créer une livrée » gardés. Pas de notes, commentaires ni tri « Populaires » : il faut le serveur. Où : `app/index.html` (`#v-mk-discover`, `#v-mk-item`), `marketplace/marketplace.js`, `marketplace.css`, `demarrage.js`. Le Market reste une page « en préparation » (réglage Pages en préparation).
+
 **Points repérés, pas encore décidés**
 
 - [ ] Nouveautés à trois endroits sur l'écran d'accueil.

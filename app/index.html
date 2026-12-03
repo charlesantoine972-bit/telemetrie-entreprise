@@ -324,6 +324,7 @@
     </section>
     <!-- ===== Fonctionnalité : Marketplace — fonctionnalites/marketplace/ ===== -->
     <section id="v-mk-create" class="hidden">
+      <button class="btn" id="mkCreateRetour" style="margin-bottom:16px">← Marketplace</button>
       <div class="lbl" style="color:var(--accent);margin-bottom:4px">MARKETPLACE · CRÉER</div><h1>Créer une livrée</h1>
       <p class="soft" style="margin:-6px 0 18px;font-size:15px;max-width:760px;line-height:1.7">Une livrée, c'est la peinture de ton entreprise sur un camion, un car ou une remorque. Voici les grandes étapes ; le tutoriel détaillé et la publication dans la Marketplace arriveront avec les comptes.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;max-width:1100px">
@@ -338,13 +339,23 @@
 
     <!-- MARKETPLACE -->
     <section id="v-mk-discover" class="hidden">
-      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px">
-        <div><div class="lbl" style="color:var(--accent);margin-bottom:4px">MARKETPLACE</div><h1 style="margin:0">Découvrir</h1></div>
-        <div class="mkbar"><label for="mkSearch" style="position:absolute;left:-9999px">Rechercher un contenu</label><input id="mkSearch" type="search" placeholder="Rechercher un mod…">
-          <div class="seg" id="mkGame"><button data-g="all" class="on">Tous</button><button data-g="ETS2">ETS2</button><button data-g="ATS">ATS</button></div></div>
+      <!-- Market (Diamond 1.2) : une vitrine — bandeau, filtres en pastilles, couvertures en grand. Même grammaire que l'appli. -->
+      <div class="mk-vitrine">
+        <svg class="mk-vitrine-art" aria-hidden="true" focusable="false" viewBox="0 0 1270 220" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="mkCiel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#151a20"/><stop offset=".55" stop-color="#2f4a5a"/><stop offset="1" stop-color="#c98a52"/></linearGradient></defs><rect width="1270" height="220" fill="url(#mkCiel)"/><path d="M600 165 C760 132 900 143 1270 121 V220 H600Z" fill="#1d3442"/><path d="M700 220 L800 154 H812 L900 220Z" fill="#12232d"/><path d="M805 220 L806 154 H807 L808 220Z" fill="#e8c27f" opacity=".7"/></svg>
+        <div class="mk-vitrine-in">
+          <div><span class="mk-kick">MARKETPLACE</span><h1>Mods &amp; contenus</h1><p>Installe et mets à jour tes contenus en un clic, pour ETS2 et ATS.</p></div>
+          <label class="mk-recherche"><span class="sr-only">Rechercher un contenu</span><input id="mkSearch" type="search" placeholder="Rechercher (nom ou mot-clé)…"></label>
+        </div>
       </div>
-      <div class="mkgrid" id="mkGrid"></div>
-      <p class="muted" style="font-size:13px;margin:16px 0 0">Les contenus d'autres auteurs ne sont proposés qu'avec leur accord ; sinon, la fiche renvoie vers leur page officielle.</p>
+      <div class="mk-filtres">
+        <div class="mk-chips" id="mkCats" role="group" aria-label="Catégories"></div>
+        <div class="mk-segs">
+          <div class="seg" id="mkEtat" role="group" aria-label="Affichage"><button data-e="tous" class="on">Tous</button><button data-e="installes">Installés</button><button data-e="maj">Mises à jour</button></div>
+          <div class="seg" id="mkGame" role="group" aria-label="Jeu"><button data-g="all" class="on">Tous</button><button data-g="ETS2">ETS2</button><button data-g="ATS">ATS</button></div>
+        </div>
+      </div>
+      <div class="mk-grille" id="mkGrid"></div>
+      <div class="mk-pied"><button type="button" class="btn" id="mkCreer">Créer une livrée →</button><p class="muted">Les contenus d'autres auteurs ne sont proposés qu'avec leur accord ; sinon, la fiche renvoie vers leur page officielle.</p></div>
     </section>
     <section id="v-mk-news" class="hidden">
       <div class="lbl" style="color:var(--accent);margin-bottom:4px">MARKETPLACE</div><h1>À la une &amp; news</h1>
@@ -434,18 +445,30 @@
     </section>
     <!-- ===== Fonctionnalité : Marketplace (suite) — fonctionnalites/marketplace/ ===== -->
     <section id="v-mk-item" class="hidden">
-      <button class="btn" id="mkBack" style="margin-bottom:16px">← Retour</button>
-      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between;margin-bottom:18px">
-        <div><div class="lbl" style="color:var(--accent);margin-bottom:4px" id="mkItemKick">MARKETPLACE</div>
-          <h1 style="margin:0;display:flex;align-items:center;gap:12px"><span id="mkItemName"></span><span class="soon" style="margin:0">Bientôt</span></h1>
-          <div class="muted" style="font-size:13px;margin-top:6px" id="mkItemMeta"></div></div>
-        <button class="btn primary" disabled style="height:48px;padding:0 26px;opacity:.6;cursor:not-allowed">Installer · bientôt</button>
+      <button class="btn" id="mkBack">← Marketplace</button>
+      <div class="mk-fiche-tete">
+        <span class="mk-kick" id="mkItemKick">MARKETPLACE</span>
+        <h1 id="mkItemName"></h1>
+        <p class="soft" id="mkItemCourt"></p>
+        <div class="mk-pastilles" id="mkItemPastilles"></div>
       </div>
-      <div class="panel" style="padding:24px;display:flex;justify-content:center;align-items:center;min-height:300px;background:var(--accent-soft);border-color:var(--accent);margin-bottom:18px;overflow:hidden" id="mkItemPreview"></div>
-      <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px">
-        <div class="panel"><h2>Description</h2><p class="soft" style="margin:0 0 12px;font-size:15px;line-height:1.7" id="mkItemDesc"></p>
-          <h2 style="margin-top:6px">Fonctionnalités</h2><ul class="soft" id="mkItemFeat" style="margin:0;padding-left:20px;line-height:1.9"></ul></div>
-        <div class="panel" style="display:flex;flex-direction:column;gap:10px"><h2 style="margin:0 0 4px">Informations</h2><div id="mkItemInfo" style="display:flex;flex-direction:column;gap:10px"></div></div>
+      <div class="mk-fiche">
+        <div class="mk-fiche-g">
+          <div class="mk-apercu" id="mkItemPreview"></div>
+          <h2>Description</h2>
+          <p class="soft" id="mkItemDesc"></p>
+          <h2>Fonctionnalités</h2>
+          <ul class="soft" id="mkItemFeat"></ul>
+          <p class="muted" id="mkItemMeta"></p>
+        </div>
+        <aside class="mk-fiche-d">
+          <div class="panel mk-installer" aria-label="Installation">
+            <b class="mk-prix">Gratuit</b>
+            <span class="muted" id="mkItemEtat">Non installé</span>
+            <button class="btn primary" id="mkItemBtn" disabled>Bientôt disponible</button>
+          </div>
+          <div class="panel"><h2>Informations</h2><div id="mkItemInfo" class="mk-infos"></div></div>
+        </aside>
       </div>
     </section>
     <!-- aperçu du mini-GPS (modèle utilisé par la fiche) -->

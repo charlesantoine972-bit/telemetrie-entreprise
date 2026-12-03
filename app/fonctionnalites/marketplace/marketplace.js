@@ -21,23 +21,35 @@ function openMarketplace(){
   document.querySelectorAll('#mkGame [data-g]').forEach(x => { const on = x.dataset.g === mkGame; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
   go('mk-discover', 'market');
 }
+/* Market (Diamond 1.2) : une vitrine. Couverture en grand, catégorie, prix, nom · version, phrase, auteur · jeux,
+   état écrit (Bientôt, Installé, Mise à jour). Toute la carte ouvre la fiche. */
+let mkCat = 'all', mkEtat = 'tous';
+const MK_ICONES = {
+  tablette: '<rect x="10" y="10" width="130" height="92" rx="12"/><rect x="22" y="22" width="106" height="68" rx="4" fill="currentColor" fill-opacity=".14"/><path d="M34 74l20-22 16 14 22-26 24 34" stroke-linecap="round" stroke-linejoin="round"/>',
+  gps: '<path d="M14 104 C44 58 84 96 124 22" stroke-dasharray="8 8" stroke-linecap="round"/><circle cx="124" cy="22" r="9" fill="currentColor"/><path d="M32 88 l-10 18 20-8z" fill="currentColor"/>'
+};
+const mkVersion = m => m.version.replace(/\s*\(.*\)$/, '');
 function mkCard(m){
-  return `<article class="mkcard"><div class="mkimg"><svg aria-hidden="true" focusable="false" width="34" height="34" viewBox="0 0 24 24" fill="currentColor">${m.id === 'gps' ? '<path d="M5.84 4.57a8.7 8.7 0 0 1 12.32 12.31l-1.19 1.18q-1.31 1.29-3.4 3.3c-.88.85-2.26.85-3.13 0l-3.5-3.39-1.1-1.09a8.7 8.7 0 0 1 0-12.31M17.1 5.63a7.2 7.2 0 1 0-10.2 10.2l1.5 1.46 3.08 3c.29.28.75.28 1.04 0l3.4-3.3 1.18-1.17a7.2 7.2 0 0 0 0-10.19M12 7.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7M12 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4"/>' : '<path d="M19.75 4C20.99 4 22 5 22 6.25v11.5C22 19 21 20 19.75 20H4.25C3.01 20 2 19 2 17.75V6.25C2 5.01 3 4 4.25 4zm0 1.5H4.25a.75.75 0 0 0-.75.75v11.5c0 .42.34.75.75.75h15.5c.41 0 .75-.33.75-.75V6.25a.75.75 0 0 0-.75-.75m-9.5 10h3.5a.75.75 0 0 1 .1 1.5h-3.6a.75.75 0 0 1-.1-1.5zh3.5z"/>'}</svg></div>
-    <div class="mkbody"><div class="row" style="gap:8px"><b style="font-size:15px">${escM(m.name)}</b><span class="soon" style="margin:0">À venir</span></div>
-    <span class="muted" style="font-size:12px">${escM(m.author)} · ${m.games.join(' / ')} · ${escM(MK_CATS[m.cat])}</span>
-    <span class="soft" style="font-size:13px;line-height:1.6;flex:1">${escM(m.desc)}</span>
-    <div class="row" style="gap:8px;margin-top:4px"><button class="btn primary" disabled style="height:36px;opacity:.55;cursor:not-allowed">Installer</button><button class="btn" style="height:36px" data-mk-item="${m.id}">Voir l'aperçu</button></div></div></article>`;
+  return `<article class="mk-carte mk-couv-${escM(m.cat)}">
+    <div class="mk-couv" aria-hidden="true"><svg width="150" height="120" viewBox="0 0 150 120" fill="none" stroke="currentColor" stroke-width="3">${MK_ICONES[m.id] || ''}</svg>
+      <span class="mk-tag">${escM(MK_CATS[m.cat])}</span><span class="mk-tag mk-gratuit">Gratuit</span></div>
+    <div class="mk-carte-b"><h3><button type="button" class="mk-ouvrir" data-mk-item="${m.id}">${escM(m.name)}</button> <span class="muted">· ${escM(mkVersion(m))}</span></h3>
+      <p>${escM(m.desc)}</p><span class="muted mk-meta">${escM(m.author)} · ${m.games.join(' / ')}</span>
+      <span class="mk-etat mk-bientot">Bientôt</span></div></article>`;
 }
-function bindMkPreview(root){ root.querySelectorAll('[data-mk-item]').forEach(b => b.onclick = () => go('mk-item:' + b.dataset.mkItem)); }
+// Le Market reste dans l'onglet « Market » de la barre globale (sans menu de gauche) : chaque déplacement garde railVue = 'market'
+function bindMkPreview(root){ root.querySelectorAll('[data-mk-item]').forEach(b => b.onclick = () => go('mk-item:' + b.dataset.mkItem, 'market')); }
 let mkFrom = 'mk-discover';
 function renderMkItem(id){
   const m = MK.find(x => x.id === id); if (!m) return;
-  setText('mkItemName', m.name); setText('mkItemKick', 'MARKETPLACE · ' + MK_CATS[m.cat].toUpperCase());
+  setText('mkItemName', m.name); setText('mkItemKick', MK_CATS[m.cat].toUpperCase()); setText('mkItemCourt', m.desc);
+  document.getElementById('mkItemPastilles').innerHTML = `<span class="mk-etat mk-gratuit">Gratuit</span><span class="mk-etat mk-bientot">Bientôt</span><span class="mk-etat">${escM(mkVersion(m))}</span><span class="mk-etat">${m.games.join(' / ')}</span>`;
+  setText('mkItemEtat', 'Non installé · ' + mkVersion(m) + (m.size && m.size !== '—' ? ' · ' + m.size : ''));
   setText('mkItemMeta', `${m.author} · ${m.games.join(' / ')}`);
   setText('mkItemDesc', m.long);
   document.getElementById('mkItemFeat').innerHTML = m.feat.map(f => '<li>' + escM(f) + '</li>').join('');
   document.getElementById('mkItemInfo').innerHTML = [['Auteur', m.author], ['Jeux', m.games.join(' / ')], ['Catégorie', MK_CATS[m.cat]], ['Version', m.version], ['Prix', 'Gratuit'], ['Statut', 'Bientôt disponible']]
-    .map(([k, v]) => `<div class="between" style="font-size:14px"><span class="muted">${k}</span><b>${escM(v)}</b></div>`).join('');
+    .map(([k, v]) => `<div class="mk-info"><span class="muted">${k}</span><b>${escM(v)}</b></div>`).join('');
   const pv = document.getElementById('mkItemPreview'); pv.innerHTML = '';
   if (id === 'tablette') { const c = document.querySelector('#v-tablette .tablet').cloneNode(true); c.querySelectorAll('[id]').forEach(n => n.removeAttribute('id')); pv.appendChild(c); }
   else pv.appendChild(document.getElementById('tplGps').content.cloneNode(true));
@@ -68,9 +80,21 @@ function renderMkNews(){
 }
 function renderMk(){
   const q = (document.getElementById('mkSearch').value || '').toLowerCase();
-  const list = MK.filter(m => (mkGame === 'all' || m.games.includes(mkGame)) && (!q || (m.name + ' ' + m.desc).toLowerCase().includes(q)));
+  const duJeu = MK.filter(m => mkGame === 'all' || m.games.includes(mkGame));
+  // Catégories en pastilles, avec leur nombre (jeu choisi)
+  const cats = document.getElementById('mkCats');
+  if (cats) {
+    cats.innerHTML = [['all', 'Tout', duJeu.length]].concat(Object.entries(MK_CATS).map(([k, l]) => [k, l, duJeu.filter(m => m.cat === k).length]))
+      .map(([k, l, n]) => `<button type="button" class="mk-chip${mkCat === k ? ' on' : ''}" data-cat="${k}" aria-pressed="${mkCat === k}">${escM(l)} <span>${n}</span></button>`).join('');
+    cats.querySelectorAll('[data-cat]').forEach(b => { b.onclick = () => { mkCat = b.dataset.cat; renderMk(); document.querySelector(`#mkCats [data-cat="${mkCat}"]`).focus(); }; });
+  }
+  const list = duJeu.filter(m => (mkCat === 'all' || m.cat === mkCat) && (!q || (m.name + ' ' + m.desc).toLowerCase().includes(q)));
   const g = document.getElementById('mkGrid');
-  g.innerHTML = list.length ? list.map(mkCard).join('') : '<div class="empty" style="grid-column:1/-1">Aucun contenu ne correspond à ta recherche.</div>';
+  // Rien n'est encore installable : « Installés » et « Mises à jour » sont vides pour l'instant
+  const vide = mkEtat === 'installes' ? 'Aucun contenu installé depuis la Marketplace pour l’instant. Les premiers modules (mini-GPS, tablette) arrivent bientôt.'
+    : mkEtat === 'maj' ? 'Tous tes contenus sont à jour.'
+    : !list.length ? (q ? 'Aucun contenu ne correspond à ta recherche.' : 'Aucun contenu dans cette catégorie pour l’instant. Elle se remplira avec les contenus de l’équipe et de la communauté.') : '';
+  g.innerHTML = vide ? etatVide(vide) : list.map(mkCard).join('');
   bindMkPreview(g);
 }
 function renderMkCat(cat){

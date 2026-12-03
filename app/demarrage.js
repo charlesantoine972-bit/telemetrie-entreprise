@@ -382,12 +382,15 @@ if (window.tel) window.tel.getSettings().then(st => {
 });
 
 /* ===== Marketplace — voir fonctionnalites/marketplace/marketplace.js ===== */
-document.getElementById('mkBack').onclick = () => go(mkFrom);
+document.getElementById('mkBack').onclick = () => go(mkFrom, 'market');
 // Accroche Diamond (cachée ailleurs) : retour au menu principal depuis la Marketplace
 document.getElementById('mkRetourAccueil').onclick = () => go('accueil');
 document.getElementById('mkSearch').oninput = renderMk;
 bindMkPreview(document.getElementById('v-mk-discover'));
 document.querySelectorAll('#mkGame [data-g]').forEach(b => b.onclick = () => { mkGame = b.dataset.g; document.querySelectorAll('#mkGame [data-g]').forEach(x => x.classList.toggle('on', x === b)); renderMk(); });
+document.querySelectorAll('#mkEtat [data-e]').forEach(b => b.onclick = () => { mkEtat = b.dataset.e; document.querySelectorAll('#mkEtat [data-e]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); renderMk(); });
+document.getElementById('mkCreer').onclick = () => go('mk-create', 'market');
+document.getElementById('mkCreateRetour').onclick = () => go('mk-discover', 'market');
 
 /* ===== Paramètres → Apparence — voir fonctionnalites/parametres/apparence.js ===== */
 let look = Object.assign({}, DEF_LOOK, store.get('look', {}));

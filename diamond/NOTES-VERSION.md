@@ -15,6 +15,12 @@ Numérotation : un numéro = une vraie étape ; les retouches prennent un troisi
 
 Direction artistique unifiée pour le reste des pages, launcher aux couleurs de l'appli, message « Activé — Annuler » des Modes de jeu, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
 
+Déjà prêt (pas encore publié) :
+
+**Améliorations**
+
+- Marketplace refaite en vitrine : grand bandeau avec la recherche, catégories et « Tous / Installés / Mises à jour » en pastilles, couvertures en grand ; chaque contenu a sa fiche avec une grande image, le bouton d'installation et les informations à droite. Plus de menu Market à 9 entrées : la barre globale suffit. « Créer une livrée » reste accessible sous le catalogue.
+
 ## Diamond 1.1 — 3 décembre 2026 · Nouvelle interface
 
 Première partie de la refonte de l'interface, dessinée avec Charles sur le canevas « Refonte interface Diamond ». Aucune fonction ajoutée ni retirée.

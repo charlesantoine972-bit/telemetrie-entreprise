@@ -229,3 +229,29 @@ test('refonte 1.1 : pied du menu (seule la maison est cliquable), tuiles des Mod
     assert.deepStrictEqual(erreurs, [], 'erreurs JavaScript');
   } finally { await navigateur.close(); }
 });
+
+test('Market (Diamond 1.2) : vitrine sans menu de gauche, filtres en pastilles, la carte ouvre la fiche dans l’onglet Market', { skip: !chromium && 'Playwright absent' }, async (t) => {
+  let navigateur;
+  try { navigateur = await chromium.launch(); } catch (e) { t.skip('navigateur de Playwright non installé'); return; }
+  try {
+    const page = await navigateur.newPage({ viewport: { width: 1366, height: 860 }, reducedMotion: 'reduce' });
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await page.goto(PAGE);
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { showLauncher(false); openMarketplace(); setRail('market'); });
+    const cat = await page.evaluate(() => ({ menu: getComputedStyle(document.querySelector('.side')).display, cartes: document.querySelectorAll('#mkGrid .mk-carte').length,
+      chips: [...document.querySelectorAll('#mkCats [data-cat]')].map((b) => b.dataset.cat) }));
+    assert.deepStrictEqual(cat, { menu: 'none', cartes: 2, chips: ['all', 'modules', 'trucks', 'cars'] });
+    await page.click('#mkCats [data-cat="trucks"]');
+    assert.match(await page.evaluate(() => document.getElementById('mkGrid').textContent), /Aucun contenu dans cette catégorie/);
+    await page.click('#mkCats [data-cat="all"]');
+    await page.click('#mkGrid [data-mk-item="gps"]');
+    assert.deepStrictEqual(await page.evaluate(() => [state.view, document.documentElement.dataset.rail, document.getElementById('mkItemName').textContent, getComputedStyle(document.querySelector('.side')).display]), ['mk-item:gps', 'market', 'Mini-GPS', 'none']);
+    await page.click('#mkBack');
+    assert.strictEqual(await page.evaluate(() => state.view), 'mk-discover');
+    await page.click('#mkEtat [data-e="installes"]');
+    assert.match(await page.evaluate(() => document.getElementById('mkGrid').textContent), /Aucun contenu installé/);
+    assert.deepStrictEqual(erreurs, [], 'erreurs JavaScript');
+  } finally { await navigateur.close(); }
+});
