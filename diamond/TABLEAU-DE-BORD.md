@@ -43,7 +43,7 @@ Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à f
 
 ### À faire — décidé avec Charles (priorité 1)
 
-- [ ] **Modes de jeu en tuiles.** Pourquoi : la page actuelle défile trop. Comment : grille de tuiles comme Truck & Coach Tools (image, titre, état, interrupteur, bouton « Info »), message « Activé — Annuler » en bas, bandeau discret en haut tant que le Mode réaliste est actif, bandeau dans Truck & Coach Tools qui explique les pages masquées, options dans une fenêtre par-dessus. Où : `app/fonctionnalites/modes/page.js`, `modes.css`, `outils.js`.
+- [~] **Modes de jeu en tuiles** (fait le 3 décembre, refonte validée sur le canevas). Six tuiles au style des outils : icône, catégorie, titre, phrase, état écrit, interrupteur, « Détails » (fenêtre par-dessus : explication, options, suivi en direct ; Échap ou Fermer) ; bandeau « Mode réaliste activé » en haut. Reste : message « Activé — Annuler ». Ancienne note : Pourquoi : la page actuelle défile trop. Comment : grille de tuiles comme Truck & Coach Tools (image, titre, état, interrupteur, bouton « Info »), message « Activé — Annuler » en bas, bandeau discret en haut tant que le Mode réaliste est actif, bandeau dans Truck & Coach Tools qui explique les pages masquées, options dans une fenêtre par-dessus. Où : `app/fonctionnalites/modes/page.js`, `modes.css`, `outils.js`.
 - [ ] **Infos des modes là où l'on roule.** Pourquoi : on ne change pas de page en conduisant. Comment : bloc « Modes actifs » dans le Suivi de flotte (chrono, permis, batterie, éco…) et bloc « Mode réaliste » optionnel dans le HUD (Settings → HUD). Où : `app/fonctionnalites/telemetrie/`, `app/hud-render.js`, crate `hud`.
 - [ ] **État des modes dans le fichier de réglages.** Pourquoi : aujourd'hui dans la mémoire de la fenêtre, perdu si on efface les données. Comment : clé `modes` par jeu dans `reglages.json` (crate `parametres`, liste des clés autorisées), reprise de l'ancien stockage au premier lancement. Où : `diamond/fonctionnalites/parametres`, `app/fonctionnalites/modes/modes.js`.
 - [ ] **Vitesse moins énervante.** Pourquoi : alerte à +3 km/h, répétée, et limite poids lourd fausse en voiture (HaulMP) et en convoi. Comment : retirer la limite poids lourd (seulement la limitation du jeu), seuil 5 km/h, excès compté après quelques secondes, délai pour freiner quand la limite change, une annonce par minute au plus, case « couper l'annonce de vitesse », case « Je joue en multijoueur » avec tolérance réglable. Où : `app/fonctionnalites/modes/regles.js`, `page.js`.
@@ -51,7 +51,7 @@ Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à f
 - [~] **Tableau de bord dans l'appli.** Pourquoi : Charles veut voir ce qui est fait / reste à faire sans revenir à GitHub. Comment : ce fichier converti à la compilation (comme les notes de version), affiché et modifiable dans Paramètres → Avancé (mode développeur) ; changements exportés puis reportés ici par `node tools/tableau-sync.mjs <fichier> [--appliquer]`. Où : `diamond/coquille/build.rs`, `app/fonctionnalites/parametres/locaux/tableau.js`, `tools/tableau-sync.mjs`.
 
 - [ ] **Page d'entrée « Vue d'ensemble » de Santé de la partie.** Pourquoi : aujourd'hui l'espace s'ouvre sur la liste des sauvegardes ; il manque un état général en un coup d'œil. Comment : première page de l'espace avec l'état des sauvegardes (OK / abîmées), les mods à vérifier, la dernière copie de secours et des boutons pour corriger ; données existantes : analyse des sauvegardes (`atelier.analyze`) et analyse des mods ; rien de nouveau côté Rust. Où : `app/fonctionnalites/sauvegardes/`, `app/fonctionnalites/mods/`, `app/fonctionnalites/outils/outils.js` (et `lastView.atelier` dans `commun/navigation.js` pour en faire la page d’arrivée).
-- [ ] **Indicateur d'état permanent dans le menu.** Pourquoi : savoir d'un coup d'œil, depuis n'importe quel espace, si le Mode réaliste est actif, si le HUD est allumé et si le jeu est connecté. Comment : petite ligne « Réaliste · HUD · Jeu connecté » dans le menu latéral, visible dans tous les espaces, mise à jour avec les relevés et les réglages ; texte et forme en plus de la couleur. Où : `app/commun/navigation.js`, `app/index.html`.
+- [~] **Indicateur d'état permanent** (fait le 3 décembre, en barre d'état en bas des pages : Jeu · Plugin · HUD · Mode réaliste, texte en plus de la couleur ; `commun/barre-etat.js`, `commun/cadre.css`). Ancienne note : Pourquoi : savoir d'un coup d'œil, depuis n'importe quel espace, si le Mode réaliste est actif, si le HUD est allumé et si le jeu est connecté. Comment : petite ligne « Réaliste · HUD · Jeu connecté » dans le menu latéral, visible dans tous les espaces, mise à jour avec les relevés et les réglages ; texte et forme en plus de la couleur. Où : `app/commun/navigation.js`, `app/index.html`.
 
 ### À faire — à décider ou à vérifier
 
@@ -100,6 +100,15 @@ Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à f
 - Infos de conduite dans le HUD et le Suivi de flotte.
 - Entreprise gelée.
 - Refonte progressive : carte de l'appli + maquettes validées → squelette et composants → pages une par une, en commençant par Santé de la partie et Modes de jeu → retrait de l'ancienne interface.
+
+**Fait le 3 décembre (validé par Charles sur le canevas « Refonte interface Diamond », pas encore publié)**
+
+- [~] Un seul menu à gauche (pas de deuxième barre). Pied du menu : logo, nom et version en simple texte ; **seul le bouton maison est cliquable** (retour au choix du jeu) pour éviter les clics par erreur. Où : `app/index.html` (`.brandfoot`, `#brandBtn`), `commun/menu-lateral.css`.
+- [~] Cadre commun : contenu centré (1040 px au plus), même marge en haut et en bas, pages courtes (Accueil, Modes de jeu) centrées en hauteur ; carte et tablette gardent toute la largeur. Où : `commun/cadre.css` (nouvelle feuille, chargée après les autres).
+- [~] Accueil : « Prêt à rouler ? » (état en lignes + Lancer) et « Liens » (petites tuiles), puis le guide et le résumé (En cours, Dernier trajet, Mon entreprise). Mêmes éléments, mêmes identifiants. Où : `app/index.html`, `accueil/accueil.css`.
+- [~] Éditeur de partie et Santé de la partie : « Mode expérimental » en petite étiquette ; Profil / Sauvegarde en ligne en haut de la page (plus de barre flottante) ; Sauvegardes : un profil par ligne. Où : `commun/cadre.css`, `outils/outils.js` (`atFloatShow`).
+- [~] Entreprise : seul le cadre change (centrage), contenu identique.
+- Tests : `tests/pages.test.js` (pied du menu, tuiles, fenêtre « Détails », barre d'état) ; 141 tests verts.
 
 **Points repérés, pas encore décidés**
 

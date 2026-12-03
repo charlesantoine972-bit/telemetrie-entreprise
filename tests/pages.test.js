@@ -182,3 +182,42 @@ test('espaces : liste sous le titre du menu, Santé de la partie toujours là, �
     assert.deepStrictEqual(erreurs, [], 'erreurs JavaScript');
   } finally { await navigateur.close(); }
 });
+
+test('refonte 1.1 : pied du menu (seule la maison est cliquable), tuiles des Modes de jeu et fenêtre « Détails », barre d’état', { skip: !chromium && 'Playwright absent' }, async (t) => {
+  let navigateur;
+  try { navigateur = await chromium.launch(); } catch (e) { t.skip('navigateur de Playwright non installé'); return; }
+  try {
+    const page = await navigateur.newPage({ viewport: { width: 1366, height: 860 }, reducedMotion: 'reduce' });
+    const erreurs = [];
+    page.on('pageerror', (e) => erreurs.push(e.message));
+    await page.goto(PAGE);
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { showLauncher(false); go('accueil'); });
+    // Pied du menu : logo, nom et version en texte ; seul le bouton maison (#brandBtn) ramène au choix du jeu
+    const pied = await page.evaluate(() => { const b = document.getElementById('brandBtn'), r = b.getBoundingClientRect();
+      return { tag: b.tagName, texte: b.textContent.trim(), cliquables: document.querySelectorAll('.brandfoot button, .brandfoot a').length, taille: r.width >= 24 && r.height >= 24, label: b.getAttribute('aria-label') }; });
+    assert.deepStrictEqual(pied, { tag: 'BUTTON', texte: '', cliquables: 1, taille: true, label: 'Menu principal (choix du jeu)' });
+    await page.click('.brandfoot .bf-txt');
+    assert.strictEqual(await page.evaluate(() => document.getElementById('launcher').classList.contains('hidden')), true, 'clic sur le nom : rien');
+    await page.click('#brandBtn');
+    assert.strictEqual(await page.evaluate(() => document.getElementById('launcher').classList.contains('hidden')), false, 'maison : choix du jeu');
+    // Modes de jeu : six tuiles, état écrit, interrupteur, Détails
+    await page.evaluate(() => { showLauncher(false); changerModes({ realiste: true }, 'ets2'); go('modes'); });
+    const tuiles = await page.evaluate(() => [...document.querySelectorAll('#v-modes .mode-tuile')].map((x) => x.id.replace('modeCarte-', '')));
+    assert.deepStrictEqual(tuiles, ['realiste', 'hud', 'eco', 'confort', 'annonces', 'carriere']);
+    assert.match(await page.evaluate(() => document.getElementById('modesBandeau').textContent), /Mode réaliste activé pour ETS2/);
+    // Fenêtre : focus sur Fermer, reste de l'appli inactif, confirmation utilisable, Échap ferme et rend le focus
+    await page.click('[data-details="realiste"]');
+    assert.deepStrictEqual(await page.evaluate(() => [document.activeElement.id, document.querySelector('.app').inert, !!document.querySelector('#modeFenetreCorps #chronoRaz')]), ['modeFenetreFermer', true, true]);
+    await page.click('#chronoRaz');
+    assert.strictEqual(await page.evaluate(() => document.getElementById('modal').inert), false, 'confirmation active');
+    await page.click('#modalNo');
+    await page.keyboard.press('Escape');
+    assert.deepStrictEqual(await page.evaluate(() => [document.getElementById('modeFenetre').classList.contains('hidden'), document.querySelector('.app').inert, document.activeElement.dataset.details, !!document.querySelector('#modeCarte-realiste > #modeDetail-realiste[hidden]')]), [true, false, 'realiste', true]);
+    // Barre d'état : jeu, plugin, HUD, Mode réaliste
+    await page.waitForTimeout(1100);
+    assert.match(await page.evaluate(() => document.getElementById('barreEtat').textContent), /Jeu : en attente.*Plugin.*HUD : désactivé.*Mode réaliste : activé/s);
+    await page.evaluate(() => changerModes({ realiste: false }, 'ets2'));
+    assert.deepStrictEqual(erreurs, [], 'erreurs JavaScript');
+  } finally { await navigateur.close(); }
+});

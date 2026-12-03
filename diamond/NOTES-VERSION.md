@@ -8,6 +8,25 @@ Numérotation : un numéro = une vraie étape ; les retouches prennent un troisi
 
 Direction artistique unifiée, launcher aux couleurs de l'appli, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
 
+Déjà prêt (pas encore publié) :
+
+**Nouveautés**
+
+- Modes de jeu en tuiles, comme les outils : état écrit, interrupteur et bouton « Détails » qui ouvre les options et le suivi dans une fenêtre.
+- Barre d'état en bas des pages : jeu, plugin, HUD et Mode réaliste, visibles partout.
+
+**Améliorations**
+
+- Pages centrées, avec la même marge en haut et en bas ; Accueil et Modes de jeu centrés en hauteur.
+- Accueil rangé en deux blocs : « Prêt à rouler ? » (état du jeu et lancement) et « Liens ».
+- Éditeur de partie : « Mode expérimental » en petite étiquette, choix du profil et de la sauvegarde en haut de la page au lieu d'une barre flottante.
+- Santé de la partie → Sauvegardes : un profil par ligne.
+
+**Changements**
+
+- En bas du menu, seul le bouton maison ramène au choix du jeu ; le logo et le nom ne sont plus cliquables.
+- Menu « En jeu » renommé « Général », avec Actus et Aide ; Truck & Coach Tools séparé en Santé de la partie et Éditeur de partie, choisis depuis le titre du menu.
+
 ## Diamond 1.0 — 1er décembre 2026 · Première version
 
 La première version de Diamond : une appli à part, en Rust (Tauri), qui s'installe à côté de la version normale et de la bêta, avec ses propres données. Elle reprend tout ce qui a été fait pendant les préversions.

@@ -1,0 +1,34 @@
+/* Cadre commun des espaces (refonte Diamond 1.1, validée par Charles sur le canevas « Refonte interface Diamond ») :
+   un seul menu à gauche, contenu centré (1040 px au plus), même marge en haut et en bas, pages courtes centrées
+   en hauteur, barre d'état en bas. Tuile = agir (outils, modes), info notée = lire. Entreprise : seul le cadre change.
+   Chargée après les autres feuilles communes : elle ne fait que placer, elle ne change aucune fonction. */
+.main{--mpy:40px;--mpx:48px;display:flex;flex-direction:column}
+.main > *{flex:none;min-width:0}
+main > section{width:100%;max-width:1040px;margin-inline:auto;box-sizing:border-box}
+/* Pages qui ont besoin de toute la place : carte, tablette */
+main > section#v-cartePerso, main > section#v-tablette{max-width:none}
+/* Pages courtes (Accueil, Modes de jeu) : centrées en hauteur */
+main > section.page-courte{margin-block:auto}
+.page-chapo{margin:-8px 0 var(--sp-20);font-size:var(--fs-corps);line-height:1.5}
+
+/* Barre d'état : jeu, plugin, HUD, Mode réaliste (recopiés par commun/barre-etat.js) */
+.barre-etat{position:sticky;bottom:calc(-1 * var(--mpy));z-index:19;margin:auto calc(-1 * var(--mpx)) calc(-1 * var(--mpy));
+  padding:0 var(--mpx);min-height:48px;display:flex;align-items:center;gap:22px;flex-wrap:wrap;
+  background:var(--bg);border-top:1px solid var(--line);font-size:var(--fs-meta);color:var(--soft)}
+.main:has(> section.page-courte:not(.hidden)) > .barre-etat{margin-top:var(--mpy)}
+.barre-etat > span{display:inline-flex;align-items:center;white-space:nowrap}
+.barre-etat .d{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.barre-etat .be-realiste.on{color:var(--accent-strong);font-weight:var(--fw-gras)}
+@media (max-width:900px){ .main{--mpy:20px;--mpx:18px} .barre-etat{gap:12px} }
+
+/* Bandeau « Mode expérimental » : une petite étiquette sous le titre, plus un grand bandeau */
+[data-side="atelier"] .expbanner,[data-side="editeur"] .expbanner{display:inline-flex;width:auto;max-width:100%;margin:-8px 0 var(--sp-16);
+  padding:4px 12px;border-radius:999px;background:transparent;font-size:var(--fs-meta);color:var(--soft)}
+.expbanner svg{width:16px;height:16px;flex:none;color:var(--warn)}
+
+/* Profil et sauvegarde (Santé de la partie → Profil, Éditeur de partie) : une ligne en haut de la page, plus une barre flottante */
+.atfloat{position:static;left:auto;right:auto;bottom:auto;max-width:none;margin:0 0 var(--sp-16);box-shadow:none;backdrop-filter:none;
+  background:var(--panel);border-color:var(--line)}
+.main.with-atfloat{padding-bottom:var(--mpy)}
+/* Santé de la partie → Sauvegardes : un profil par ligne (info notée) */
+#atProfiles{grid-template-columns:minmax(0,1fr)!important}

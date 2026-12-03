@@ -5,7 +5,10 @@
 /* ---------- Atelier : éditeur de sauvegardes ---------- */
 // Pages qui lisent la sauvegarde choisie (même profil partagé, barre #atFloat) : Profil (Santé de la partie) et l'Éditeur de partie
 const AT_PAGES = ['at-profil', 'at-carriere', 'at-coach', 'at-remorque', 'at-camion'];
-function atFloatShow(on){ const f = document.getElementById('atFloat'); on = on && AT_PAGES.includes(state.view) && f.innerHTML.trim() !== ''; f.classList.toggle('hidden', !on); document.getElementById('mainContent').classList.toggle('with-atfloat', on); }
+function atFloatShow(on){ const f = document.getElementById('atFloat'); on = on && AT_PAGES.includes(state.view) && f.innerHTML.trim() !== '';
+  // Refonte Diamond 1.1 : la ligne Profil / Sauvegarde se place en haut de la page ouverte, juste avant son contenu
+  const body = on && document.querySelector('#v-' + state.view + ' .atbody'); if (body && f.nextElementSibling !== body) body.before(f);
+  f.classList.toggle('hidden', !on); document.getElementById('mainContent').classList.toggle('with-atfloat', on); }
 const atSel = { profiles: [], profileId: null, slots: [], slot: null, summary: null, info: null, msg: '' };
 const nf = n => Number(n || 0).toLocaleString('fr-FR');
 async function atEnsure(){

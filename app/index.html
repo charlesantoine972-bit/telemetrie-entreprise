@@ -47,6 +47,7 @@
 <link rel="stylesheet" href="fonctionnalites/parametres/locaux/tableau.css">
 <link rel="stylesheet" href="fonctionnalites/compte/compte.css">
 <link rel="stylesheet" href="fonctionnalites/news/news.css">
+<link rel="stylesheet" href="commun/cadre.css">
 <link rel="stylesheet" href="hud-mission.css">
 <script src="units.js"></script>
 <script src="mission-time.js"></script>
@@ -150,6 +151,11 @@
   <h2 style="margin:0" id="modalTitle"></h2><div class="soft" style="font-size:14px;line-height:1.7" id="modalBody"></div>
   <div class="row" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn" id="modalNo">Annuler</button><button class="btn primary" id="modalYes">Confirmer</button></div>
 </div></div>
+<!-- Fenêtre « Détails » d'un mode de jeu (fonctionnalites/modes/page.js) -->
+<div id="modeFenetre" class="hidden" role="dialog" aria-modal="true" aria-labelledby="modeFenetreTitre"><div class="box">
+  <div class="mode-fen-tete"><h2 id="modeFenetreTitre">Détails</h2><button type="button" class="btn" id="modeFenetreFermer">Fermer</button></div>
+  <div id="modeFenetreCorps"></div>
+</div></div>
 <div id="installing" class="hidden" role="alertdialog" aria-modal="true" aria-labelledby="installingTitle"><div style="display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center">
   <div class="spinner"></div><b style="font-size:18px" id="installingTitle">Installation de la mise à jour…</b>
   <span class="soft">L'appli va se fermer pendant l'installation et restera fermée ensuite.</span></div></div>
@@ -224,11 +230,12 @@
     <nav class="navscroll hidden" id="navOptions" aria-label="Catégories des paramètres"><button class="navbtn optback" id="optBack"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Retour</span></button><div class="navsep" aria-hidden="true"></div></nav>
     <div class="updbanner hidden" id="updBanner"><span id="updBannerText">Mise à jour disponible</span><div class="progress hidden" id="updBannerBar"><div></div></div><button class="btn primary" id="updBannerBtn" style="height:34px;font-size:13px">Mettre à jour</button></div>
     <button class="navbtn" data-view="reglages" id="navOptBtn"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.01 2.25q1.11.01 2.18.25c.32.07.55.33.59.65l.17 1.53a1.38 1.38 0 0 0 1.92 1.11l1.4-.61c.3-.13.64-.06.85.17a10 10 0 0 1 2.2 3.8c.1.3 0 .63-.26.82l-1.25.92a1.38 1.38 0 0 0 0 2.22l1.25.92c.26.19.36.52.27.82a10 10 0 0 1-2.2 3.8.75.75 0 0 1-.85.17l-1.4-.62a1.38 1.38 0 0 0-1.93 1.12l-.17 1.52a.75.75 0 0 1-.58.65 9.5 9.5 0 0 1-4.4 0 .75.75 0 0 1-.57-.65l-.17-1.52a1.38 1.38 0 0 0-1.93-1.11l-1.4.62a.75.75 0 0 1-.85-.18 10 10 0 0 1-2.2-3.8c-.1-.3 0-.63.26-.82l1.25-.92a1.38 1.38 0 0 0 0-2.22l-1.24-.92a.75.75 0 0 1-.28-.82 10 10 0 0 1 2.2-3.8c.23-.23.57-.3.86-.17l1.4.62c.4.17.86.15 1.25-.08.38-.22.63-.6.68-1.04l.17-1.53a.75.75 0 0 1 .58-.65q1.08-.24 2.2-.25m0 1.5q-.67 0-1.35.12l-.11.97a2.9 2.9 0 0 1-4.03 2.33l-.9-.4A8 8 0 0 0 4.29 9.1l.8.59a2.88 2.88 0 0 1 0 4.64l-.8.59a8 8 0 0 0 1.35 2.32l.9-.4a2.88 2.88 0 0 1 4.02 2.32l.1.99q1.35.22 2.7 0l.1-.99a2.88 2.88 0 0 1 4.02-2.32l.9.4a8 8 0 0 0 1.35-2.32l-.8-.59a2.88 2.88 0 0 1 0-4.64l.8-.59a8 8 0 0 0-1.35-2.32l-.9.4q-.55.24-1.15.24c-1.47 0-2.7-1.1-2.86-2.57l-.11-.97q-.68-.11-1.34-.12M12 8.25a3.75 3.75 0 1 1 0 7.5 3.75 3.75 0 0 1 0-7.5m0 1.5a2.25 2.25 0 1 0 0 4.5 2.25 2.25 0 0 0 0-4.5"/></svg><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Paramètres</span></button>
-    <button id="brandBtn" class="brandfoot" title="Retour au choix du jeu" aria-label="Truck &amp; Coach Hub, retour au choix du jeu">
-      <span class="logo">T&amp;C</span>
+    <!-- Pied du menu : logo, nom et version en simple texte ; seul le bouton maison est cliquable (petite cible, pas de clic par erreur) -->
+    <div class="brandfoot">
+      <span class="logo" aria-hidden="true">T&amp;C</span>
       <span class="bf-txt"><b>Truck &amp; Coach Hub</b><span id="appVersion">Version</span></span>
-      <span class="bf-home"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h11V9.5"/></svg></span>
-    </button>
+      <button id="brandBtn" class="bf-home" title="Menu principal" aria-label="Menu principal (choix du jeu)"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5M6.5 9.5V20h11V9.5"/></svg></button>
+    </div>
   </aside>
 
   <main class="main" id="mainContent" tabindex="0">
@@ -376,20 +383,21 @@
     </section>
     <!-- ===== Fonctionnalité : HUD — fonctionnalites/hud/ (affichage par-dessus le jeu : app/hud*.js, app/hud.html) ===== -->
     <!-- ===== Fonctionnalité : Modes de jeu (Mode réaliste) — fonctionnalites/modes/ ===== -->
-    <section id="v-modes" class="hidden">
+    <section id="v-modes" class="hidden page-courte">
       <h1>Modes de jeu</h1>
-      <p class="soft">Des règles en plus pour jouer autrement. Chaque mode se règle séparément pour ETS2 et ATS, et ne modifie jamais ta sauvegarde.</p>
+      <p class="soft page-chapo">Des règles en plus pour jouer autrement. Chaque mode se règle séparément pour ETS2 et ATS, et ne modifie jamais ta sauvegarde.</p>
+      <div id="modesBandeau"></div>
       <div class="mode-liste">
         <div id="modesBody"></div>
-        <!-- Carte HUD : l'interrupteur #hudOnNav (ancien interrupteur du menu) est branché par demarrage.js -->
-        <article class="mode-carte" id="modeCarte-hud" aria-labelledby="modeTitre-hud">
-          <div class="mode-tete"><div><span class="mode-tag">Affichage</span><h2 id="modeTitre-hud">HUD</h2></div>
-            <div class="mode-bascule"><span class="mode-etat" id="hudCarteEtat">Désactivé</span>
-              <label class="switch" title="Afficher le bandeau en jeu"><input type="checkbox" data-module="hud" id="hudOnNav" role="switch" aria-label="Afficher le bandeau en jeu" aria-describedby="hudCarteEtat"><span></span></label></div></div>
-          <p class="soft">Le bandeau par-dessus le jeu : vitesse, limitation, mission, carburant. La souris passe au travers. Les modes de jeu calculent tout, même HUD éteint.</p>
-          <div class="row mode-actions"><button type="button" class="btn" id="hudPersonnaliser">Personnaliser</button></div>
+        <!-- Tuile HUD : l'interrupteur #hudOnNav (ancien interrupteur du menu) est branché par demarrage.js -->
+        <article class="tcard mode-tuile" id="modeCarte-hud" aria-labelledby="modeTitre-hud">
+          <div class="tart mode-art"><svg aria-hidden="true" focusable="false" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M7 21h10M7 9h4M7 12h7"/></svg><span class="mode-tag">Affichage</span></div>
+          <div class="tcard-b"><h2 id="modeTitre-hud">HUD</h2><p>Le bandeau par-dessus le jeu : vitesse, limitation, mission, carburant. Les modes de jeu calculent tout, même HUD éteint.</p></div>
+          <div class="tcard-f mode-pied"><span class="mode-etat" id="hudCarteEtat">Désactivé</span>
+            <label class="switch" title="Afficher le bandeau en jeu"><input type="checkbox" data-module="hud" id="hudOnNav" role="switch" aria-label="Afficher le bandeau en jeu" aria-describedby="hudCarteEtat"><span></span></label>
+            <button type="button" class="btn" id="hudPersonnaliser">Personnaliser</button></div>
         </article>
-        <div id="modesAutres" class="mode-liste"></div>
+        <div id="modesAutres"></div>
       </div>
     </section>
     <section id="v-hud" class="hidden">
@@ -466,33 +474,40 @@
 
     <!-- ===== Fonctionnalité : Accueil du Hub — fonctionnalites/accueil/ ===== -->
     <!-- ACCUEIL -->
-    <section id="v-accueil">
-      <div class="hero"><div class="hero-in">
-        <div class="hero-title">Truck &amp; Coach Hub</div>
-        <div class="hero-sub">Ton compagnon de route pour Euro Truck Simulator 2 et American Truck Simulator</div>
-        <div class="statusrow">
-          <span class="chip" id="hGame" style="margin:0"><span class="d" style="background:var(--muted)"></span>Jeu : en attente</span>
-          <span class="chip" id="hPlugin" style="margin:0"><span class="d" style="background:var(--muted)"></span>Plugin : vérification…</span>
-          <span class="chip" id="hUpdate" style="margin:0"><span class="d" style="background:var(--muted)"></span>Mises à jour : vérification…</span>
-          <span class="chip" id="hHud" style="margin:0"><span class="d" style="background:var(--muted)"></span>HUD : désactivé</span>
+    <section id="v-accueil" class="page-courte">
+      <h1>Accueil</h1>
+      <p class="soft page-chapo">Tout ce qu'il faut avant de prendre la route : l'état du jeu, le lancement, tes liens.</p>
+      <div class="acc-grille">
+        <div class="panel acc-pret" role="group" aria-labelledby="accPretTitre">
+          <h2 id="accPretTitre">Prêt à rouler ?</h2>
+          <div class="acc-etats">
+            <span class="chip" id="hGame"><span class="d" style="background:var(--muted)"></span>Jeu : en attente</span>
+            <span class="chip" id="hPlugin"><span class="d" style="background:var(--muted)"></span>Plugin : vérification…</span>
+            <span class="chip" id="hUpdate"><span class="d" style="background:var(--muted)"></span>Mises à jour : vérification…</span>
+            <span class="chip" id="hHud"><span class="d" style="background:var(--muted)"></span>HUD : désactivé</span>
+          </div>
+          <button class="launch" id="btnLaunch">LANCER EURO TRUCK SIMULATOR 2</button>
+          <div class="hint" id="launchHint">Le plugin est vérifié, puis le jeu se lance via Steam. <a href="#" id="lnkAts">Lancer American Truck Simulator</a></div>
+          <div class="acc-today" id="hToday"></div>
         </div>
-        <button class="launch" id="btnLaunch">LANCER EURO TRUCK SIMULATOR 2</button>
-        <div class="hint" id="launchHint">Le plugin est vérifié, puis le jeu se lance via Steam. <a href="#" id="lnkAts">Lancer American Truck Simulator</a></div>
-        <div class="shortcuts">
-          <button class="shortcut" data-link="truckersmp">TruckersMP</button>
-          <button class="shortcut" data-link="trucky">Trucky</button>
-          <button class="shortcut" data-link="trucksbook">TrucksBook</button>
-          <button class="shortcut" data-link="haulmp">HaulMP <span class="soon" style="margin:0 0 0 2px;background:var(--ok)">Nouveau</span></button>
-          <button class="shortcut" data-link="mods">Dossier des mods</button>
+        <div class="panel acc-raccourcis" role="group" aria-labelledby="accLiensTitre">
+          <h2 id="accLiensTitre">Liens</h2>
+          <div class="shortcuts">
+            <button class="shortcut" data-link="truckersmp">TruckersMP</button>
+            <button class="shortcut" data-link="trucky">Trucky</button>
+            <button class="shortcut" data-link="trucksbook">TrucksBook</button>
+            <button class="shortcut" data-link="haulmp">HaulMP <span class="soon" style="margin:0 0 0 2px;background:var(--ok)">Nouveau</span></button>
+            <button class="shortcut" data-link="mods">Dossier des mods</button>
+          </div>
         </div>
-        <div class="statusrow" id="hToday" style="color:var(--soft);font-size:14px"></div>
+      </div>
         <details class="acc"><summary>Guide de démarrage rapide</summary><div class="acc-in">
           1. Ouvre l'appli : elle installe toute seule le plugin dans le jeu (vérifie dans <b>Paramètres</b>).<br>
           2. Clique sur <b>Lancer le jeu</b>. Au premier lancement, le jeu affiche un message sur les « fonctions SDK avancées » : clique sur <b>OK</b>.<br>
           3. Roule : la page <b>Suivi de flotte</b> (espace Entreprise) se remplit en direct, et tes missions s'enregistrent dans la <b>Feuille de route</b>.<br>
           4. Règle tes préférences (seuil réel / course et véhicule pour l’aperçu hors jeu) dans <b>Paramètres</b>.
         </div></details>
-      </div></div>
+
       <div class="acc-resume" aria-label="Résumé">
         <div class="panel" id="accEnCours" aria-live="polite"></div>
         <div class="panel" id="accDernier"></div>
@@ -972,6 +987,10 @@
       </div></div>
     </section>
     <div id="atFloat" class="atfloat hidden" role="region" aria-label="Profil et sauvegarde"></div>
+    <!-- Barre d'état (refonte Diamond 1.1) : recopie l'état de l'Accueil et le Mode réaliste — commun/barre-etat.js -->
+    <footer class="barre-etat" id="barreEtat" aria-label="État">
+      <span id="beJeu"></span><span id="bePlugin"></span><span id="beHud"></span><span id="beRealiste" class="be-realiste"></span>
+    </footer>
   </main>
 </div>
 
@@ -980,6 +999,7 @@
 <script src="commun/utilitaires.js"></script>
 <script src="commun/menu-largeur.js"></script>
 <script src="commun/navigation.js"></script>
+<script src="commun/barre-etat.js"></script>
 <script src="fonctionnalites/choix-du-jeu/choix-du-jeu.js"></script>
 <script src="fonctionnalites/accueil/accueil.js"></script>
 <script src="fonctionnalites/telemetrie/telemetrie.js"></script>

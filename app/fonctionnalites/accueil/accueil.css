@@ -4,3 +4,19 @@
 .acc-resume h2{margin:0}
 .acc-route{font-size:var(--fs-corps);font-weight:var(--fw-demi);color:var(--text)}
 .acc-liens{display:flex;gap:var(--sp-8);flex-wrap:wrap;margin-top:auto}
+/* Refonte Diamond 1.1 : « Prêt à rouler ? » (état en lignes + lancement) et « Liens » (petites tuiles), puis le guide et le résumé */
+.acc-grille{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:var(--gap-bloc);align-items:start}
+.acc-grille h2{margin:0 0 var(--sp-12)}
+.acc-pret{display:flex;flex-direction:column;gap:var(--sp-12)}
+.acc-etats{display:flex;flex-direction:column}
+.acc-etats .chip{display:flex;width:100%;box-sizing:border-box;margin:0;padding:0 2px;min-height:44px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--soft)}
+.acc-etats .chip:last-child{border-bottom:0}
+.acc-pret .launch{width:100%;margin-top:var(--sp-4)}
+.acc-pret .hint{margin-top:0;text-align:center}
+.acc-today{font-size:var(--fs-second);color:var(--soft);text-align:center}
+.acc-today:empty{display:none}
+.acc-raccourcis .shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-8)}
+.acc-raccourcis .shortcut{width:100%;justify-content:flex-start;height:52px}
+.acc-raccourcis .shortcut:last-child{grid-column:1 / -1}
+#v-accueil details.acc{width:auto;margin-top:var(--gap-bloc)}
+@container page (max-width:760px){ .acc-grille{grid-template-columns:minmax(0,1fr)} }

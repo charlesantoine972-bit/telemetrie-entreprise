@@ -175,7 +175,7 @@ function go(view, rail){
   if (view === 'mk-news') renderMkNews();
   if (view === 'news') renderNewsPage();
   if (view === 'hud') renderHudPage();
-  if (view === 'modes') renderModes();
+  if (view === 'modes') renderModes(); else if (typeof fermerDetailsMode === 'function') fermerDetailsMode(false);   // fenêtre « Détails » d'un mode fermée en quittant la page
   if (view === 'feuilleRoute') frOuvrirOnglet(frOnglet);
   if (['entreprise', 'flotte', 'garages', 'finances'].includes(view)) renderEntreprise(view);
   if (view === 'cartePerso') openMap();
