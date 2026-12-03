@@ -26,9 +26,10 @@ main > section.page-courte{margin-block:auto}
   padding:4px 12px;border-radius:999px;background:transparent;font-size:var(--fs-meta);color:var(--soft)}
 .expbanner svg{width:16px;height:16px;flex:none;color:var(--warn)}
 
-/* Profil et sauvegarde (Santé de la partie → Profil, Éditeur de partie) : une ligne en haut de la page, plus une barre flottante */
-.atfloat{position:static;left:auto;right:auto;bottom:auto;max-width:none;margin:0 0 var(--sp-16);box-shadow:none;backdrop-filter:none;
-  background:var(--panel);border-color:var(--line)}
+/* Profil / Sauvegarde / Charger (Éditeur de partie, Santé de la partie → Profil) : une seule barre pour l'espace, détachée des
+   pages, flottante en bas au-dessus de la barre d'état ; les pages gardent de la place pour ne rien cacher dessous */
+.atfloat{bottom:calc(48px + 14px)}
 .main.with-atfloat{padding-bottom:var(--mpy)}
+.main.with-atfloat > section:not(.hidden){padding-bottom:96px}
 /* Santé de la partie → Sauvegardes : un profil par ligne (info notée) */
 #atProfiles{grid-template-columns:minmax(0,1fr)!important}

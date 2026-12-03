@@ -214,6 +214,14 @@ test('refonte 1.1 : pied du menu (seule la maison est cliquable), tuiles des Mod
     await page.click('#modalNo');
     await page.keyboard.press('Escape');
     assert.deepStrictEqual(await page.evaluate(() => [document.getElementById('modeFenetre').classList.contains('hidden'), document.querySelector('.app').inert, document.activeElement.dataset.details, !!document.querySelector('#modeCarte-realiste > #modeDetail-realiste[hidden]')]), [true, false, 'realiste', true]);
+    // Profil / Sauvegarde : une seule barre pour l'espace (détachée des pages), la même sur les quatre pages de l'Éditeur
+    await page.evaluate(() => { changerModes({ realiste: false }, 'ets2'); applyAtelier(true); go('at-carriere'); const f = document.getElementById('atFloat'); f.innerHTML = '<label>Profil<select><option>P</option></select></label>'; atFloatShow(true); });
+    for (const v of ['at-carriere', 'at-camion', 'at-remorque', 'at-coach']) {
+      const r = await page.evaluate((x) => { go(x); const f = document.getElementById('atFloat'); f.innerHTML = f.innerHTML || 'x'; atFloatShow(true);
+        return { parent: f.parentElement.id, visible: !f.classList.contains('hidden'), auDessus: f.getBoundingClientRect().bottom <= document.getElementById('barreEtat').getBoundingClientRect().top }; }, v);
+      assert.deepStrictEqual(r, { parent: 'mainContent', visible: true, auDessus: true }, v);
+    }
+    await page.evaluate(() => { document.getElementById('atFloat').innerHTML = ''; atFloatShow(false); changerModes({ realiste: true }, 'ets2'); go('modes'); });
     // Barre d'état : jeu, plugin, HUD, Mode réaliste
     await page.waitForTimeout(1100);
     assert.match(await page.evaluate(() => document.getElementById('barreEtat').textContent), /Jeu : en attente.*Plugin.*HUD : désactivé.*Mode réaliste : activé/s);

@@ -4,6 +4,12 @@ Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dan
 
 Numérotation : un numéro = une vraie étape ; les retouches prennent un troisième chiffre (1.0.1, 1.0.2…).
 
+## Diamond 1.1.1 — en préparation
+
+**Corrections**
+
+- Éditeur de partie : la barre Profil / Sauvegarde / Charger est de nouveau une seule barre pour tout l'espace, flottante en bas au-dessus de la barre d'état, la même sur Carrière, Camions, Remorques et Coach Tools : on choisit une fois et on passe d'une page à l'autre.
+
 ## Diamond 1.2 — en préparation
 
 Direction artistique unifiée pour le reste des pages, launcher aux couleurs de l'appli, message « Activé — Annuler » des Modes de jeu, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
