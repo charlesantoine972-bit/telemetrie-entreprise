@@ -4,7 +4,7 @@ Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dan
 
 Numérotation : un numéro = une vraie étape ; les retouches prennent un troisième chiffre (1.0.1, 1.0.2…).
 
-## Diamond 1.1.1 — en préparation
+## Diamond 1.1.1 — 3 décembre 2026 · Retouches
 
 **Corrections**
 
