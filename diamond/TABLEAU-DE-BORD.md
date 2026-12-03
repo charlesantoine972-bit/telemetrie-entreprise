@@ -101,11 +101,11 @@ Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à f
 - Entreprise gelée.
 - Refonte progressive : carte de l'appli + maquettes validées → squelette et composants → pages une par une, en commençant par Santé de la partie et Modes de jeu → retrait de l'ancienne interface.
 
-**Fait le 3 décembre (validé par Charles sur le canevas « Refonte interface Diamond », pas encore publié)**
+**Fait le 3 décembre (validé par Charles sur le canevas « Refonte interface Diamond ») — publié dans Diamond 1.1.0 (`v1.1.0-diamond.1`, demande de Charles)**
 
 - [~] Un seul menu à gauche (pas de deuxième barre). Pied du menu : logo, nom et version en simple texte ; **seul le bouton maison est cliquable** (retour au choix du jeu) pour éviter les clics par erreur. Où : `app/index.html` (`.brandfoot`, `#brandBtn`), `commun/menu-lateral.css`.
 - [~] Cadre commun : contenu centré (1040 px au plus), même marge en haut et en bas, pages courtes (Accueil, Modes de jeu) centrées en hauteur ; carte et tablette gardent toute la largeur. Où : `commun/cadre.css` (nouvelle feuille, chargée après les autres).
-- [~] Accueil : « Prêt à rouler ? » (état en lignes + Lancer) et « Liens » (petites tuiles), puis le guide et le résumé (En cours, Dernier trajet, Mon entreprise). Mêmes éléments, mêmes identifiants. Où : `app/index.html`, `accueil/accueil.css`.
+- [x] Accueil avec **son propre style** (Charles : l'harmonisation la rendait « corporate », sans charme) : grand bandeau avec l'illustration du jeu choisi reprise de l'écran de choix du jeu (Europe / Amérique du Nord), nom du jeu, état en pastilles, bouton Lancer ; liens, guide et résumé dessous. Mêmes éléments, mêmes identifiants. Où : `app/index.html`, `accueil/accueil.css`, `parametres/parametres.js` (`applyGameLabels`). Canevas : R7. Règle : l'Accueil a son langage, les pages de travail restent sobres.
 - [~] Éditeur de partie et Santé de la partie : « Mode expérimental » en petite étiquette ; Profil / Sauvegarde en ligne en haut de la page (plus de barre flottante) ; Sauvegardes : un profil par ligne. Où : `commun/cadre.css`, `outils/outils.js` (`atFloatShow`).
 - [~] Entreprise : seul le cadre change (centrage), contenu identique.
 - Tests : `tests/pages.test.js` (pied du menu, tuiles, fenêtre « Détails », barre d'état) ; 141 tests verts.
@@ -129,8 +129,9 @@ Légende : `[x]` fait et publié · `[~]` fait, pas encore publié · `[ ]` à f
 | 5 | Édition de sauvegarde (F1) | fait (blocages : lot 6) |
 | 6 | Modes de jeu + Mode réaliste (F2 à F4) | fait |
 | 7 | Dépenses « rentabilité » + débrief de fin de mission (F5, F6) | fait |
-| 8 | Direction artistique unifiée + launcher (D) — Diamond 1.1 | à faire |
-| 9 | Contrôle final de toutes les pages — Diamond 1.1 | à faire |
+| 8 | Refonte, 1re partie (cadre, Accueil, Modes en tuiles, barre d'état) — Diamond 1.1 | fait, publié le 3 décembre |
+| 8 bis | Direction artistique du reste des pages + launcher (D) — Diamond 1.2 | à faire |
+| 9 | Contrôle final de toutes les pages — Diamond 1.2 | à faire |
 
 ## Test (QA)
 
