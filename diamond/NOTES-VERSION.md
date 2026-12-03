@@ -4,28 +4,32 @@ Diamond est une appli séparée, en préparation. Ses notes sont ici, jamais dan
 
 Numérotation : un numéro = une vraie étape ; les retouches prennent un troisième chiffre (1.0.1, 1.0.2…).
 
-## Diamond 1.1 — en préparation
+## Diamond 1.2 — en préparation
 
-Direction artistique unifiée, launcher aux couleurs de l'appli, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
+Direction artistique unifiée pour le reste des pages, launcher aux couleurs de l'appli, message « Activé — Annuler » des Modes de jeu, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
 
-Déjà prêt (pas encore publié) :
+## Diamond 1.1 — 3 décembre 2026 · Nouvelle interface
+
+Première partie de la refonte de l'interface, dessinée avec Charles sur le canevas « Refonte interface Diamond ». Aucune fonction ajoutée ni retirée.
 
 **Nouveautés**
 
+- Accueil avec son propre style : l'illustration du jeu choisi (Europe pour ETS2, Amérique du Nord pour ATS), comme sur l'écran de choix du jeu, avec le nom du jeu, l'état en pastilles et le bouton Lancer.
 - Modes de jeu en tuiles, comme les outils : état écrit, interrupteur et bouton « Détails » qui ouvre les options et le suivi dans une fenêtre.
 - Barre d'état en bas des pages : jeu, plugin, HUD et Mode réaliste, visibles partout.
 
 **Améliorations**
 
 - Pages centrées, avec la même marge en haut et en bas ; Accueil et Modes de jeu centrés en hauteur.
-- Accueil rangé en deux blocs : « Prêt à rouler ? » (état du jeu et lancement) et « Liens ».
 - Éditeur de partie : « Mode expérimental » en petite étiquette, choix du profil et de la sauvegarde en haut de la page au lieu d'une barre flottante.
 - Santé de la partie → Sauvegardes : un profil par ligne.
 
 **Changements**
 
+- Menu « En jeu » renommé « Général », avec Actus et Aide.
+- Truck & Coach Tools séparé en deux espaces : Santé de la partie (toujours visible) et Éditeur de partie (réglage « Éditeur de partie », masqué en Mode réaliste). On change d'espace depuis le titre du menu ; le menu ☰ est retiré.
 - En bas du menu, seul le bouton maison ramène au choix du jeu ; le logo et le nom ne sont plus cliquables.
-- Menu « En jeu » renommé « Général », avec Actus et Aide ; Truck & Coach Tools séparé en Santé de la partie et Éditeur de partie, choisis depuis le titre du menu.
+- Bouton profil masqué sur l'écran de choix du jeu (il reviendra avec le serveur).
 
 ## Diamond 1.0 — 1er décembre 2026 · Première version
 

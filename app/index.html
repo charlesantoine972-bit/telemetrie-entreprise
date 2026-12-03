@@ -474,13 +474,31 @@
 
     <!-- ===== Fonctionnalité : Accueil du Hub — fonctionnalites/accueil/ ===== -->
     <!-- ACCUEIL -->
-    <section id="v-accueil" class="page-courte">
-      <h1>Accueil</h1>
-      <p class="soft page-chapo">Tout ce qu'il faut avant de prendre la route : l'état du jeu, le lancement, tes liens.</p>
-      <div class="acc-grille">
-        <div class="panel acc-pret" role="group" aria-labelledby="accPretTitre">
-          <h2 id="accPretTitre">Prêt à rouler ?</h2>
-          <div class="acc-etats">
+    <section id="v-accueil" class="page-courte" data-jeu="ets2">
+      <!-- Accueil : son propre langage (demande de Charles, 3 décembre) — l'illustration du jeu choisi, comme sur l'écran de choix du jeu -->
+      <div class="acc-hero">
+        <span class="acc-art" aria-hidden="true"><svg class="acc-scene acc-scene-ets2" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs><linearGradient id="accSkyEu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e2a3f"/><stop offset=".55" stop-color="#2f6f86"/><stop offset="1" stop-color="#e2b27a"/></linearGradient>
+            <radialGradient id="accSunEu" cx=".72" cy=".52" r=".3"><stop offset="0" stop-color="#ffd9a0" stop-opacity=".95"/><stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/></radialGradient></defs>
+            <rect width="800" height="600" fill="url(#accSkyEu)"/><rect width="800" height="600" fill="url(#accSunEu)"/>
+            <path d="M0 360 C120 320 200 340 300 318 S520 300 620 326 S760 332 800 318 V600 H0Z" fill="#1d4a5c"/>
+            <path d="M40 372h24v-46h10v-20h8v20h10v46h30v-62l18-14 18 14v62h26v-38h40v38h22v-80h6v-12h6v12h6v80h40v-30h30v30h500v228H40Z" fill="#163b4b"/>
+            <path d="M0 410 C200 380 600 390 800 405 V600 H0Z" fill="#10303e"/>
+            <path d="M330 600 L392 410 H408 L470 600Z" fill="#0b2531"/><path d="M398 600 L399 410 H401 L402 600Z" fill="#e8c27f" opacity=".7"/>
+          </svg><svg class="acc-scene acc-scene-ats" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+            <defs><linearGradient id="accSkyUs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1838"/><stop offset=".5" stop-color="#a5484a"/><stop offset="1" stop-color="#f0a85a"/></linearGradient>
+            <radialGradient id="accSunUs" cx=".3" cy=".6" r=".28"><stop offset="0" stop-color="#ffe1a8" stop-opacity=".95"/><stop offset="1" stop-color="#ffe1a8" stop-opacity="0"/></radialGradient></defs>
+            <rect width="800" height="600" fill="url(#accSkyUs)"/><rect width="800" height="600" fill="url(#accSunUs)"/>
+            <path d="M0 380 H70 V300 Q75 290 90 290 H170 Q186 290 190 300 V380 H420 V330 Q424 318 440 318 H520 Q534 318 538 330 V380 H800 V600 H0Z" fill="#5a2b33"/>
+            <path d="M0 420 C220 396 560 400 800 414 V600 H0Z" fill="#3d1d27"/>
+            <path d="M640 420 v-52 a7 7 0 0 1 14 0 v52 M640 392 h-10 v-16 a5 5 0 0 1 10 0 M654 400 h10 v-18 a5 5 0 0 1 10 0 v18 h-10" fill="none" stroke="#2c141c" stroke-width="10" stroke-linecap="round"/>
+            <path d="M330 600 L392 420 H408 L470 600Z" fill="#2a131b"/><path d="M398 600 L399 420 H401 L402 600Z" fill="#f3c46e" opacity=".7"/>
+          </svg></span>
+        <span class="acc-ombre" aria-hidden="true"></span>
+        <div class="acc-hero-in">
+          <span class="acc-kick" id="accKick">EUROPE</span>
+          <h1 id="accJeu">Euro Truck Simulator 2</h1>
+          <div class="acc-etats" role="group" aria-label="État">
             <span class="chip" id="hGame"><span class="d" style="background:var(--muted)"></span>Jeu : en attente</span>
             <span class="chip" id="hPlugin"><span class="d" style="background:var(--muted)"></span>Plugin : vérification…</span>
             <span class="chip" id="hUpdate"><span class="d" style="background:var(--muted)"></span>Mises à jour : vérification…</span>
@@ -490,15 +508,15 @@
           <div class="hint" id="launchHint">Le plugin est vérifié, puis le jeu se lance via Steam. <a href="#" id="lnkAts">Lancer American Truck Simulator</a></div>
           <div class="acc-today" id="hToday"></div>
         </div>
-        <div class="panel acc-raccourcis" role="group" aria-labelledby="accLiensTitre">
-          <h2 id="accLiensTitre">Liens</h2>
-          <div class="shortcuts">
-            <button class="shortcut" data-link="truckersmp">TruckersMP</button>
-            <button class="shortcut" data-link="trucky">Trucky</button>
-            <button class="shortcut" data-link="trucksbook">TrucksBook</button>
-            <button class="shortcut" data-link="haulmp">HaulMP <span class="soon" style="margin:0 0 0 2px;background:var(--ok)">Nouveau</span></button>
-            <button class="shortcut" data-link="mods">Dossier des mods</button>
-          </div>
+      </div>
+      <div class="acc-raccourcis" role="group" aria-labelledby="accLiensTitre">
+        <h2 id="accLiensTitre" class="sr-only">Liens</h2>
+        <div class="shortcuts">
+          <button class="shortcut" data-link="truckersmp">TruckersMP</button>
+          <button class="shortcut" data-link="trucky">Trucky</button>
+          <button class="shortcut" data-link="trucksbook">TrucksBook</button>
+          <button class="shortcut" data-link="haulmp">HaulMP <span class="soon" style="margin:0 0 0 2px;background:var(--ok)">Nouveau</span></button>
+          <button class="shortcut" data-link="mods">Dossier des mods</button>
         </div>
       </div>
         <details class="acc"><summary>Guide de démarrage rapide</summary><div class="acc-in">

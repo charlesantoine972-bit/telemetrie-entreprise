@@ -67,6 +67,9 @@ function applyGameLabels(g){
   const nc = document.querySelector('.navbtn[data-view="at-coach"] span'); if (nc) nc.textContent = g === 'ats' ? 'Road Trip Tools' : 'Coach Tools';
   // Espace du jeu : « Espace ETS2 » / « Espace ATS » (menu des espaces, titre du menu, fil d'Ariane)
   SIDE_NAMES.hub = nomEspace(g);
+  // Accueil : illustration, région et nom du jeu choisi
+  const acc = document.getElementById('v-accueil'); if (acc) acc.dataset.jeu = g === 'ats' ? 'ats' : 'ets2';
+  setText('accKick', g === 'ats' ? 'AMÉRIQUE DU NORD' : 'EUROPE'); setText('accJeu', g === 'ats' ? 'American Truck Simulator' : 'Euro Truck Simulator 2');
   const hbT = document.querySelector('#spaceMenu [data-side-btn="hub"] .sp-nom'); if (hbT) hbT.textContent = nomEspace(g);
   const nh = document.getElementById('navHub'); if (nh) nh.setAttribute('aria-label', nomEspace(g));
   if (state.side === 'hub' && state.view !== 'reglages' && !inEntreprise()) setText('spaceTitle', nomEspace(g).toUpperCase());
