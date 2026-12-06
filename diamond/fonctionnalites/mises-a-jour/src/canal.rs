@@ -6,7 +6,7 @@
 use serde_json::Value;
 
 /// Dépôt fixe : jamais une adresse venant de l'interface.
-pub const DEPOT: &str = "charlesantoine972-bit/telemetrie-entreprise";
+pub const DEPOT: &str = "charlesantoine972-bit/truck-and-coach-hub";
 pub const FICHE: &str = "diamond-latest.json";
 
 /// Numéro comparable : (X, Y, Z, N) d'une étiquette `vX.Y.Z-diamond.N`.
@@ -106,7 +106,7 @@ mod tests {
         let f = lire_fiche(&bonne).unwrap();
         assert_eq!(f.sha256, "a".repeat(64));
         assert_eq!(adresse_fichier("v0.4.0-diamond.1", &f.fichier),
-            "https://github.com/charlesantoine972-bit/telemetrie-entreprise/releases/download/v0.4.0-diamond.1/Truck-and-Coach-Hub-Diamond-Setup-0.4.0-diamond.1.exe");
+            "https://github.com/charlesantoine972-bit/truck-and-coach-hub/releases/download/v0.4.0-diamond.1/Truck-and-Coach-Hub-Diamond-Setup-0.4.0-diamond.1.exe");
         for (k, v) in [("fichier", json!("../autre.exe")), ("fichier", json!("x.msi")), ("sha256", json!("12")), ("taille", json!(0)), ("version", json!("x"))] {
             let mut m = bonne.clone();
             m[k] = v;

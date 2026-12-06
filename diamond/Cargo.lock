@@ -4190,7 +4190,7 @@ dependencies = [
 
 [[package]]
 name = "tch-acces"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "chrono",
  "getrandom 0.3.4",
@@ -4201,7 +4201,7 @@ dependencies = [
 
 [[package]]
 name = "tch-atelier"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "chrono",
  "decrypt_truck",
@@ -4212,7 +4212,7 @@ dependencies = [
 
 [[package]]
 name = "tch-banc"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "serde_json",
  "sysinfo",
@@ -4222,7 +4222,7 @@ dependencies = [
 
 [[package]]
 name = "tch-carte"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "regex",
  "serde_json",
@@ -4232,7 +4232,7 @@ dependencies = [
 
 [[package]]
 name = "tch-discord"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "serde_json",
  "windows-sys 0.61.2",
@@ -4240,14 +4240,14 @@ dependencies = [
 
 [[package]]
 name = "tch-hud"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "serde_json",
 ]
 
 [[package]]
 name = "tch-jeu"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "regex",
  "serde_json",
@@ -4257,7 +4257,7 @@ dependencies = [
 
 [[package]]
 name = "tch-mises-a-jour"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "serde_json",
  "sha2",
@@ -4266,7 +4266,7 @@ dependencies = [
 
 [[package]]
 name = "tch-mods"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "regex",
  "serde_json",
@@ -4275,7 +4275,7 @@ dependencies = [
 
 [[package]]
 name = "tch-parametres"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "serde_json",
  "winreg",
@@ -4283,7 +4283,7 @@ dependencies = [
 
 [[package]]
 name = "tch-parametres-locaux"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "chrono",
  "serde_json",
@@ -4292,7 +4292,7 @@ dependencies = [
 
 [[package]]
 name = "tch-steam"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "base64 0.22.1",
  "regex",
@@ -4303,7 +4303,7 @@ dependencies = [
 
 [[package]]
 name = "tch-telemetrie"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "chrono",
  "serde_json",
@@ -4604,7 +4604,7 @@ dependencies = [
 
 [[package]]
 name = "truck-coach-hub-diamond"
-version = "1.1.3"
+version = "1.1.4"
 dependencies = [
  "dunce",
  "serde_json",

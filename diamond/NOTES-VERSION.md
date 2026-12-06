@@ -8,6 +8,14 @@ Numérotation : un numéro = une vraie étape ; les retouches prennent un troisi
 
 Direction artistique unifiée pour le reste des pages, launcher aux couleurs de l'appli, message « Activé — Annuler » des Modes de jeu, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
 
+## Diamond 1.1.4 — 7 décembre 2026 · Diamond a sa propre maison
+
+**Changements**
+
+- Diamond a désormais son propre dépôt GitHub : **truck-and-coach-hub**. Les mises à jour de Diamond viennent maintenant de là ; il n'y a rien à faire, l'appli suit toute seule.
+- La version officielle et la bêta de Truck & Coach Hub (Electron) restent sur le dépôt historique **telemetrie-entreprise**, qui n'est pas abandonné.
+- Les liens de l'appli (GitHub, signalements, code source de la carte) pointent vers le nouveau dépôt. Tes réglages, ta feuille de route et tes copies de sauvegarde ne changent pas.
+
 ## Diamond 1.1.3 — 6 décembre 2026 · Menu au choix
 
 **Améliorations**

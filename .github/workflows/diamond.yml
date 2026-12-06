@@ -159,7 +159,10 @@ jobs:
           # Fiche lue par la mise à jour automatique de Diamond : fichier, taille et empreinte SHA-256 à vérifier.
           $fiche = [ordered]@{ version = $version; fichier = $nom; sha256 = (Get-FileHash $nom -Algorithm SHA256).Hash.ToLower(); taille = (Get-Item $nom).Length; notes = $titre }
           $fiche | ConvertTo-Json | Set-Content -Encoding utf8NoBOM diamond-latest.json
-          gh release create $tag $nom diamond-latest.json Truck-and-Coach-Hub-Launcher.exe --repo "${{ github.repository }}" --title $titre --notes-file NOTES-VERSION.md --target "${{ github.sha }}" --prerelease --latest=false
+          # Message de la Release : notes-release/<étiquette>.md s'il existe, sinon toutes les notes de version.
+          $notes = "notes-release/$tag.md"
+          if (-not (Test-Path $notes)) { $notes = 'NOTES-VERSION.md' }
+          gh release create $tag $nom diamond-latest.json Truck-and-Coach-Hub-Launcher.exe --repo "${{ github.repository }}" --title $titre --notes-file $notes --target "${{ github.sha }}" --prerelease --latest=false
 
   # Même mesure pour la version classique (Electron), construite depuis la même branche, pour comparer.
   electron:

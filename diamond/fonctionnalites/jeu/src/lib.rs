@@ -30,7 +30,7 @@ const LIENS: [(&str, &str); 5] = [
     ("trucky", "https://truckyapp.com"),
     ("trucksbook", "https://trucksbook.eu"),
     ("haulmp", "https://haulmp.com"),
-    ("github", "https://github.com/charlesantoine972-bit/telemetrie-entreprise/releases"),
+    ("github", "https://github.com/charlesantoine972-bit/truck-and-coach-hub/releases"),
 ];
 
 /// Adresse web d'un lien connu (`truckersmp`, `trucky`, `trucksbook`, `haulmp`, `github`).
@@ -59,7 +59,7 @@ mod tests {
     #[test]
     fn liens_connus_seulement() {
         assert_eq!(lien("truckersmp"), Some("https://truckersmp.com"));
-        assert_eq!(lien("github"), Some("https://github.com/charlesantoine972-bit/telemetrie-entreprise/releases"));
+        assert_eq!(lien("github"), Some("https://github.com/charlesantoine972-bit/truck-and-coach-hub/releases"));
         for k in ["trucky", "trucksbook", "haulmp"] { assert!(lien(k).unwrap().starts_with("https://")); }
         assert_eq!(lien("https://exemple.com"), None);
         assert_eq!(lien("mods"), None, "les mods passent par dossier_mods");
