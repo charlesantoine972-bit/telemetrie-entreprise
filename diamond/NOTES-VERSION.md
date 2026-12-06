@@ -8,7 +8,7 @@ Numérotation : un numéro = une vraie étape ; les retouches prennent un troisi
 
 Direction artistique unifiée pour le reste des pages, launcher aux couleurs de l'appli, message « Activé — Annuler » des Modes de jeu, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
 
-Déjà prêt (pas encore publié) :
+## Diamond 1.1.3 — 6 décembre 2026 · Menu au choix
 
 **Améliorations**
 
