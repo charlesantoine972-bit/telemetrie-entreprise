@@ -12,7 +12,7 @@ Déjà prêt (pas encore publié) :
 
 **Améliorations**
 
-- Menu de gauche : les pages de l'espace sont centrées en hauteur entre le titre et Paramètres, comme sur l'écran principal ; plus de grand vide en bas sur les grands écrans.
+- Paramètres → Interface → « Menu centré en hauteur » : au choix, les pages du menu de gauche se placent au milieu, entre le titre de l'espace et Paramètres, comme sur l'écran principal. Éteint par défaut (pages en haut, comme avant).
 
 ## Diamond 1.1.2 — 3 décembre 2026 · Marketplace
 

@@ -85,6 +85,10 @@ document.querySelectorAll('.navbtn').forEach(b => b.onclick = () => go(b.dataset
 let navWidth = Math.min(NAV_MAX, Math.max(NAV_MIN, Number(store.get('navWidth', NAV_DEF)) || NAV_DEF));
 document.getElementById('navToggle').onclick = () => { navAuto = false; applyNavMini(document.documentElement.dataset.nav !== 'mini', true); };
 document.getElementById('navMiniSwitch').onchange = (e) => applyNavMini(e.target.checked, true);
+// Menu centré en hauteur (au choix, éteint par défaut) : commun/cadre.css
+const appliquerNavCentre = on => { if (on) document.documentElement.dataset.navCentre = ''; else delete document.documentElement.dataset.navCentre; document.getElementById('navCentreSwitch').checked = !!on; };
+appliquerNavCentre(store.get('navCentre', false));
+document.getElementById('navCentreSwitch').onchange = (e) => { store.set('navCentre', e.target.checked); appliquerNavCentre(e.target.checked); };
 applyNavMini(store.get('navMini', false));
 setNavWidth(navWidth);
 (() => {

@@ -34,8 +34,8 @@ main > section.page-courte{margin-block:auto}
 /* Santé de la partie → Sauvegardes : un profil par ligne (info notée) */
 #atProfiles{grid-template-columns:minmax(0,1fr)!important}
 
-/* Menu de gauche : les entrées de l'espace sont centrées en hauteur entre le titre et Paramètres, comme la barre de
-   l'écran principal (demande de Charles : plus de grand vide entre Entreprise et Paramètres sur un grand écran).
-   « safe » : si le menu déborde (petite fenêtre), il repart du haut et défile normalement. Paramètres reste en haut. */
-.navscroll{justify-content:safe center}
-#navOptions{justify-content:flex-start}
+/* Menu de gauche centré en hauteur, au choix (Paramètres → Interface → « Menu centré en hauteur », éteint par défaut,
+   pour comparer avec l'ancien alignement en haut — demande de Charles). « safe » : si le menu déborde (petite fenêtre),
+   il repart du haut et défile normalement. Les catégories des Paramètres restent en haut. */
+html[data-nav-centre] .navscroll{justify-content:safe center}
+html[data-nav-centre] #navOptions{justify-content:flex-start}
