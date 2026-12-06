@@ -33,3 +33,9 @@ main > section.page-courte{margin-block:auto}
 .main.with-atfloat > section:not(.hidden){padding-bottom:96px}
 /* Santé de la partie → Sauvegardes : un profil par ligne (info notée) */
 #atProfiles{grid-template-columns:minmax(0,1fr)!important}
+
+/* Menu de gauche : les entrées de l'espace sont centrées en hauteur entre le titre et Paramètres, comme la barre de
+   l'écran principal (demande de Charles : plus de grand vide entre Entreprise et Paramètres sur un grand écran).
+   « safe » : si le menu déborde (petite fenêtre), il repart du haut et défile normalement. Paramètres reste en haut. */
+.navscroll{justify-content:safe center}
+#navOptions{justify-content:flex-start}

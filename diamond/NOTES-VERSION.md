@@ -8,6 +8,12 @@ Numérotation : un numéro = une vraie étape ; les retouches prennent un troisi
 
 Direction artistique unifiée pour le reste des pages, launcher aux couleurs de l'appli, message « Activé — Annuler » des Modes de jeu, contrôle de toutes les pages. Suivi détaillé : `TABLEAU-DE-BORD.md`.
 
+Déjà prêt (pas encore publié) :
+
+**Améliorations**
+
+- Menu de gauche : les pages de l'espace sont centrées en hauteur entre le titre et Paramètres, comme sur l'écran principal ; plus de grand vide en bas sur les grands écrans.
+
 ## Diamond 1.1.2 — 3 décembre 2026 · Marketplace
 
 **Améliorations**
