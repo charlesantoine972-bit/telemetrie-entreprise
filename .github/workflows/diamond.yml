@@ -1,0 +1,198 @@
+# Truck & Coach Hub Diamond (prototype Tauri / Rust) : construit l'installeur Windows
+# sur la branche diamond et le garde comme artefact (onglet Actions → ce run → « Artifacts »).
+# Release : SEULEMENT sur décision de Charles, soit avec le bouton « Run workflow » (onglet Actions →
+# Diamond (prototype) → branche diamond → cocher « Publier »), soit en poussant une étiquette « vX.Y.Z-diamond.N ».
+# Elle est publiée en pré-version, jamais « latest ». Le mot « diamond » dans l'étiquette est un
+# canal à part : la bêta (canal beta) et l'officielle (latest) ne la prennent jamais pour une mise à jour.
+# Ne touche ni à main ni à beta.
+name: Diamond (prototype)
+
+on:
+  push:
+    branches: [diamond]
+    tags: ['v*-diamond.*']
+    paths: ['diamond/**', 'app/**', 'tch-map/**', 'tch-mods/**', 'resources/**', '.github/workflows/diamond.yml']
+  workflow_dispatch:
+    inputs:
+      publier:
+        description: 'Publier une Release Diamond (pré-version) avec l''installateur'
+        type: boolean
+        default: false
+      etiquette:
+        description: 'Étiquette de la Release (doit finir par -diamond.N)'
+        type: string
+        default: 'v0.5.0-diamond.1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: diamond-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows:
+    if: github.ref == 'refs/heads/diamond' || (startsWith(github.ref, 'refs/tags/v') && contains(github.ref, '-diamond.'))
+    runs-on: windows-latest
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: diamond
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Rust stable
+        run: rustup update stable --no-self-update && rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            diamond/target
+          key: diamond-${{ runner.os }}-${{ hashFiles('diamond/Cargo.lock') }}
+      - name: Tests des fonctionnalités
+        run: cargo test --workspace --exclude truck-coach-hub-diamond --exclude truck-coach-hub-launcher --no-fail-fast
+      - name: Outils de construction
+        run: npm ci
+      # Node fourni avec Diamond (programme annexe Tauri) : il fait tourner la carte et l'analyse des mods,
+      # programmes GPL séparés (tch-map/, tch-mods/). Repris du Node 22 installé ci-dessus (licence MIT).
+      - name: Node pour la carte et les mods
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force coquille/binaires | Out-Null
+          Copy-Item (Get-Command node).Source coquille/binaires/node-x86_64-pc-windows-msvc.exe
+      - name: Construction de l'installeur Windows
+        run: npm run build -- --bundles nsis
+      # Launcher (petit programme à part, portable) : les trois versions et leur test de vitesse
+      - name: Construction du launcher
+        shell: pwsh
+        run: |
+          Push-Location launcher
+          npx tauri build --no-bundle
+          Pop-Location
+          Copy-Item target/release/truck-coach-hub-launcher.exe Truck-and-Coach-Hub-Launcher.exe
+      - name: Mesure au démarrage (mémoire de tous les processus après 15 s)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $exe = "target/release/truck-coach-hub-diamond.exe"
+          $t0 = Get-Date
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 15
+          $all = Get-CimInstance Win32_Process
+          $ids = @($p.Id); $n = 0
+          while ($n -ne $ids.Count) { $n = $ids.Count; $ids = @($ids + ($all | Where-Object { $ids -contains $_.ParentProcessId } | ForEach-Object { $_.ProcessId }) | Select-Object -Unique) }
+          $mo = [math]::Round((($all | Where-Object { $ids -contains $_.ProcessId } | Measure-Object -Property WorkingSetSize -Sum).Sum) / 1MB)
+          $inst = Get-ChildItem target/release/bundle/nsis/*.exe | Select-Object -First 1
+          "Diamond · processus : $($ids.Count) · mémoire (working set) : $mo Mo · programme : $([math]::Round((Get-Item $exe).Length / 1MB, 1)) Mo · installateur : $([math]::Round($inst.Length / 1MB, 1)) Mo" | Tee-Object -FilePath mesure-windows.txt
+          Stop-Process -Id $ids -Force -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: truck-coach-hub-diamond-windows
+          path: |
+            diamond/target/release/bundle/nsis/*.exe
+            diamond/Truck-and-Coach-Hub-Launcher.exe
+            diamond/mesure-windows.txt
+          if-no-files-found: error
+          retention-days: 30
+      # Contrôle de la carte dans l'appli INSTALLÉE : installation silencieuse, puis le Node fourni lance le
+      # serveur de carte (relais + tch-map/server.js) exactement comme Diamond. Résultat dans le journal.
+      - name: Contrôle de la carte (appli installée)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $inst = Get-ChildItem target/release/bundle/nsis/*.exe | Select-Object -First 1
+          Start-Process -FilePath $inst.FullName -ArgumentList '/S' -Wait
+          $d = Join-Path $env:LOCALAPPDATA 'Truck and Coach Hub Diamond'
+          "Dossier installé : $d"
+          Get-ChildItem $d | ForEach-Object { "  $($_.Name)" }
+          foreach ($f in 'node.exe', 'gpl\relais.cjs', 'tch-map\server.js', 'tch-map\viewer\index.html', 'tch-map\extraction\extraire.cjs', 'tch-mods\analyse.js', 'data\villes.js') { "  $f : $(Test-Path (Join-Path $d $f))" }
+          $psi = New-Object System.Diagnostics.ProcessStartInfo (Join-Path $d 'node.exe')
+          $psi.Arguments = "`"$(Join-Path $d 'gpl\relais.cjs')`" `"$(Join-Path $d 'tch-map\server.js')`" `"$env:TEMP\tchmap-essai`""
+          $psi.RedirectStandardOutput = $true; $psi.RedirectStandardInput = $true; $psi.RedirectStandardError = $true; $psi.UseShellExecute = $false
+          $p = [System.Diagnostics.Process]::Start($psi)
+          $t = $p.StandardOutput.ReadLineAsync()
+          if ($t.Wait(20000)) { "Réponse du serveur de carte : $($t.Result)" } else { "Aucune réponse en 20 s" }
+          $p.StandardInput.Close(); Start-Sleep -Seconds 2
+          if (-not $p.HasExited) { $p.Kill() }
+          "Erreurs : $($p.StandardError.ReadToEnd())"
+          if (-not ($t.IsCompleted -and $t.Result -match '"type":"ready"')) { throw "Le serveur de carte ne démarre pas dans l'appli installée." }
+      # Benchmark du launcher sur l'appli installée : bureau caché (invisible) puis à l'écran, résultats dans le journal
+      - name: Contrôle du benchmark (launcher)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $d = Join-Path $env:LOCALAPPDATA 'Truck and Coach Hub Diamond\truck-coach-hub-diamond.exe'
+          foreach ($mode in @('invisible', 'visible')) {
+            $sortie = Join-Path $env:TEMP "banc-$mode.json"
+            $args = @('--mesurer', "`"$d`"", "`"$sortie`"")
+            if ($mode -eq 'visible') { $args += '--visible' }
+            Start-Process -FilePath (Resolve-Path Truck-and-Coach-Hub-Launcher.exe) -ArgumentList $args -Wait
+            "Benchmark $mode : $(Get-Content $sortie -Raw)"
+          }
+      - name: Release Diamond (pré-version, seulement sur décision de Charles)
+        if: (startsWith(github.ref, 'refs/tags/v') && contains(github.ref, '-diamond.')) || (github.event_name == 'workflow_dispatch' && inputs.publier && github.ref == 'refs/heads/diamond')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ETIQUETTE: ${{ github.event_name == 'workflow_dispatch' && inputs.etiquette || github.ref_name }}
+        run: |
+          $tag = $env:ETIQUETTE
+          # Le canal « diamond » est obligatoire : c'est lui qui protège la bêta et l'officielle.
+          if ($tag -notmatch '^v\d+\.\d+\.\d+-diamond\.\d+$') { throw "Étiquette refusée : $tag (attendu vX.Y.Z-diamond.N)" }
+          # Release déjà publiée : on y ajoute (ou remplace) seulement le launcher, sans toucher à Diamond
+          gh release view $tag --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag Truck-and-Coach-Hub-Launcher.exe --clobber --repo "${{ github.repository }}"; exit 0 }
+          $global:LASTEXITCODE = 0
+          $exe = Get-ChildItem target/release/bundle/nsis/*.exe | Select-Object -First 1
+          $nom = "Truck-and-Coach-Hub-Diamond-Setup-$($tag.TrimStart('v')).exe"
+          Copy-Item $exe.FullName $nom
+          $titre = "Truck & Coach Hub Diamond " + ($tag -replace '^v(\d+)\.(\d+)\..*$', '$1.$2')
+          if ($tag -match '^v0\.') { $titre += " (prototype)" }
+          # Le numéro de l'étiquette doit être celui du programme construit, sinon la mise à jour tournerait en boucle.
+          $version = $tag -replace '^v(\d+\.\d+\.\d+)-diamond\.\d+$', '$1'
+          $construit = (Get-Content coquille/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if ($version -ne $construit) { throw "Étiquette $tag mais programme $construit : change le numéro avant de publier." }
+          # Fiche lue par la mise à jour automatique de Diamond : fichier, taille et empreinte SHA-256 à vérifier.
+          $fiche = [ordered]@{ version = $version; fichier = $nom; sha256 = (Get-FileHash $nom -Algorithm SHA256).Hash.ToLower(); taille = (Get-Item $nom).Length; notes = $titre }
+          $fiche | ConvertTo-Json | Set-Content -Encoding utf8NoBOM diamond-latest.json
+          # Message de la Release : notes-release/<étiquette>.md s'il existe, sinon toutes les notes de version.
+          $notes = "notes-release/$tag.md"
+          if (-not (Test-Path $notes)) { $notes = 'NOTES-VERSION.md' }
+          gh release create $tag $nom diamond-latest.json Truck-and-Coach-Hub-Launcher.exe --repo "${{ github.repository }}" --title $titre --notes-file $notes --target "${{ github.sha }}" --prerelease --latest=false
+
+  # Même mesure pour la version classique (Electron), construite depuis la même branche, pour comparer.
+  electron:
+    if: github.ref == 'refs/heads/diamond'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Construction Electron (dossier, sans installateur ni publication)
+        run: npx electron-builder --win dir --x64 --publish never
+      - name: Mesure au démarrage (mémoire de tous les processus après 15 s)
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $exe = Get-ChildItem dist/win-unpacked/*.exe | Where-Object { $_.Name -notmatch 'Uninstall' } | Select-Object -First 1
+          $p = Start-Process -FilePath $exe.FullName -PassThru
+          Start-Sleep -Seconds 15
+          $all = Get-CimInstance Win32_Process
+          $ids = @($p.Id); $n = 0
+          while ($n -ne $ids.Count) { $n = $ids.Count; $ids = @($ids + ($all | Where-Object { $ids -contains $_.ParentProcessId } | ForEach-Object { $_.ProcessId }) | Select-Object -Unique) }
+          $mo = [math]::Round((($all | Where-Object { $ids -contains $_.ProcessId } | Measure-Object -Property WorkingSetSize -Sum).Sum) / 1MB)
+          $taille = [math]::Round(((Get-ChildItem dist/win-unpacked -Recurse -File | Measure-Object -Property Length -Sum).Sum) / 1MB)
+          "Electron · processus : $($ids.Count) · mémoire (working set) : $mo Mo · dossier installé : $taille Mo" | Tee-Object -FilePath mesure-electron.txt
+          Stop-Process -Id $ids -Force -ErrorAction SilentlyContinue
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesure-electron-windows
+          path: mesure-electron.txt
+          retention-days: 30
